@@ -36,6 +36,14 @@ Todo va en Android e iOS a la vez. Lo de "Próxima versión" se implementa en la
    - Las novedades de cada versión salen de una tabla en el código (título, texto, miniatura) que se completa en cada update junto con LEEME.md.
    - Celular: tarjeta más chica al lado de lo marcado (ver artboard "A · Tutorial en el celular"); nada cortado.
 
+0b. **Arreglo: pantalla de conexión con la consola repetida** (Joaquín, 29/11/2026: "aparece dos veces el ÚLTIMA VEZ USADA").
+   - Lo que quiere: **grande, solo las consolas disponibles ahora** (las que contestan en la red); **la de la última vez, muy chiquita**.
+   - Cómo:
+     - una sola lista sin repetidos: deduplicar por IP normalizada (sin espacios, sin puerto) y también por nombre de consola, en Android (StartScreen.kt: `seen`, tarjeta "Última usada", BUSCAR DE NUEVO) e iOS (Start.swift: `found` + tarjeta de la última);
+     - si la última usada está entre las encontradas: una sola tarjeta grande con una etiqueta chiquita "última usada";
+     - si no contesta: nada de tarjeta grande; abajo de la lista, una línea chica tipo "Última vez: XR12 · 192.168.1.1 · probar" (tocar = conectar).
+   - Revisar en celular y tablet; agregar al CI una captura de inicio con la última usada también encontrada (el caso del bug).
+
 1. **SALA: el ruido rosa tiene que salir de la consola al MAIN LR, no del parlante de la tablet** (Joaquín, 17/11/2026).
    - Joaquín: "la generación de ruido rosa sea desde la app hacia el main LR, es una función que tienen otras apps"; el parlante de la tablet "filtra y es malísimo".
    - Después él mide con alguno de los micrófonos.
