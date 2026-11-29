@@ -13,6 +13,7 @@ Todo va en Android e iOS a la vez. Lo de "Próxima versión" se implementa en la
   - Todos los lunes 11:32 (hora de Buenos Aires) una tarea programada implementa lo de "Próxima versión", compila, revisa las capturas y publica el Release.
   - La app avisa sola del update.
   - "Futuro", "No hacer" y la clave de firma no se tocan solos.
+- **Copia en Google Drive (desde 29/11/2026):** cada Release nuevo se sube también a la carpeta AIRMIX del Drive de Joaquín (ANDROID: .apk, MAC: .ipa) y se manda a la papelera el anterior. Detalles e ids en CLAUDE.md.
 
 ## Decidido: NO hacer
 - Deshacer (descartado el 31/10/2026).
@@ -25,6 +26,15 @@ Todo va en Android e iOS a la vez. Lo de "Próxima versión" se implementa en la
 - **Compatibilidad con otras marcas** (Soundcraft, Yamaha, Allen & Heath, etc.) ni un clon "Bis". Joaquín lo descartó el 22/10/2026: es demasiado trabajo. No volver a proponerlo.
 
 ## Próxima versión
+
+0. **Tutorial y novedades** (diseño aprobado por Joaquín el 29/11/2026: lienzo https://claude.ai/artifact/XXZz3B3Gnu6fXggrDWBKtV, página "Tutorial y novedades"). Copiarlo tal cual, Android e iOS, tablet y celular.
+   - **Primera instalación:** después de elegir CONTROL TOTAL, bienvenida (EMPEZAR / OMITIR TUTORIAL) y un recorrido por MEZCLA: oscurece la pantalla, marca con un recuadro coral cada parte y muestra una tarjeta al lado con miniatura (dibujo de la función), "PASO N DE 8", título, texto corto, puntitos, OMITIR TODO / ANTERIOR / SIGUIENTE (último: LISTO ✓). Pasos: capas; nombre del canal (tocar = detalle, mantener = envíos); fader, S y MUTE; MAIN LR (protegido, mute 2 s); pantallas de arriba; candado, wifi y conexión; reloj del show; TAP, SENDS ON FADER y MUTE FX.
+   - Cada pantalla grande (EFECTOS, MEDIDORES, SALA, ESCENAS y el modo MÚSICO) tiene su recorrido corto la primera vez que se entra, con el mismo diseño.
+   - **Después de actualizar:** solo lo nuevo, en una tarjeta celeste "NOVEDADES · AIRMIX X.Y.Z" con miniatura grande por novedad, título, texto, puntitos, OMITIR / ANTERIOR / SIGUIENTE. Sale una vez por versión (se guarda la última versión vista). Si la instalación es nueva, no salen novedades (sale el tutorial).
+   - Todo siempre omitible; omitido no vuelve a salir solo.
+   - **A mano:** botón "? VER TUTORIAL" arriba a la derecha en ESCENAS; en ACERCA DE, "▶ VER TUTORIAL" y "★ VER NOVEDADES".
+   - Las novedades de cada versión salen de una tabla en el código (título, texto, miniatura) que se completa en cada update junto con LEEME.md.
+   - Celular: tarjeta más chica al lado de lo marcado (ver artboard "A · Tutorial en el celular"); nada cortado.
 
 1. **SALA: el ruido rosa tiene que salir de la consola al MAIN LR, no del parlante de la tablet** (Joaquín, 17/11/2026).
    - Joaquín: "la generación de ruido rosa sea desde la app hacia el main LR, es una función que tienen otras apps"; el parlante de la tablet "filtra y es malísimo".

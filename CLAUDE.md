@@ -44,3 +44,15 @@ Dueño: Joaquín Nachman. Uso principal: shows del dúo Garko y Palmito con una 
 - La lista está en `PENDIENTES.md` (acá) y en el documento `claude/AirMix-pendientes.md` del Proyecto "Duo GYP". Tienen que quedar iguales: al cambiar una, actualizar la otra.
 - Todos los lunes 11:32 (Buenos Aires) una tarea programada implementa "Próxima versión", compila, revisa capturas y publica el Release; la app avisa sola del update.
 - Nunca solos: "Futuro", "No hacer" y el cambio de clave de firma (obliga a desinstalar y corta el aviso de actualización).
+
+## Copia en Google Drive (desde 29/11/2026)
+- Joaquín comparte este link para que otros instalen: carpeta **AIRMIX** de su Google Drive
+  (https://drive.google.com/drive/folders/19zihcxQFm5CRmR6PCkPavqhNiU9ryWfY, "cualquiera con el link puede ver").
+  - `ANDROID` (id `1Y0fCGKsmh4FOTqdcQvVAn2S7nqYhaf8e`): `AirMix X.Y.Z.apk` + doc "Instrucciones de instalación (Android)".
+  - `MAC` (id `147jn7KdD6nnPkalVQYyE91YV7lZo4E25`): `AirMix X.Y.Z (sin firmar).ipa` (iPhone y iPad) + doc "Instrucciones de instalación (iPhone y iPad)".
+- **Cada vez que se publica un Release** (la tarea de los lunes o un "compilá"): con el conector de Google Drive,
+  1. bajar `AirMix.apk` y `AirMix-unsigned.ipa` del Release nuevo (`gh api` REST, assets con `Accept: application/octet-stream`);
+  2. subirlos a `ANDROID` y `MAC` con el nombre de la versión (`disableConversionToGoogleType: true`);
+  3. recién después, mandar a la papelera los `.apk` / `.ipa` anteriores de esas carpetas (nunca los docs de instrucciones);
+  4. si cambió algo de cómo se instala o se conecta, actualizar los docs de instrucciones.
+- Si en la sesión no está el conector de Google Drive, no se saltea en silencio: avisarle a Joaquín que la copia en Drive quedó sin actualizar.
