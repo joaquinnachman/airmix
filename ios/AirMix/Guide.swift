@@ -298,7 +298,7 @@ struct GuideArtView: View {
     var body: some View {
         Canvas { ctx, size in
             guard let a = GuideArt.arts[art] else { return }
-            let pad = size.width * 0.06
+            let pad = min(size.width, size.height) * 0.06
             let s = min((size.width - 2 * pad) / a.w, (size.height - 2 * pad) / a.h)
             let ox = (size.width - a.w * s) / 2, oy = (size.height - a.h * s) / 2
             func rect(_ x: CGFloat, _ y: CGFloat, _ w: CGFloat, _ h: CGFloat) -> CGRect { CGRect(x: ox + x * s, y: oy + y * s, width: w * s, height: h * s) }
@@ -392,7 +392,8 @@ struct GuideOverlay: View {
         // Se recorta a la pantalla (la lista de capas puede seguir abajo del scroll).
         r = r.intersection(CGRect(origin: .zero, size: geo.size))
         if r.isNull || r.width < 2 || r.height < 2 { return nil }
-        return r.insetBy(dx: -6, dy: -6)
+        // El recuadro no se sale de la pantalla (si no, el borde coral se corta).
+        return r.insetBy(dx: -6, dy: -6).intersection(CGRect(origin: .zero, size: geo.size).insetBy(dx: 2, dy: 2))
     }
 
     @ViewBuilder
@@ -417,7 +418,7 @@ struct GuideOverlay: View {
         switch g.kind {
         case .news: return small ? 600 : 760
         case .welcome: return small ? 440 : 560
-        default: return small ? 480 : 520
+        default: return small ? 480 : 560
         }
     }
 
@@ -464,12 +465,13 @@ struct GuideOverlay: View {
     }
 
     private func dots(_ n: Int, _ cur: Int, _ color: Color) -> some View {
-        HStack(spacing: 6) {
+        HStack(spacing: 4) {
             ForEach(0..<n, id: \.self) { i in
-                RoundedRectangle(cornerRadius: 3.5).fill(i == cur ? color : GC.dot).frame(width: i == cur ? 18 : 7, height: 7)
+                RoundedRectangle(cornerRadius: 3).fill(i == cur ? color : GC.dot).frame(width: i == cur ? 14 : 6, height: 6)
             }
         }
         .frame(maxWidth: .infinity)
+        .layoutPriority(-1)
     }
 
     private func thumb(_ art: String, w: CGFloat?, h: CGFloat) -> some View {

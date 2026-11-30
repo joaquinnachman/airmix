@@ -213,7 +213,7 @@ class GuideArtView(ctx: Context) : View(ctx) {
 
     override fun onDraw(c: Canvas) {
         val a = GuideArt.ARTS[art] ?: return
-        val pad = width * 0.06f
+        val pad = minOf(width, height) * 0.06f
         val s = minOf((width - 2 * pad) / a.w, (height - 2 * pad) / a.h)
         val ox = (width - a.w * s) / 2f
         val oy = (height - a.h * s) / 2f
@@ -270,9 +270,12 @@ private class DotsView(ctx: Context, private val color: Int) : View(ctx) {
 
     override fun onDraw(c: Canvas) {
         if (n <= 0) return
-        val d = dpf(7f)
-        val wide = dpf(18f)
-        val gap = dpf(6f)
+        // Si no entran (tarjeta angosta), se achican; nunca se cortan.
+        val want = (n - 1) * dpf(10f) + dpf(14f)
+        val k = if (want > width) width / want else 1f
+        val d = dpf(6f) * k
+        val wide = dpf(14f) * k
+        val gap = dpf(4f) * k
         val total = (n - 1) * (d + gap) + wide
         var x = (width - total) / 2f
         val y = (height - d) / 2f
@@ -408,7 +411,7 @@ class GuideOverlay(ctx: Context) : FrameLayout(ctx) {
         val want = when (kind) {
             Kind.NEWS -> context.dp(sz(760, 600))
             Kind.WELCOME -> context.dp(sz(560, 440))
-            else -> context.dp(sz(520, 480))
+            else -> context.dp(sz(560, 480))
         }
         return minOf(want, avail)
     }
@@ -425,7 +428,9 @@ class GuideOverlay(ctx: Context) : FrameLayout(ctx) {
         getLocationInWindow(loc)
         rect.offset(-loc[0].toFloat(), -loc[1].toFloat())
         val pad = context.dp(6).toFloat()
-        spot.set(rect.left - pad, rect.top - pad, rect.right + pad, rect.bottom + pad)
+        // El recuadro no se sale de la pantalla (si no, el borde coral se corta).
+        val e = context.dp(2).toFloat()
+        spot.set(maxOf(e, rect.left - pad), maxOf(e, rect.top - pad), minOf(width - e, rect.right + pad), minOf(height - e, rect.bottom + pad))
         hasSpot = true
         val W = width
         val H = height

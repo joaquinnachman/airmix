@@ -1925,7 +1925,7 @@ class MainActivity : Activity() {
         // --- cargar
         val loadCard = card()
         val head = row()
-        head.addView(sectionTitle("ESCENAS EN LA TABLET"), lp(0, dp(40), 1f))
+        head.addView(sectionTitle(if (Layout.compact) "ESCENAS" else "ESCENAS EN LA TABLET").also { it.maxLines = 1 }, lp(0, dp(40), 1f))
         val open = Btn(this, "ABRIR .scn…", BtnStyle.OUTLINE, 15f)
         open.setOnClickListener { openDocument() }
         head.addView(open, lp(dp(sz(140, 110)), dp(40)))
