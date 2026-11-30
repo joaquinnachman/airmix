@@ -1,5 +1,9 @@
 # AirMix — control liviano para Behringer XR12 / XR16 / XR18 / X32
 
+## Novedades 0.6.1
+- **Tutorial y novedades.** La primera vez que se instala la app, después de elegir CONTROL TOTAL aparece una bienvenida (EMPEZAR / OMITIR TUTORIAL) y un recorrido de 8 pasos por MEZCLA: la pantalla se oscurece, un recuadro coral marca cada parte (capas, nombre del canal, fader/S/MUTE, MAIN LR, pantallas, candado/wifi/conexión, reloj del show, TAP/SENDS/MUTE FX) y al lado aparece una tarjeta con un dibujo y un texto corto. EFECTOS, MEDIDORES, SALA, ESCENAS y el modo MÚSICO tienen su recorrido corto la primera vez que se entra. Después de cada actualización aparecen solo las **novedades** de esa versión, en una tarjeta celeste, una sola vez. Todo se puede omitir y lo omitido no vuelve a salir solo. A mano: "? VER TUTORIAL" arriba a la derecha en ESCENAS, y en ACERCA DE "▶ VER TUTORIAL" y "★ VER NOVEDADES".
+- **Pantalla de conexión sin repetidos.** En grande aparecen solo las consolas que contestan en la red, una vez cada una (aunque la consola conteste dos veces o la IP esté escrita distinto). Si la última usada contesta, es una de esas tarjetas con la etiqueta chiquita "última usada"; si no contesta, queda una línea chiquita abajo: "Última vez: XR12 · 192.168.1.1 · probar".
+
 ## Novedades 0.6.0
 - **Pantalla de inicio, como en MX-MIX.** Al abrir la app aparece primero la de **conexión**: un radar busca consolas en la red y las que encuentra aparecen en una lista (modelo, nombre e IP) para conectar con un toque. La última consola usada aparece marcada. Si no aparece, "CONECTÁ A MANO" con la IP. Abajo: BUSCAR DE NUEVO y **PROBAR SIN CONSOLA (DEMO)** (el modo demo se mudó acá desde ESCENAS).
 - **¿Cómo vas a usar AirMix hoy?** Después de conectar: arriba la consola con su nombre e IP (y CAMBIAR CONSOLA), y dos paneles:

@@ -32,8 +32,20 @@ struct StartView: View {
     // MARK: 1 · conexión
 
     private var connection: some View {
-        let last = UserDefaults.standard.string(forKey: "ip")
-        let found = core.discovered.filter { $0.ip != last }
+        // En grande, solo las consolas que contestan ahora, una vez cada una (por IP normalizada y por nombre).
+        // La última usada: si contesta, es una de esas tarjetas (arriba, "última usada"); si no, una línea chiquita abajo.
+        let last = normIp(UserDefaults.standard.string(forKey: "ip"))
+        var ips = Set<String>(), names = Set<String>()
+        var unique: [MixerInfo] = []
+        for d in core.discovered {
+            let ip = normIp(d.ip), name = normName(d.name)
+            if ip.isEmpty || ips.contains(ip) || (!name.isEmpty && names.contains(name)) { continue }
+            ips.insert(ip)
+            if !name.isEmpty { names.insert(name) }
+            unique.append(MixerInfo(ip: ip, port: d.port, name: d.name, model: d.model, firmware: d.firmware))
+        }
+        let found = unique.filter { $0.ip == last } + unique.filter { $0.ip != last }
+        let lastFound = !last.isEmpty && ips.contains(last)
         return VStack(spacing: small ? 6 : 14) {
             topBar { EmptyView() }
             HStack(spacing: small ? 18 : 48) {
@@ -53,15 +65,18 @@ struct StartView: View {
                     ScrollView(showsIndicators: false) {
                         VStack(spacing: small ? 6 : 10) {
                             ForEach(found) { d in
-                                card(model: d.model, name: d.name, ip: d.ip, last: false) { core.startConnect(ip: d.ip, port: d.port, model: d.model) }
-                            }
-                            if let l = last, !l.isEmpty {
-                                let d = core.discovered.first { $0.ip == l }
-                                card(model: d?.model ?? core.console.model, name: d?.name ?? "Última usada", ip: l, last: true) {
-                                    core.startConnect(ip: l, port: d?.port ?? 0, model: d?.model)
-                                }
+                                card(model: d.model, name: d.name, ip: d.ip, last: d.ip == last) { core.startConnect(ip: d.ip, port: d.port, model: d.model) }
                             }
                         }
+                    }
+                    if !last.isEmpty && !lastFound {
+                        Button { core.startConnect(ip: last, port: 0, model: nil) } label: {
+                            (Text("Última vez: \(core.console.model)  ·  \(last)  ·  ").foregroundColor(C.dim)
+                             + Text("probar").foregroundColor(C.sends).underline())
+                                .font(bf(small ? 11 : 14)).lineLimit(1).minimumScaleFactor(0.7)
+                                .padding(.vertical, small ? 3 : 6)
+                        }
+                        .buttonStyle(.plain)
                     }
                     Rectangle().fill(C.line).frame(height: 1).padding(.vertical, small ? 4 : 10)
                     Text("¿NO APARECE? CONECTÁ A MANO").font(bf(small ? 11 : 13)).kerning(1.4).foregroundColor(C.dim)
@@ -209,6 +224,14 @@ struct StartView: View {
         }
     }
 }
+
+/// IP sin espacios ni puerto: "192.168.1.1 " y "192.168.1.1:10024" son la misma consola. Igual en StartScreen.kt.
+func normIp(_ ip: String?) -> String {
+    let s = (ip ?? "").filter { !$0.isWhitespace }
+    return String(s.split(separator: ":", maxSplits: 1, omittingEmptySubsequences: false).first ?? "").lowercased()
+}
+
+func normName(_ n: String?) -> String { (n ?? "").trimmingCharacters(in: .whitespaces).uppercased() }
 
 /// Un monitor en MÚSICO: "MONITOR n" (color del bus) arriba y el nombre que tiene en la consola abajo, en grande.
 struct MonitorTile: View {

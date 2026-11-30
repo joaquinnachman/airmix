@@ -5,13 +5,16 @@ struct StripView: View {
     let strip: Strip
     let target: SendTarget
     var compact = false
+    /// La primera tira de MEZCLA: el tutorial marca su nombre y su fader.
+    var tour = false
     let onOpen: (Strip) -> Void
     @ObservedObject private var busColor: Param
 
-    init(strip: Strip, target: SendTarget, compact: Bool = false, onOpen: @escaping (Strip) -> Void) {
+    init(strip: Strip, target: SendTarget, compact: Bool = false, tour: Bool = false, onOpen: @escaping (Strip) -> Void) {
         self.strip = strip
         self.target = target
         self.compact = compact
+        self.tour = tour
         self.onOpen = onOpen
         // En "sends on fader" a un bus, el fader y los dB toman el color del bus.
         _busColor = ObservedObject(wrappedValue: target.bus > 0 ? Store.shared.param(Strip(kind: .bus, idx: target.bus).colorAddr) : Param("-"))
@@ -38,6 +41,7 @@ struct StripView: View {
                 .onTapGesture { onOpen(strip) }
                 // Mantener apretado el nombre (o el título) → envíos de esta tira a cada bus (no choca con mover el fader).
                 .onLongPressGesture(minimumDuration: 0.5) { if !mus { StripSends.shared.show(strip) } }
+                .tourAnchor(tour ? "mix.nombre" : "")
             if let pan = strip.panAddr, !mus {
                 PanView(addr: pan).frame(height: k ? 18 : 26)
             } else {
@@ -56,6 +60,7 @@ struct StripView: View {
                 DbLabel(addr: faderAddr, color: send != nil ? sendColor : C.text)
             }
             .padding(.horizontal, k ? 3 : 6)
+            .tourAnchor(tour ? "mix.fader" : "")
             HStack(spacing: 2) {
                 // MAIN LR: el fader se protege de roces (hay que mantenerlo apretado ~0,6 s para moverlo).
                 FaderView(addr: faderAddr, fill: send != nil ? sendColor : Sector.of(strip.kind), guarded: strip.kind == .lr && faderAddr == strip.faderAddr)
@@ -77,6 +82,7 @@ struct StripView: View {
             .frame(height: k ? 28 : 46)
             .padding(.horizontal, k ? 3 : 6)
             .padding(.bottom, k ? 3 : 6)
+            .tourAnchor(tour ? "mix.fader" : "")
         }
         .background(C.strip)
         .id(faderAddr)

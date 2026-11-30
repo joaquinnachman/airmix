@@ -31,6 +31,8 @@ class ScreensTest {
         val ctx = RuntimeEnvironment.getApplication()
         ctx.getSharedPreferences("airmix", Context.MODE_PRIVATE).edit()
             .putString("ip", "10.255.255.1").putString("model", "XR12").commit()
+        // Tutorial y novedades: en las capturas de siempre no salen solos (tienen sus propias capturas).
+        Guide.markAllSeen(ctx.getSharedPreferences("airmix", Context.MODE_PRIVATE))
         // Nombres y colores de ejemplo, como si la consola ya hubiera respondido.
         val names = listOf("VOZ GARKO", "VOZ PALMI", "GUITARRA", "BAJO", "TECLADO L", "TECLADO R", "PISTA L", "PISTA R")
         for (i in 1..8) {
@@ -89,6 +91,14 @@ class ScreensTest {
             idle()
             shoot(act, "$prefix-${13 + i}-$name")
         }
+        // 0.6.1: inicio sin repetidos, ESCENAS con "? VER TUTORIAL", tutorial (bienvenida y pasos) y novedades.
+        for ((i, name) in listOf("inicio-repetida", "inicio-ultima", "escenas", "tutorial", "tutorial-paso", "tutorial-main", "novedades").withIndex()) {
+            act.debugScreen(name)
+            idle()
+            shoot(act, "$prefix-${16 + i}-$name")
+        }
+        act.debugScreen("sin-guia")
+        idle()
         Mode.musicianBus = 0
         // Deja el modo demo apagado para la próxima prueba (celular / tablet comparten el proceso).
         if (Demo.on) Demo.stop()

@@ -33,6 +33,7 @@ fun Context.stripView(s: Strip, target: SendTarget, onOpen: (Strip) -> Unit): Vi
     name.fitOneLine(sz(8, 7))
     applyScribble(name, 0)
     name.setOnClickListener { onOpen(s) }
+    name.tag = "tour:name"
     // Mantener apretado el nombre (o el título) → envíos de esta tira a cada bus (no choca con mover el fader).
     if (!mus && s.sendAddr(SendTarget(bus = 1)) != null) {
         name.setOnLongClickListener { StripSends.show(name, s); true }

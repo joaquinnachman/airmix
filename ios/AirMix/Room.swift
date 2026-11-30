@@ -459,6 +459,7 @@ struct RoomView: View {
                 }
             }
             .frame(width: small ? 260 : 340)
+            .tourAnchor("room.left")
             VStack(alignment: .leading, spacing: 6) {
                 Text(statusText).font(bf(small ? 11 : 14)).foregroundColor(room.running ? C.sends : C.text)
                     .lineLimit(2).minimumScaleFactor(0.7).frame(height: small ? 30 : 40, alignment: .leading)
@@ -487,6 +488,7 @@ struct RoomView: View {
             .padding(.horizontal, small ? 8 : 14)
             .padding(.vertical, small ? 6 : 10)
             .background(RoundedRectangle(cornerRadius: 14).fill(C.surface))
+            .tourAnchor("room.right")
         }
         .padding(.horizontal, small ? 8 : 14)
         .padding(.vertical, small ? 6 : 10)

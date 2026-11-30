@@ -3,6 +3,11 @@
 | Función | Android | iOS |
 |---|---|---|
 | Pantalla de inicio: conexión (radar, consolas encontradas, última usada, IP a mano, DEMO) | ✅ | ✅ |
+| Conexión sin repetidos: una tarjeta por consola (IP normalizada y nombre); la última usada, si no contesta, en una línea chica "Última vez … probar" | ✅ | ✅ |
+| Tutorial de primera vez: bienvenida + 8 pasos por MEZCLA (recuadro coral, tarjeta con miniatura, OMITIR TODO / ANTERIOR / SIGUIENTE) | ✅ | ✅ |
+| Recorridos cortos la primera vez en EFECTOS, MEDIDORES, SALA, ESCENAS y MÚSICO | ✅ | ✅ |
+| Novedades después de actualizar (una vez por versión, tabla en Guide.kt / Guide.swift) | ✅ | ✅ |
+| Tutorial y novedades a mano: ESCENAS → "? VER TUTORIAL"; ACERCA DE → VER TUTORIAL / VER NOVEDADES | ✅ | ✅ |
 | Elegir modo al conectar: CONTROL TOTAL / MÚSICO con los monitores de la consola (nombre y color) | ✅ | ✅ |
 | MODO MÚSICO: envíos a su monitor, volumen y mute del monitor, mute y EQ/comp/gate de canales; sin main, sala, ganancia, efectos, escenas ni solo | ✅ | ✅ |
 | Celular: MEZCLA compacta (sin fila de arriba, TAP/SENDS en el riel, cap angosto) y letra del sistema grande controlada | ✅ | ✅ |

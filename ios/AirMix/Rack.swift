@@ -132,7 +132,7 @@ struct RackView: View {
         ScrollView {
             VStack(spacing: 10) {
                 ForEach(1...max(Core.shared.console.fxUnits, 1), id: \.self) { n in
-                    RackUnit(n: n, small: small).frame(height: small ? 128 : 150)
+                    RackUnit(n: n, small: small).frame(height: small ? 128 : 150).tourAnchor(n == 1 ? "fx.unit1" : "")
                 }
                 Text("Tocá el display para cambiar el efecto. Arrastrá una perilla hacia arriba o abajo; doble toque = valor inicial.")
                     .font(bf(small ? 11 : 13)).foregroundColor(C.dim).frame(maxWidth: .infinity, alignment: .leading)
@@ -196,6 +196,7 @@ struct RackUnit: View {
                         .frame(maxWidth: .infinity).frame(height: small ? 24 : 30)
                         .overlay(RoundedRectangle(cornerRadius: 8).stroke(C.line))
                 }
+                .tourAnchor(n == 1 ? "fx.presets" : "")
             }
             .frame(width: small ? 150 : 200)
             .alert("Guardar FX \(n) como preset", isPresented: $naming) {

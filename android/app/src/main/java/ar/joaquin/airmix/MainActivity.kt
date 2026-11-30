@@ -81,6 +81,17 @@ class MainActivity : Activity() {
     private lateinit var bigTimerText: TextView
     private var locked = false
 
+    // Tutorial y novedades (Guide.kt): la capa y las partes que marca.
+    private lateinit var guide: GuideOverlay
+    private var railLayers: View? = null
+    private var railScroll: View? = null
+    private var timerView: View? = null
+    private var toolViews: List<View> = emptyList()
+    private var railTools: List<View> = emptyList()
+    private var homeHeader: View? = null
+    private var firstStrip: View? = null
+    private var masterStrip: View? = null
+
     private var dialog: AlertDialog? = null
     private var dialogList: LinearLayout? = null
     private val seen = HashSet<String>()
@@ -98,6 +109,8 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        // Antes que nada: instalación nueva (tutorial) o actualización (solo novedades).
+        Guide.setup(prefs())
         // Celular en horizontal: menos de ~520 dp de alto -> interfaz compacta.
         Layout.compact = resources.configuration.screenHeightDp in 1..519
         prefs().getString("model", null)?.let { App.applyModel(it) }
@@ -152,6 +165,10 @@ class MainActivity : Activity() {
     @Suppress("DEPRECATION")
     override fun onBackPressed() {
         if (locked) return
+        if (::guide.isInitialized && guide.shown) {
+            guide.cancel()
+            return
+        }
         if (::start.isInitialized && start.shown) {
             if (start.page == 2 && !Demo.on) start.showConnection() else super.onBackPressed()
             return
@@ -508,13 +525,20 @@ class MainActivity : Activity() {
             Mode.musicianBus = 0
             start.hide()
             applyMode()
+            afterMode()
         }
         start.onMusician = { b ->
             Mode.musicianBus = b
             prefs().edit().putInt("musicianBus", b).apply()
             start.hide()
             applyMode()
+            afterMode()
         }
+        // Tutorial y novedades: encima de la mezcla, debajo de la pantalla de inicio.
+        guide = GuideOverlay(this)
+        guide.elevation = dp(26).toFloat()
+        guide.locate = { key -> tourRect(key) }
+        frame.addView(guide, FrameLayout.LayoutParams(MATCH, MATCH))
         frame.addView(start, FrameLayout.LayoutParams(MATCH, MATCH))
         return frame
     }
@@ -561,6 +585,86 @@ class MainActivity : Activity() {
         layerIdx = 0
         connected = false
         updateConn()
+    }
+
+    // ------------------------------------------------------------------ tutorial y novedades
+
+    /** Después de elegir CONTROL TOTAL o MÚSICO: novedades (si se actualizó) o el tutorial (si es la primera vez). */
+    private fun afterMode() {
+        if (locked || guide.shown) return
+        if (Guide.newsPending(prefs())) {
+            showNews()
+            return
+        }
+        if (Mode.musician) maybeScreenTour("mus")
+        else if (Guide.pending(prefs(), "mix")) startMixTour()
+    }
+
+    /** Bienvenida + recorrido por MEZCLA (también a mano, desde ESCENAS o ACERCA DE). */
+    private fun startMixTour() {
+        if (locked) return
+        hideSends()
+        bigTimer.visibility = View.GONE
+        if (notesPanel.visibility == View.VISIBLE) toggleNotes()
+        tab = Tab.MIX
+        detail = null
+        if (!Mode.musician) sends = SendTarget.MAIN
+        layerIdx = 0
+        render()
+        guide.showWelcome(
+            onStart = { guide.showTour(Guide.MIX, onDone = { Guide.done(prefs(), "mix") }, onSkip = { Guide.skipAll(prefs()) }) },
+            onSkip = { Guide.skipAll(prefs()) }
+        )
+    }
+
+    private fun showNews() {
+        if (locked) return
+        hideSends()
+        guide.showNews { Guide.newsDone(prefs()) }
+    }
+
+    /** Recorrido corto de una pantalla grande, la primera vez que se entra. */
+    private fun maybeScreenTour(id: String) {
+        if (locked || guide.shown || start.shown) return
+        if (!Guide.pending(prefs(), id)) return
+        val t = Guide.SCREENS[id] ?: return
+        guide.showTour(t, onDone = { Guide.done(prefs(), id) }, onSkip = { Guide.skipAll(prefs()) })
+    }
+
+    private val tourLoc = IntArray(2)
+
+    private fun winRect(v: View?): android.graphics.RectF? {
+        if (v == null || !v.isShown || v.width == 0 || v.height == 0) return null
+        v.getLocationInWindow(tourLoc)
+        return android.graphics.RectF(tourLoc[0].toFloat(), tourLoc[1].toFloat(), (tourLoc[0] + v.width).toFloat(), (tourLoc[1] + v.height).toFloat())
+    }
+
+    private fun union(vs: List<View?>): android.graphics.RectF? {
+        var r: android.graphics.RectF? = null
+        for (v in vs) {
+            val x = winRect(v) ?: continue
+            if (r == null) r = x else r.union(x)
+        }
+        return r
+    }
+
+    /** Dónde está (en la ventana) cada parte que marca el tutorial. Las demás se buscan por tag "tour:…". */
+    private fun tourRect(key: String): android.graphics.RectF? = when (key) {
+        "mix.capas" -> winRect(railLayers)?.also { r -> winRect(railScroll)?.let { if (!r.intersect(it)) r.setEmpty() } }
+        "mix.nombre" -> winRect(firstStrip?.findViewWithTag<View>("tour:name"))
+        "mix.fader" -> {
+            val s = winRect(firstStrip)
+            val n = winRect(firstStrip?.findViewWithTag<View>("tour:name"))
+            if (s != null && n != null) s.top = n.bottom + dp(2)
+            s
+        }
+        "mix.main" -> winRect(masterStrip)
+        "mix.header" -> winRect(homeHeader)
+        "mix.tabs" -> union(tabBtns.values.filter { it.visibility == View.VISIBLE })
+        "mix.derecha" -> union(listOf(lockBtn, wifi, conn))
+        "mix.reloj" -> winRect(timerView)
+        "mix.herramientas" -> union(if (Layout.compact) railTools else toolViews)
+        else -> winRect(window.decorView.findViewWithTag<View>("tour:$key"))
     }
 
     /** Raíz que, con el candado puesto, se come todos los toques salvo los del candado. */
@@ -638,6 +742,54 @@ class MainActivity : Activity() {
                 start.showModes()
             }
             "musico" -> start.onMusician?.invoke(1)
+            // Pantalla de inicio con la última consola usada también encontrada (el caso del arreglo de 0.6.1).
+            "inicio-repetida" -> {
+                if (Mode.musician) {
+                    Mode.musicianBus = 0
+                    applyMode()
+                }
+                bigTimer.visibility = View.GONE
+                hideSends()
+                if (Demo.on) leaveDemo()
+                start.lastIp = "192.168.1.1"
+                start.showConnection()
+                start.onDiscovered(MixerInfo("192.168.1.1", 10024, "XR12-2F-41-8C", "XR12", "1.17"))
+                start.onDiscovered(MixerInfo(" 192.168.1.1:10024", 10024, "XR12-2F-41-8C", "XR12", "1.17"))
+                start.onDiscovered(MixerInfo("192.168.1.20", 10024, "XR18-7A-03-D1", "XR18", "1.17"))
+            }
+            "inicio-ultima" -> {
+                start.lastIp = "192.168.1.1"
+                start.showConnection()
+            }
+            "escenas" -> {
+                start.hide()
+                bigTimer.visibility = View.GONE
+                hideSends()
+                tab = Tab.SCENES
+                detail = null
+                render()
+            }
+            // Tutorial: bienvenida, un paso (FADER, S Y MUTE) y novedades.
+            "tutorial" -> {
+                start.hide()
+                guide.visibility = View.GONE
+                startMixTour()
+            }
+            "tutorial-paso" -> {
+                startMixTour()
+                guide.showTour(Guide.MIX, onDone = {}, onSkip = {})
+                repeat(2) { guide.debugNext() }
+            }
+            "tutorial-main" -> {
+                startMixTour()
+                guide.showTour(Guide.MIX, onDone = {}, onSkip = {})
+                repeat(3) { guide.debugNext() }
+            }
+            "novedades" -> {
+                guide.visibility = View.GONE
+                showNews()
+            }
+            "sin-guia" -> guide.cancel()
             "favoritos" -> {
                 prefs().edit().putString("favs", "CH:1;CH:2;CH:7;CH:8;BUS:1").apply()
                 rebuildRail()
@@ -778,6 +930,7 @@ class MainActivity : Activity() {
             true
         }
         rail.addView(timerBox, lp(MATCH, dp(sz(76, 30))).m(dp(sz(10, 5)), dp(sz(10, 4)), dp(sz(10, 5)), dp(2)))
+        timerView = timerBox
 
         val list = col()
         list.setPadding(dp(sz(10, 5)), dp(sz(8, 2)), dp(sz(10, 5)), dp(sz(8, 2)))
@@ -800,6 +953,9 @@ class MainActivity : Activity() {
         sv.isVerticalScrollBarEnabled = false
         sv.addView(list, FrameLayout.LayoutParams(MATCH, WRAP))
         rail.addView(sv, lp(MATCH, 0, 1f))
+        railLayers = list
+        railScroll = sv
+        railTools = emptyList()
 
         val notesBtn = Btn(this, if (k) "✎" else "✎ NOTAS", BtnStyle.OUTLINE, sz(15f, 14f))
         notesBtn.setOnClickListener { toggleNotes() }
@@ -837,6 +993,7 @@ class MainActivity : Activity() {
         sel.setOnClickListener { showSendsPopup(sel) }
         g2.addView(sel, lp(0, dp(28), 1f))
         rail.addView(g2, lp(MATCH, WRAP).m(dp(5), dp(3), dp(5), dp(4)))
+        railTools = listOf(g1, g2)
     }
 
     /** CLR SOLO: apaga todos los solos (vive en MEDIDORES y en el aviso "● SOLO" de arriba). */
@@ -862,6 +1019,16 @@ class MainActivity : Activity() {
             Tab.SCENES -> buildScenes()
         }
         content.addView(v, FrameLayout.LayoutParams(MATCH, MATCH))
+        // Primera vez en una pantalla grande: su recorrido corto (cuando ya está dibujada).
+        val tour = when (tab) {
+            Tab.FX -> "fx"
+            Tab.METERS -> "meters"
+            Tab.ROOM -> "room"
+            Tab.SCENES -> "scenes"
+            Tab.MIX -> null
+        }
+        val cur = tab
+        if (tour != null && ::guide.isInitialized && Guide.pending(prefs(), tour)) content.post { if (tab == cur && detail == null) maybeScreenTour(tour) }
     }
 
     /** LINE CHECK: fichas verdes/grises por entrada en vez de las barras. */
@@ -880,6 +1047,7 @@ class MainActivity : Activity() {
             lineCheck = !lineCheck
             render()
         }
+        lc.tag = "tour:meters.lc"
         bar.addView(lc, lp(dp(sz(140, 116)), dp(sz(40, 32))))
         if (lineCheck) {
             bar.addView(
@@ -889,9 +1057,12 @@ class MainActivity : Activity() {
         } else bar.addView(View(this), lp(0, 1, 1f))
         val clr = Btn(this, "CLR SOLO", BtnStyle.OUTLINE, sz(14f, 12f))
         clr.setOnClickListener { clearSolos() }
+        clr.tag = "tour:meters.clr"
         bar.addView(clr, lp(dp(sz(120, 100)), dp(sz(40, 32))))
         root.addView(bar, lp(MATCH, WRAP))
-        root.addView(if (lineCheck) LineCheckView(this) else AllMetersView(this), lp(MATCH, 0, 1f))
+        val mv: View = if (lineCheck) LineCheckView(this) else AllMetersView(this)
+        mv.tag = "tour:meters.all"
+        root.addView(mv, lp(MATCH, 0, 1f))
         return root
     }
 
@@ -910,6 +1081,9 @@ class MainActivity : Activity() {
 
         val header = row()
         header.setPadding(dp(16), 0, dp(10), 0)
+        homeHeader = header
+        firstStrip = null
+        toolViews = emptyList()
         val mus = Mode.musician
         if (mus) {
             // MÚSICO: el encabezado es su monitor, con el color del bus. Los faders son lo que le llega.
@@ -968,10 +1142,12 @@ class MainActivity : Activity() {
                 edit.setOnClickListener { editFavorites() }
                 header.addView(edit, lp(dp(sz(150, 116)), dp(sz(40, 32))).m(r = dp(8)))
             }
-            header.addView(tapButton(), lp(dp(sz(110, 84)), dp(sz(40, 32))).m(r = dp(8)))
+            val tap = tapButton()
+            header.addView(tap, lp(dp(sz(110, 84)), dp(sz(40, 32))).m(r = dp(8)))
             val sel = Btn(this, "SENDS ON FADER ▾", BtnStyle.OUTLINE, sz(15f, 12f))
             sel.setOnClickListener { showSendsPopup(sel) }
             header.addView(sel, lp(dp(sz(190, 140)), dp(sz(40, 32))))
+            toolViews = listOf(tap, sel)
         }
         // Celular: la fila de arriba solo aparece si dice algo que no está en otro lado
         // (SENDS ON FADER, MÚSICO o elegir FAVS). La capa ya está marcada en el riel; TAP y SENDS están abajo del riel.
@@ -997,6 +1173,7 @@ class MainActivity : Activity() {
         val slots = if (layer?.kind == Kind.CH || layer?.fav == true) list.size else 8
         for (i in 0 until slots) {
             val v = if (i < list.size) stripView(list[i], sends) { openDetail(it) } else View(this)
+            if (i == 0 && i < list.size) firstStrip = v
             strips.addView(v, lp(0, MATCH, 1f).m(dp(2), 0, dp(2), 0))
         }
         val master = when {
@@ -1006,7 +1183,9 @@ class MainActivity : Activity() {
             else -> Strip(Kind.LR)
         }
         // MÚSICO: su monitor (volumen y mute) a la derecha; sin EQ del monitor.
-        strips.addView(stripView(master, SendTarget.MAIN) { if (!mus) openDetail(it) }, lp(0, MATCH, 1f).m(dp(10), 0, dp(2), 0))
+        val mv = stripView(master, SendTarget.MAIN) { if (!mus) openDetail(it) }
+        masterStrip = mv
+        strips.addView(mv, lp(0, MATCH, 1f).m(dp(10), 0, dp(2), 0))
         root.addView(strips, lp(MATCH, 0, 1f))
         return root
     }
@@ -1723,6 +1902,7 @@ class MainActivity : Activity() {
             label("Se guarda en la tablet, sin internet: en la app y en Descargas/AirMix (se ve en Mis archivos). Se abre en X-Air Edit / X32-Edit.", 13f, C.TEXT_DIM, Gravity.START).also { it.maxLines = 3 },
             lp(MATCH, WRAP).m(t = dp(10))
         )
+        saveCard.tag = "tour:scenes.save"
         left.addView(saveCard, lp(MATCH, WRAP))
 
         val statusCard = card()
@@ -1748,7 +1928,15 @@ class MainActivity : Activity() {
         head.addView(sectionTitle("ESCENAS EN LA TABLET"), lp(0, dp(40), 1f))
         val open = Btn(this, "ABRIR .scn…", BtnStyle.OUTLINE, 15f)
         open.setOnClickListener { openDocument() }
-        head.addView(open, lp(dp(140), dp(40)))
+        head.addView(open, lp(dp(sz(140, 110)), dp(40)))
+        // Tutorial a mano, siempre arriba a la derecha de ESCENAS.
+        val help = Btn(this, if (Layout.compact) "? TUTORIAL" else "?  VER TUTORIAL", BtnStyle.OUTLINE, sz(15f, 12f))
+        help.setTextColor(C.ACCENT)
+        help.background = rounded(0, 10, C.ACCENT).also { it.setStroke(dp(2), C.ACCENT) }
+        help.tag = "tour:scenes.help"
+        help.setOnClickListener { startMixTour() }
+        head.addView(help, lp(dp(sz(160, 104)), dp(40)).m(l = dp(8)))
+        loadCard.tag = "tour:scenes.list"
         loadCard.addView(head)
         val list = col()
         val files = scenesDir().listFiles()?.filter { it.name.endsWith(".scn") }?.sortedByDescending { it.lastModified() } ?: emptyList()
@@ -1867,9 +2055,24 @@ class MainActivity : Activity() {
             "Errores y sugerencias: joaquinnachman@gmail.com\n\n" +
             "App independiente, compatible con consolas Behringer X Air y X32. No está afiliada a Behringer ni a Music Tribe.\n\n" +
             "Tablas de efectos y formato de escenas basados en el trabajo de Patrick-Gilles Maillot. Tipografía del logo: Unbounded (SIL OFL)."
-        AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+        // Tutorial y novedades, a mano.
+        val box = row()
+        box.setPadding(dp(20), dp(4), dp(20), dp(4))
+        var dlg: AlertDialog? = null
+        val tut = Btn(this, "▶  VER TUTORIAL", BtnStyle.OUTLINE, 15f)
+        tut.setTextColor(C.ACCENT)
+        tut.background = rounded(0, 12, C.ACCENT).also { it.setStroke(dp(2), C.ACCENT) }
+        tut.setOnClickListener { dlg?.dismiss(); startMixTour() }
+        box.addView(tut, lp(0, dp(52), 1f).m(r = dp(10)))
+        val nov = Btn(this, "★  VER NOVEDADES", BtnStyle.OUTLINE, 15f)
+        nov.setTextColor(C.SENDS)
+        nov.background = rounded(0, 12, C.SENDS).also { it.setStroke(dp(2), C.SENDS) }
+        nov.setOnClickListener { dlg?.dismiss(); showNews() }
+        box.addView(nov, lp(0, dp(52), 1f))
+        dlg = AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
             .setTitle("Acerca de")
             .setMessage(msg)
+            .setView(box)
             // Se cierra tocando afuera; los tres botones son acciones.
             .setPositiveButton("Buscar actualización") { _, _ -> Updater.check(this, manual = true) { true } }
             .setNeutralButton("Reportar error") { _, _ ->

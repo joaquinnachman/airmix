@@ -145,6 +145,7 @@ object RoomScreen {
         val leftScroll = ScrollView(ctx)
         leftScroll.isVerticalScrollBarEnabled = false
         leftScroll.addView(left, android.widget.FrameLayout.LayoutParams(MATCH, WRAP))
+        leftScroll.tag = "tour:room.left"
         root.addView(leftScroll, lp(dp(sz(340, 260)), MATCH))
 
         // ---------------------------------------------------------- derecha: resultado
@@ -161,6 +162,7 @@ object RoomScreen {
         alertScroll.isVerticalScrollBarEnabled = false
         alertScroll.addView(alerts, android.widget.FrameLayout.LayoutParams(MATCH, WRAP))
         right.addView(alertScroll, lp(MATCH, dp(sz(170, 96))))
+        right.tag = "tour:room.right"
         root.addView(right, lp(0, MATCH, 1f).m(l = dp(sz(14, 8))))
 
         val refresh = {

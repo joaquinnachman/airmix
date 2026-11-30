@@ -46,8 +46,18 @@ class StartScreen(ctx: Context) : FrameLayout(ctx) {
         private set
     private var waitingSince = 0L
 
+    /** Consolas ya mostradas, por IP normalizada y por nombre: cada una aparece una sola vez. */
     private val seen = HashSet<String>()
+    private val seenNames = HashSet<String>()
     private var foundList: LinearLayout? = null
+    /** "Última vez: XR12 · 192.168.1.1 · probar": chiquito, solo si la última usada no contesta. */
+    private var lastLine: View? = null
+
+    companion object {
+        /** IP sin espacios ni puerto: "192.168.1.1 " y "192.168.1.1:10024" son la misma consola. Igual en Start.swift. */
+        fun normIp(ip: String?): String = (ip ?: "").filterNot { it.isWhitespace() }.substringBefore(':').lowercase()
+        fun normName(n: String?): String = (n ?: "").trim().uppercase()
+    }
     private var searching: android.widget.TextView? = null
 
     init {
@@ -62,6 +72,7 @@ class StartScreen(ctx: Context) : FrameLayout(ctx) {
         page = 1
         waiting = false
         seen.clear()
+        seenNames.clear()
         removeAllViews()
         addView(buildConnection(), LayoutParams(MATCH, MATCH))
         visibility = View.VISIBLE
@@ -100,8 +111,18 @@ class StartScreen(ctx: Context) : FrameLayout(ctx) {
 
     fun onDiscovered(d: MixerInfo) {
         val list = foundList ?: return
-        if (!shown || page != 1 || !seen.add(d.ip)) return
-        list.addView(consoleCard(d.model, d.name, d.ip, d.ip == lastIp) { connect(d.ip, d.port, d.model) }, 0, lp(MATCH, context.dp(sz(92, 62))).m(b = context.dp(sz(10, 6))))
+        if (!shown || page != 1) return
+        val ip = normIp(d.ip)
+        val name = normName(d.name)
+        if (ip.isEmpty() || ip in seen || (name.isNotEmpty() && name in seenNames)) return
+        seen.add(ip)
+        if (name.isNotEmpty()) seenNames.add(name)
+        // La última usada, si contesta: una sola tarjeta grande (arriba) con la etiqueta chiquita "última usada".
+        val isLast = ip == normIp(lastIp)
+        if (isLast) lastLine?.visibility = View.GONE
+        val card = consoleCard(d.model, d.name, ip, isLast) { connect(ip, d.port, d.model) }
+        val p = lp(MATCH, context.dp(sz(92, 62))).m(b = context.dp(sz(10, 6)))
+        if (isLast) list.addView(card, 0, p) else list.addView(card, p)
     }
 
     private fun connect(ip: String, port: Int, model: String?) {
@@ -150,17 +171,27 @@ class StartScreen(ctx: Context) : FrameLayout(ctx) {
         val right = col()
         right.gravity = Gravity.CENTER_VERTICAL
         right.addView(sectionTitle("CONSOLAS ENCONTRADAS"), lp(MATCH, dp(sz(26, 18))))
+        // En grande, solo las consolas que contestan ahora. La última usada, si no contesta, va en una línea chiquita abajo.
         val list = col()
         foundList = list
-        val ip = lastIp
-        if (!ip.isNullOrEmpty()) {
-            seen.add(ip)
-            list.addView(consoleCard(App.console.model, "Última usada", ip, true) { connect(ip, 0, null) }, lp(MATCH, dp(sz(92, 62))).m(b = dp(sz(10, 6))))
-        }
         val lsv = android.widget.ScrollView(this)
         lsv.isVerticalScrollBarEnabled = false
         lsv.addView(list, FrameLayout.LayoutParams(MATCH, WRAP))
         right.addView(lsv, lp(MATCH, 0, 1f).m(t = dp(6)))
+        val ip = normIp(lastIp)
+        if (ip.isNotEmpty()) {
+            val t = "Última vez: ${App.console.model}  ·  $ip  ·  "
+            val sp = android.text.SpannableString(t + "probar")
+            sp.setSpan(android.text.style.ForegroundColorSpan(C.SENDS), t.length, sp.length, 0)
+            sp.setSpan(android.text.style.UnderlineSpan(), t.length, sp.length, 0)
+            val line = label("", sz(14f, 11f), C.TEXT_DIM, Gravity.START or Gravity.CENTER_VERTICAL)
+            line.text = sp
+            line.isClickable = true
+            line.setPadding(dp(2), dp(sz(6, 3)), dp(2), dp(sz(6, 3)))
+            line.setOnClickListener { connect(ip, 0, null) }
+            lastLine = line
+            right.addView(line, lp(MATCH, WRAP).m(t = dp(2)))
+        } else lastLine = null
         right.addView(divider(), lp(MATCH, 1).m(t = dp(sz(14, 6)), b = dp(sz(14, 6))))
         right.addView(sectionTitle("¿NO APARECE? CONECTÁ A MANO"), lp(MATCH, dp(sz(26, 18))))
         if (!Layout.compact) right.addView(label("Escribí la IP de la consola (en la XR12, de fábrica es 192.168.1.1).", 14f, C.TEXT_DIM, Gravity.START), lp(MATCH, dp(24)))
@@ -195,12 +226,9 @@ class StartScreen(ctx: Context) : FrameLayout(ctx) {
         val again = Btn(this, "↻  BUSCAR DE NUEVO", BtnStyle.OUTLINE, sz(16f, 12f))
         again.setOnClickListener {
             seen.clear()
+            seenNames.clear()
             list.removeAllViews()
-            if (!lastIp.isNullOrEmpty()) {
-                val l = lastIp!!
-                seen.add(l)
-                list.addView(consoleCard(App.console.model, "Última usada", l, true) { connect(l, 0, null) }, lp(MATCH, dp(sz(92, 62))).m(b = dp(sz(10, 6))))
-            }
+            lastLine?.visibility = View.VISIBLE
             searching?.text = "BUSCANDO CONSOLAS EN LA RED…"
             searching?.setTextColor(C.ACCENT)
             onRescan?.invoke()

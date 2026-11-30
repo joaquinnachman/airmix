@@ -276,7 +276,9 @@ object Rack {
         list.setBackgroundColor(C.BG)
         list.setPadding(dp(10), dp(10), dp(10), dp(10))
         for (n in 1..App.console.fxUnits) {
-            list.addView(unit(ctx, n), lp(MATCH, dp(sz(150, 128))).m(b = dp(10)))
+            val u = unit(ctx, n)
+            if (n == 1) u.tag = "tour:fx.unit1"
+            list.addView(u, lp(MATCH, dp(sz(150, 128))).m(b = dp(10)))
         }
         list.addView(
             label("Tocá el display para cambiar el efecto. Arrastrá una perilla hacia arriba o abajo; doble toque = valor inicial.", sz(13f, 11f), C.TEXT_DIM, Gravity.START),
@@ -313,6 +315,7 @@ object Rack {
         val pre = Btn(ctx, "★ PRESETS", BtnStyle.OUTLINE, sz(12f, 10f))
         pre.maxLines = 1
         pre.setOnClickListener { presetMenu(ctx, pre, n) }
+        if (n == 1) pre.tag = "tour:fx.presets"
         left.addView(pre, lp(MATCH, dp(sz(30, 24))).m(t = dp(4)))
         face.addView(left, lp(dp(sz(200, 150)), MATCH))
 

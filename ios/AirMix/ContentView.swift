@@ -27,6 +27,7 @@ struct ContentView: View {
     @ObservedObject private var stripSends = StripSends.shared
     @State private var confirmDemoExit = false
     @State private var wifiHint = false
+    @ObservedObject private var guide = Guide.shared
 
     /// compact: iPhone angosto (tiras con scroll). small: cualquier pantalla baja (celular en horizontal): interfaz compacta.
     private var compact: Bool { hsc == .compact }
@@ -109,6 +110,10 @@ struct ContentView: View {
                 StartView(small: small).transition(.opacity)
             }
         }
+        // Tutorial y novedades: encima de todo; marca las vistas registradas con .tourAnchor.
+        .overlayPreferenceValue(TourAnchorKey.self) { anchors in
+            GuideOverlay(anchors: anchors, small: small)
+        }
         .background(C.bg.ignoresSafeArea())
         .preferredColorScheme(.dark)
         .confirmationDialog("¿Poner el cronómetro en cero?", isPresented: $confirmReset, titleVisibility: .visible) {
@@ -153,6 +158,29 @@ struct ContentView: View {
             sends = .main
             stripSends.strip = nil
         }
+        // Después de elegir CONTROL TOTAL o MÚSICO: novedades o tutorial (si corresponde).
+        .onChange(of: core.startPage) { p in
+            if p == 0 && !locked {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { guide.afterMode(musician: mus) }
+            }
+        }
+        // El recorrido por MEZCLA arranca en la capa 1, sin detalle ni SENDS ON FADER.
+        .onChange(of: guide.mixReset) { _ in
+            tab = .mix
+            detail = nil
+            layerIdx = 0
+            if !mus { sends = .main }
+            showNotes = false
+            showBigTimer = false
+            stripSends.strip = nil
+        }
+        // Primera vez en una pantalla grande: su recorrido corto.
+        .onChange(of: tab) { t in
+            let id: String? = t == .fx ? "fx" : t == .meters ? "meters" : t == .room ? "room" : t == .scenes ? "scenes" : nil
+            if let id = id, core.startPage == 0, !locked, guide.pending(id) {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { if tab == t && !locked { guide.screenEntered(id) } }
+            }
+        }
     }
 
     private var wifiHintText: String {
@@ -180,6 +208,7 @@ struct ContentView: View {
                 Pill(text: t.rawValue, active: tab == t, style: .tab, size: small ? 11 : 15) { tab = t }
                     .frame(width: small ? 68 : 112, height: small ? 32 : 38)
                     .allowsHitTesting(!locked)
+                    .tourAnchor("mix.tabs")
             }
             Spacer(minLength: 0)
             if mus {
@@ -188,10 +217,12 @@ struct ContentView: View {
             SoloChip(small: small).allowsHitTesting(!locked)
             ClipChip(small: small).allowsHitTesting(!locked)
             lockButton
+                .tourAnchor("mix.derecha")
             // Calidad del wifi: loguito + luz de rojo a verde según el tiempo de respuesta de la consola.
             WifiQualityView(small: small)
                 .onTapGesture { wifiHint = true }
                 .allowsHitTesting(!locked)
+                .tourAnchor("mix.derecha")
             Button { if core.demo { confirmDemoExit = true } else { core.startPage = core.connected ? 2 : 1 } } label: {
                 Text(core.demo ? "▶ MODO DEMO  ✕" : core.connected ? "●  \(core.console.model)  \(core.client.host ?? "")" : "●  SIN CONEXIÓN")
                     .font(bf(small ? 11 : 14))
@@ -205,6 +236,7 @@ struct ContentView: View {
             .buttonStyle(.plain)
             .layoutPriority(1)
             .allowsHitTesting(!locked)
+            .tourAnchor("mix.derecha")
         }
         .padding(.horizontal, small ? 8 : 12)
         .frame(height: small ? 42 : 58)
@@ -246,6 +278,7 @@ struct ContentView: View {
             .onTapGesture { ShowTimer.toggle() }
             // Mantener apretado: reloj gigante para mostrarle al dúo (el reset quedó adentro, manteniendo apretado).
             .onLongPressGesture { showBigTimer = true }
+            .tourAnchor("mix.reloj")
 
             ScrollView(showsIndicators: false) {
                 VStack(spacing: small ? 3 : 6) {
@@ -258,6 +291,7 @@ struct ContentView: View {
                         .frame(height: small ? 26 : 48)
                     }
                 }
+                .tourAnchor("mix.capas")
             }
 
             if small && !mus {
@@ -269,10 +303,12 @@ struct ContentView: View {
                     .frame(height: 32)
                     FxMuteButton(small: true).id(core.layoutVersion).frame(height: 32).layoutPriority(1)
                 }
+                .tourAnchor("mix.herramientas")
                 HStack(spacing: 3) {
                     TapButton(small: true).frame(maxWidth: .infinity)
                     sendsMenu(label: "SENDS ▾", dark: false, small: true)
                 }
+                .tourAnchor("mix.herramientas")
             } else {
                 Pill(text: small ? "✎" : "✎ NOTAS", active: showNotes, style: .outline, size: small ? 14 : 14) {
                     withAnimation(.easeOut(duration: 0.2)) { showNotes.toggle() }
@@ -299,6 +335,7 @@ struct ContentView: View {
                 HStack {
                     Pill(text: "LINE CHECK", active: lineCheck, activeColor: C.green, style: .outline, size: small ? 12 : 14) { lineCheck.toggle() }
                         .frame(width: small ? 116 : 140, height: small ? 32 : 40)
+                        .tourAnchor("meters.lc")
                     if lineCheck {
                         Text("Verde = llega señal · gris = no llega nada · borde rojo = clip")
                             .font(bf(small ? 11 : 14)).foregroundColor(C.dim).lineLimit(1).minimumScaleFactor(0.6)
@@ -307,9 +344,10 @@ struct ContentView: View {
                     Spacer()
                     Pill(text: "CLR SOLO", style: .outline, size: small ? 12 : 14) { clearSolos() }
                         .frame(width: small ? 100 : 120, height: small ? 32 : 40)
+                        .tourAnchor("meters.clr")
                 }
                 .padding(.horizontal, 16).padding(.top, 6)
-                if lineCheck { LineCheckView() } else { AllMetersView() }
+                Group { if lineCheck { LineCheckView() } else { AllMetersView() } }.tourAnchor("meters.all")
             }
         case .room: RoomView(small: small)
         case .scenes: ScenesView()
@@ -354,14 +392,18 @@ struct ContentView: View {
                             .frame(width: small ? 112 : 150, height: small ? 30 : 38)
                     }
                     if !small {
-                        TapButton(small: small)
-                        sendsMenu(label: "SENDS ON FADER ▾", dark: false)
+                        HStack(spacing: 10) {
+                            TapButton(small: small)
+                            sendsMenu(label: "SENDS ON FADER ▾", dark: false)
+                        }
+                        .tourAnchor("mix.herramientas")
                     }
                 }
             }
             .padding(.horizontal, small ? 10 : 16)
             .frame(height: small ? 34 : 54)
             .background(SendTargetBackground(target: sends))
+            .tourAnchor("mix.header")
             }
 
             HStack(spacing: 4) {
@@ -369,7 +411,7 @@ struct ContentView: View {
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 4) {
                             ForEach(strips, id: \.self) { s in
-                                StripView(strip: s, target: sends, compact: true) { openDetail($0) }.frame(width: 104)
+                                StripView(strip: s, target: sends, compact: true, tour: s == strips.first) { openDetail($0) }.frame(width: 104)
                             }
                         }
                     }
@@ -387,7 +429,7 @@ struct ContentView: View {
                     let slots = (layer?.kind == .ch || layer?.fav == true) ? strips.count : 8
                     ForEach(0..<slots, id: \.self) { i in
                         if i < strips.count {
-                            StripView(strip: strips[i], target: sends, compact: small) { openDetail($0) }.frame(maxWidth: .infinity)
+                            StripView(strip: strips[i], target: sends, compact: small, tour: i == 0) { openDetail($0) }.frame(maxWidth: .infinity)
                         } else {
                             Color.clear.frame(maxWidth: .infinity)
                         }
@@ -397,6 +439,7 @@ struct ContentView: View {
                 StripView(strip: master, target: .main, compact: small) { if !mus { openDetail($0) } }
                     .frame(width: compact ? 104 : nil)
                     .frame(maxWidth: compact ? 104 : .infinity)
+                    .tourAnchor("mix.main")
                     .padding(.leading, 8)
             }
             .padding(4)
@@ -444,9 +487,26 @@ struct ContentView: View {
         }
         Store.shared.incoming("/lr/mix/fader", .f(0.75))
         Store.shared.incoming("/lr/mix/on", .i(1))
-        // Las capturas de siempre van sin la pantalla de inicio.
+        // Las capturas de siempre van sin la pantalla de inicio, ni tutorial ni novedades (tienen sus propias capturas).
+        Guide.shared.markAllSeen()
         core.startPage = 0
         switch screen {
+        case "inicio-repetida":
+            // Última consola usada también encontrada (el caso del arreglo de 0.6.1), y la misma IP escrita distinto.
+            UserDefaults.standard.set("192.168.1.1", forKey: "ip")
+            core.discovered = [MixerInfo(ip: "192.168.1.1", port: 10024, name: "XR12-2F-41-8C", model: "XR12", firmware: "1.17"),
+                               MixerInfo(ip: " 192.168.1.1:10024", port: 10024, name: "XR12-2F-41-8C", model: "XR12", firmware: "1.17"),
+                               MixerInfo(ip: "192.168.1.20", port: 10024, name: "XR18-7A-03-D1", model: "XR18", firmware: "1.17")]
+            core.startPage = 1
+        case "inicio-ultima":
+            UserDefaults.standard.set("192.168.1.1", forKey: "ip")
+            core.discovered = []
+            core.startPage = 1
+        case "escenas": tab = .scenes
+        case "tutorial": DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { guide.startMix() }
+        case "tutorial-paso", "tutorial-main":
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { guide.debugTour(step: screen == "tutorial-paso" ? 2 : 3) }
+        case "novedades": DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { guide.showNews() }
         case "inicio":
             UserDefaults.standard.set("192.168.1.1", forKey: "ip")
             core.discovered = [MixerInfo(ip: "192.168.1.20", port: 10024, name: "XR18-7A-03-D1", model: "XR18", firmware: "1.17")]
@@ -972,6 +1032,7 @@ struct ScenesView: View {
                     Text("Se guarda en el dispositivo, sin internet: app Archivos → En mi iPad/iPhone → AirMix → Escenas. EXPORTAR la copia a otra carpeta. Se abre en X-Air Edit / X32-Edit.")
                         .font(bf(12)).foregroundColor(C.dim)
                 }
+                .tourAnchor("scenes.save")
                 Card(title: "ESTADO") {
                     Text(scenes.status).font(bf(15)).foregroundColor(C.text)
                 }
@@ -987,6 +1048,14 @@ struct ScenesView: View {
                 HStack {
                     Spacer()
                     Pill(text: "ABRIR .scn…", style: .outline, size: 14) { importing = true }.frame(width: 140, height: 40)
+                    // Tutorial a mano, siempre arriba a la derecha de ESCENAS.
+                    Button { Guide.shared.startMix() } label: {
+                        Text("?  VER TUTORIAL").font(bf(14)).foregroundColor(C.accent).lineLimit(1).minimumScaleFactor(0.7)
+                            .padding(.horizontal, 12).frame(height: 40)
+                            .overlay(RoundedRectangle(cornerRadius: 10).stroke(C.accent, lineWidth: 2))
+                    }
+                    .buttonStyle(.plain)
+                    .tourAnchor("scenes.help")
                 }
                 ScrollView {
                     VStack(spacing: 8) {
@@ -1019,6 +1088,7 @@ struct ScenesView: View {
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .tourAnchor("scenes.list")
         }
         .padding(14)
         .background(C.bg)
@@ -1090,6 +1160,28 @@ struct AboutView: View {
                     .font(bf(13)).foregroundColor(C.dim)
                 Text("Tablas de efectos y formato de escenas basados en el trabajo de Patrick-Gilles Maillot. Tipografía del logo: Unbounded (SIL OFL).")
                     .font(bf(13)).foregroundColor(C.dim)
+                // Tutorial y novedades, a mano.
+                HStack(spacing: 12) {
+                    Button { dismiss(); DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { Guide.shared.startMix() } } label: {
+                        VStack(spacing: 2) {
+                            Text("▶ VER TUTORIAL").font(bf(18)).foregroundColor(C.accent)
+                            Text("todas las funciones, paso a paso").font(.system(size: 12, weight: .medium)).foregroundColor(C.dim)
+                        }
+                        .frame(maxWidth: .infinity).frame(height: 66)
+                        .overlay(RoundedRectangle(cornerRadius: 14).stroke(C.accent, lineWidth: 2))
+                    }
+                    .buttonStyle(.plain)
+                    Button { dismiss(); DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { Guide.shared.showNews() } } label: {
+                        VStack(spacing: 2) {
+                            Text("★ VER NOVEDADES").font(bf(18)).foregroundColor(C.sends)
+                            Text("lo nuevo de la \(Guide.newsVersion)").font(.system(size: 12, weight: .medium)).foregroundColor(C.dim)
+                        }
+                        .frame(maxWidth: .infinity).frame(height: 66)
+                        .overlay(RoundedRectangle(cornerRadius: 14).stroke(C.sends, lineWidth: 2))
+                    }
+                    .buttonStyle(.plain)
+                }
+                .frame(maxWidth: 520)
                 HStack(spacing: 12) {
                     Pill(text: "Buscar actualización", style: .outline, size: 15) {
                         updater.check(manual: true) { true }

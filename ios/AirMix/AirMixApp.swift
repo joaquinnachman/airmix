@@ -3,6 +3,8 @@ import SwiftUI
 @main
 struct AirMixApp: App {
     init() {
+        // Antes que nada: instalación nueva (tutorial) o actualización (solo novedades).
+        Guide.shared.setup()
         Core.shared.start()
     }
 
