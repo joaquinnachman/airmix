@@ -371,11 +371,18 @@ struct GuideOverlay: View {
                         .contentShape(Rectangle())
                         .onTapGesture {}
                         .gesture(DragGesture(minimumDistance: 0).onChanged { _ in })
-                    card(geo.size)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .background(GeometryReader { p in Color.clear.preference(key: CardSizeKey.self, value: p.size) })
-                        .offset(place(spot, geo.size))
-                        .opacity(cardSize == .zero ? 0 : 1)
+                    if g.kind == .tour {
+                        // Al lado de lo marcado. Mientras no se midió la tarjeta, se usa un alto estimado.
+                        card(geo.size)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .background(GeometryReader { p in Color.clear.preference(key: CardSizeKey.self, value: p.size) })
+                            .offset(place(spot, geo.size))
+                    } else {
+                        // Bienvenida y novedades: centradas.
+                        card(geo.size)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .frame(width: geo.size.width, height: geo.size.height)
+                    }
                 }
                 .frame(width: geo.size.width, height: geo.size.height, alignment: .topLeading)
                 .onPreferenceChange(CardSizeKey.self) { cardSize = $0 }
@@ -424,7 +431,7 @@ struct GuideOverlay: View {
 
     /// Al lado de lo marcado: derecha, izquierda, abajo o arriba (el primero que entra). Si no, abajo o arriba de la pantalla.
     private func place(_ spot: CGRect?, _ size: CGSize) -> CGSize {
-        let cw = min(cardWidth, size.width - 24), ch = cardSize.height
+        let cw = min(cardWidth, size.width - 24), ch = cardSize.height > 0 ? cardSize.height : (small ? 170 : 230)
         let W = size.width, H = size.height
         let gap: CGFloat = small ? 10 : 18, m: CGFloat = 8
         guard g.kind == .tour, let s = spot else { return CGSize(width: (W - cw) / 2, height: max(m, (H - ch) / 2)) }
