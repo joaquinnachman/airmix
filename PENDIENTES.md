@@ -27,23 +27,6 @@ Todo va en Android e iOS a la vez. Lo de "Próxima versión" se implementa en la
 
 ## Próxima versión
 
-0. **Tutorial y novedades** (diseño aprobado por Joaquín el 29/11/2026: lienzo https://claude.ai/artifact/XXZz3B3Gnu6fXggrDWBKtV, página "Tutorial y novedades"). Copiarlo tal cual, Android e iOS, tablet y celular.
-   - **Primera instalación:** después de elegir CONTROL TOTAL, bienvenida (EMPEZAR / OMITIR TUTORIAL) y un recorrido por MEZCLA: oscurece la pantalla, marca con un recuadro coral cada parte y muestra una tarjeta al lado con miniatura (dibujo de la función), "PASO N DE 8", título, texto corto, puntitos, OMITIR TODO / ANTERIOR / SIGUIENTE (último: LISTO ✓). Pasos: capas; nombre del canal (tocar = detalle, mantener = envíos); fader, S y MUTE; MAIN LR (protegido, mute 2 s); pantallas de arriba; candado, wifi y conexión; reloj del show; TAP, SENDS ON FADER y MUTE FX.
-   - Cada pantalla grande (EFECTOS, MEDIDORES, SALA, ESCENAS y el modo MÚSICO) tiene su recorrido corto la primera vez que se entra, con el mismo diseño.
-   - **Después de actualizar:** solo lo nuevo, en una tarjeta celeste "NOVEDADES · AIRMIX X.Y.Z" con miniatura grande por novedad, título, texto, puntitos, OMITIR / ANTERIOR / SIGUIENTE. Sale una vez por versión (se guarda la última versión vista). Si la instalación es nueva, no salen novedades (sale el tutorial).
-   - Todo siempre omitible; omitido no vuelve a salir solo.
-   - **A mano:** botón "? VER TUTORIAL" arriba a la derecha en ESCENAS; en ACERCA DE, "▶ VER TUTORIAL" y "★ VER NOVEDADES".
-   - Las novedades de cada versión salen de una tabla en el código (título, texto, miniatura) que se completa en cada update junto con LEEME.md.
-   - Celular: tarjeta más chica al lado de lo marcado (ver artboard "A · Tutorial en el celular"); nada cortado.
-
-0b. **Arreglo: pantalla de conexión con la consola repetida** (Joaquín, 29/11/2026: "aparece dos veces el ÚLTIMA VEZ USADA").
-   - Lo que quiere: **grande, solo las consolas disponibles ahora** (las que contestan en la red); **la de la última vez, muy chiquita**.
-   - Cómo:
-     - una sola lista sin repetidos: deduplicar por IP normalizada (sin espacios, sin puerto) y también por nombre de consola, en Android (StartScreen.kt: `seen`, tarjeta "Última usada", BUSCAR DE NUEVO) e iOS (Start.swift: `found` + tarjeta de la última);
-     - si la última usada está entre las encontradas: una sola tarjeta grande con una etiqueta chiquita "última usada";
-     - si no contesta: nada de tarjeta grande; abajo de la lista, una línea chica tipo "Última vez: XR12 · 192.168.1.1 · probar" (tocar = conectar).
-   - Revisar en celular y tablet; agregar al CI una captura de inicio con la última usada también encontrada (el caso del bug).
-
 1. **SALA: el ruido rosa tiene que salir de la consola al MAIN LR, no del parlante de la tablet** (Joaquín, 17/11/2026).
    - Joaquín: "la generación de ruido rosa sea desde la app hacia el main LR, es una función que tienen otras apps"; el parlante de la tablet "filtra y es malísimo".
    - Después él mide con alguno de los micrófonos.
@@ -64,6 +47,15 @@ Todo va en Android e iOS a la vez. Lo de "Próxima versión" se implementa en la
 ## Futuro
 - (vacío: todo lo que había se hizo en 0.6.0)
 
+## Para probar en la XR12 (0.6.1)
+- **Conexión sin repetidos:** con la XR12 prendida, al abrir tiene que aparecer **una sola** tarjeta grande de la XR12, con "última usada" chiquito abajo de la IP. Con la XR12 apagada: ninguna tarjeta grande y, abajo de la lista, la línea chica "Última vez: XR12 · 192.168.1.1 · probar" (tocarla intenta conectar). BUSCAR DE NUEVO no tiene que duplicar nada.
+- **Novedades:** después de actualizar y elegir CONTROL TOTAL aparece una sola vez la tarjeta celeste "NOVEDADES · AIRMIX 0.6.1" (2 novedades). Cerrar la app y volver: no tiene que salir de nuevo.
+- **Tutorial a mano:** ESCENAS → "? VER TUTORIAL" (o ACERCA DE → ▶ VER TUTORIAL): bienvenida y 8 pasos; que cada recuadro coral marque la parte correcta (capas, nombre de CH 01, su fader/S/MUTE, MAIN LR, pestañas, candado/wifi/conexión, reloj, TAP/SENDS/MUTE FX) y que la tarjeta no tape lo marcado, en la tablet y en el celular. ACERCA DE → ★ VER NOVEDADES las vuelve a mostrar.
+- **A confirmar:**
+  - quien actualiza (como vos) solo ve las novedades; los recorridos cortos de EFECTOS, MEDIDORES, SALA, ESCENAS y MÚSICO salen solos únicamente en una instalación nueva (para que no aparezcan en medio de un show). Se pueden ver a mano con el tutorial completo.
+  - "OMITIR TUTORIAL" / "OMITIR TODO" apagan también los recorridos cortos de las otras pantallas.
+  - textos de los recorridos cortos (no estaban en el diseño): están en Guide.kt / Guide.swift, se cambian fácil.
+
 ## Para probar en la XR12 (0.6.0)
 - **Inicio:** al abrir, la pantalla de conexión tiene que encontrar la XR12 (o mostrarla como "Última usada"); CONECTAR → pasa sola a elegir modo. Probar también CONECTÁ A MANO y PROBAR SIN CONSOLA (DEMO).
 - **MÚSICO** (en el celular de un músico, con la tablet en CONTROL TOTAL al mismo tiempo): elegir MONITOR 1; mover faders y ver que cambian los envíos a ese bus (no la sala); MUTE de un canal; EQ de un canal (aparece el aviso); el volumen y el MUTE de su monitor. Confirmar que no aparece nada del MAIN.
@@ -71,6 +63,16 @@ Todo va en Android e iOS a la vez. Lo de "Próxima versión" se implementa en la
 - **GR:** con un compresor trabajando, la barrita amarilla al lado del gráfico tiene que bajar; con el gate, la verde. Dirección usada: X Air `/meters/6` (39 valores: 16 gate, 16 comp, 6 bus, main).
 - **AUX OUT:** en CONFIG de BUS 1 y 2, que "SALE" y "DESDE" muestren lo mismo que X-Air Edit (Routing → Aux Out). Direcciones: `/routing/aux/01..02/src` y `/pos` (Parameters.txt fw 1.14).
 - **Presets:** guardar el EQ/comp de la voz como preset y cargarlo en otro canal; guardar una reverb ajustada y cargarla en otro FX.
+
+## Hecho en 0.6.1 (30/11/2026)
+- **Tutorial y novedades** (Guide.kt / Guide.swift, diseño del lienzo "Tutorial y novedades"):
+  - instalación nueva: después de CONTROL TOTAL, bienvenida (EMPEZAR / OMITIR TUTORIAL) + 8 pasos por MEZCLA con recuadro coral, tarjeta al lado con miniatura, "PASO N DE 8", puntitos, OMITIR TODO / ANTERIOR / SIGUIENTE (LISTO ✓);
+  - recorridos cortos la primera vez en EFECTOS (2), MEDIDORES (3), SALA (2), ESCENAS (3) y MÚSICO (3);
+  - después de actualizar: tarjeta celeste "NOVEDADES · AIRMIX X.Y.Z", una vez por versión (tabla `NEWS` / `Guide.news` + `NEWS_VERSION`: completarla en cada update junto con LEEME.md);
+  - a mano: ESCENAS → "? VER TUTORIAL" (arriba a la derecha; en celular "? TUTORIAL"), ACERCA DE → "▶ VER TUTORIAL" y "★ VER NOVEDADES";
+  - las partes se marcan por posición real de cada vista (Android: tags "tour:…"; iOS: `.tourAnchor`), así sirve en tablet y celular. VOLVER de Android = OMITIR.
+- **Conexión sin repetidos:** una tarjeta por consola (IP normalizada sin espacios ni puerto, y por nombre); la última usada, si contesta, arriba con "última usada"; si no, línea chica "Última vez: … · probar".
+- Capturas nuevas en CI: inicio-repetida, inicio-ultima, escenas, tutorial, tutorial-paso, tutorial-main, novedades.
 
 ## Hecho en 0.6.0 (26/11/2026)
 - **Pantalla de inicio** (StartScreen.kt / Start.swift), siempre al abrir: 1) conexión (radar, encontradas + última usada, IP a mano, BUSCAR DE NUEVO, DEMO — el demo salió de ESCENAS); 2) ¿CÓMO VAS A USAR AIRMIX HOY?: CONTROL TOTAL / MÚSICO con los monitores de la consola (MONITOR N + nombre, color del bus, ÚLTIMO). Diseño aprobado: lienzo https://claude.ai/artifact/XXZz3B3Gnu6fXggrDWBKtV.
