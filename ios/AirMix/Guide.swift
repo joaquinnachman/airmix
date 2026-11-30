@@ -456,13 +456,13 @@ struct GuideOverlay: View {
 
     private func textButton(_ s: String, _ size: CGFloat, _ action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(s).font(bf(size)).kerning(1.2).foregroundColor(GC.muted).padding(.vertical, 8).padding(.trailing, 6)
+            Text(s).font(bf(size)).kerning(1.2).foregroundColor(GC.muted).lineLimit(1).fixedSize().padding(.vertical, 8).padding(.trailing, 6)
         }.buttonStyle(.plain)
     }
 
     private func pillButton(_ s: String, fill: Color?, ink: Color, h: CGFloat, size: CGFloat, dimmed: Bool = false, _ action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(s).font(bf(size)).kerning(1).foregroundColor(ink).lineLimit(1)
+            Text(s).font(bf(size)).kerning(1).foregroundColor(ink).lineLimit(1).fixedSize()
                 .padding(.horizontal, small ? 12 : 16).frame(height: h)
                 .background(RoundedRectangle(cornerRadius: 12).fill(fill ?? Color.clear))
                 .overlay(RoundedRectangle(cornerRadius: 12).stroke(fill == nil ? GC.thumbLine : Color.clear))
