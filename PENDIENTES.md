@@ -27,6 +27,12 @@ Todo va en Android e iOS a la vez. Lo de "Próxima versión" se implementa en la
 
 ## Próxima versión
 
+0. **MAIN LR con un recuadro que lo distinga** (Joaquín, 30/11/2026, con captura de MEZCLA en la tablet: "que el MainLR tenga un recuadro o alguna distinción en su diseño. Un bordecito mínimo de color, algo").
+   - Un borde fino (1,5–2 dp, esquinas redondeadas como la tira) alrededor de toda la tira MAIN LR, en el blanco del sector MAIN (`Sector.LR` / `Sector.of(.lr)`) apenas apagado, para que se note sin gritar. Opcional: el fondo de la tira un toque más claro que el de los canales.
+   - Que no le quite ancho al fader ni al MUTE (el borde va por dentro del margen que ya tiene) y que no choque con el recuadro coral del tutorial (paso MAIN LR).
+   - En MEZCLA, en SENDS ON FADER (ahí la tira de la derecha es el bus o el FX: mismo recuadro con el color de ese bus) y en el detalle del MAIN. En MÚSICO, la tira de su monitor con el color del bus.
+   - Android (Panels.kt `stripView`, solo `Kind.LR` / la tira master) e iOS (Panels.swift `StripView`). Revisar celular y tablet en las capturas (mezcla, link, favoritos, musico, celular-letra-grande).
+
 1. **SALA: el ruido rosa tiene que salir de la consola al MAIN LR, no del parlante de la tablet** (Joaquín, 17/11/2026).
    - Joaquín: "la generación de ruido rosa sea desde la app hacia el main LR, es una función que tienen otras apps"; el parlante de la tablet "filtra y es malísimo".
    - Después él mide con alguno de los micrófonos.
