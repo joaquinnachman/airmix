@@ -3,6 +3,7 @@
 | Función | Android | iOS |
 |---|---|---|
 | Pantalla de inicio: conexión (radar, consolas encontradas, última usada, IP a mano, DEMO) | ✅ | ✅ |
+| MAIN LR con recuadro fino (blanco apagado, fondo un toque más claro); en SENDS ON FADER / MÚSICO, la tira de la derecha con el color de su bus (stripView framed / StripView framed) | ✅ | ✅ |
 | Conexión sin repetidos: una tarjeta por consola (IP normalizada y nombre); la última usada, si no contesta, en una línea chica "Última vez … probar" | ✅ | ✅ |
 | Tutorial de primera vez: bienvenida + 8 pasos por MEZCLA (recuadro coral, tarjeta con miniatura, OMITIR TODO / ANTERIOR / SIGUIENTE) | ✅ | ✅ |
 | Recorridos cortos la primera vez en EFECTOS, MEDIDORES, SALA, ESCENAS y MÚSICO | ✅ | ✅ |

@@ -16,6 +16,8 @@ enum C {
     static let line = Color(hex: 0x2E3743)
     static let graph = Color(hex: 0x0C0F13)
     static let strip = Color(hex: 0x141920)
+    /// Fondo de la tira maestra (MAIN LR / bus en SENDS ON FADER): un toque más claro que el de los canales.
+    static let stripMaster = Color(hex: 0x181E26)
     static let accent = Color(hex: 0xFF7A45)
     static let sends = Color(hex: 0x4CC9F0)
     static let mute = Color(hex: 0xE5484D)

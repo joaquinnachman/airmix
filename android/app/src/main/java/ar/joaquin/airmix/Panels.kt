@@ -16,10 +16,25 @@ import android.widget.PopupMenu
 import android.widget.TextView
 import android.widget.Toast
 
-/** Tira de canal (igual en HOME y en el detalle). En celular se compacta para que el fader tenga recorrido. */
-fun Context.stripView(s: Strip, target: SendTarget, onOpen: (Strip) -> Unit): View {
+/**
+ * Tira de canal (igual en HOME y en el detalle). En celular se compacta para que el fader tenga recorrido.
+ * framed: la tira maestra de la derecha (MAIN LR, o el bus / FX en SENDS ON FADER y en MÚSICO) lleva un
+ * recuadro fino de su color para distinguirla de los canales.
+ */
+fun Context.stripView(s: Strip, target: SendTarget, framed: Boolean = false, onOpen: (Strip) -> Unit): View {
     val col = col()
-    col.setBackgroundColor(C.STRIP)
+    if (framed) {
+        // Borde de 1,5 dp por dentro (no le quita ancho al fader ni al MUTE) y fondo apenas más claro.
+        val frame = android.graphics.drawable.GradientDrawable()
+        frame.setColor(C.STRIP_MASTER)
+        frame.cornerRadius = dp(6).toFloat()
+        val w = dp(1.5f).coerceAtLeast(1)
+        frame.setStroke(w, frameColor(Sector.of(s.kind)))
+        col.background = frame
+        if (s.kind == Kind.BUS) col.bind(s.colorAddr) { v -> frame.setStroke(w, frameColor(BusColor.of(v.asI()))) }
+    } else {
+        col.setBackgroundColor(C.STRIP)
+    }
     val k = Layout.compact
     // MÚSICO: sin solo (en la XR12 es uno para toda la consola), sin paneo de sala y sin envíos a otros monitores.
     val mus = Mode.musician
@@ -102,6 +117,9 @@ fun Context.stripView(s: Strip, target: SendTarget, onOpen: (Strip) -> Unit): Vi
     if (k) col.setPadding(0, 0, 0, 0)
     return col
 }
+
+/** Color del recuadro de la tira maestra: el del sector o bus, apenas apagado para que se note sin gritar. */
+private fun frameColor(c: Int): Int = (c and 0x00FFFFFF) or (0xA6 shl 24)
 
 /** Texto en una sola línea que se achica (hasta minSp) en vez de partirse cuando la tira es angosta. */
 fun android.widget.TextView.fitOneLine(minSp: Int) {

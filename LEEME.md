@@ -1,5 +1,8 @@
 # AirMix — control liviano para Behringer XR12 / XR16 / XR18 / X32
 
+## Novedades 0.6.2
+- **MAIN LR con recuadro.** La tira del MAIN LR (a la derecha en MEZCLA y en su detalle) tiene un borde fino blanco, apenas apagado, y un fondo un toque más claro que el de los canales, para encontrarla de un vistazo. No le quita lugar al fader ni al MUTE. En SENDS ON FADER la tira de la derecha es el bus o el FX elegido y el recuadro toma el color de ese bus (ámbar en los FX); en MÚSICO, el de su monitor.
+
 ## Novedades 0.6.1
 - **Tutorial y novedades.** La primera vez que se instala la app, después de elegir CONTROL TOTAL aparece una bienvenida (EMPEZAR / OMITIR TUTORIAL) y un recorrido de 8 pasos por MEZCLA: la pantalla se oscurece, un recuadro coral marca cada parte (capas, nombre del canal, fader/S/MUTE, MAIN LR, pantallas, candado/wifi/conexión, reloj del show, TAP/SENDS/MUTE FX) y al lado aparece una tarjeta con un dibujo y un texto corto. EFECTOS, MEDIDORES, SALA, ESCENAS y el modo MÚSICO tienen su recorrido corto la primera vez que se entra. Después de cada actualización aparecen solo las **novedades** de esa versión, en una tarjeta celeste, una sola vez. Todo se puede omitir y lo omitido no vuelve a salir solo. A mano: "? VER TUTORIAL" arriba a la derecha en ESCENAS, y en ACERCA DE "▶ VER TUTORIAL" y "★ VER NOVEDADES".
 - **Pantalla de conexión sin repetidos.** En grande aparecen solo las consolas que contestan en la red, una vez cada una (aunque la consola conteste dos veces o la IP esté escrita distinto). Si la última usada contesta, es una de esas tarjetas con la etiqueta chiquita "última usada"; si no contesta, queda una línea chiquita abajo: "Última vez: XR12 · 192.168.1.1 · probar".

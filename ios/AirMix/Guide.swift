@@ -15,10 +15,9 @@ final class Guide: ObservableObject {
     struct News { let art: String; let title: String; let text: String }
 
     /// Versión de las novedades de abajo (= CFBundleShortVersionString). Se completa en cada update junto con LEEME.md.
-    static let newsVersion = "0.6.1"
+    static let newsVersion = "0.6.2"
     static let news: [News] = [
-        News(art: "tutorial", title: "TUTORIAL Y NOVEDADES", text: "La primera vez, la app te muestra cada parte de la pantalla. Después de cada actualización, solo lo nuevo, como ahora. Volvé a verlos desde ESCENAS o ACERCA DE."),
-        News(art: "inicio", title: "CONEXIÓN SIN REPETIDOS", text: "Al abrir, en grande aparecen solo las consolas que contestan en la red, una vez cada una. La última que usaste queda en una línea chiquita abajo."),
+        News(art: "main", title: "MAIN LR CON RECUADRO", text: "El MAIN LR tiene ahora un borde fino blanco y un fondo apenas más claro, para encontrarlo de un vistazo. En SENDS ON FADER y en MÚSICO, la tira de la derecha lleva el color de su bus."),
     ]
 
     static let mix = Tour(id: "mix", name: "", steps: [

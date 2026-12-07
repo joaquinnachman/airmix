@@ -790,6 +790,29 @@ class MainActivity : Activity() {
                 showNews()
             }
             "sin-guia" -> guide.cancel()
+            // 0.6.2: la tira maestra con recuadro en SENDS ON FADER (color del bus) y en el detalle del MAIN.
+            "sends-bus", "detalle-main" -> {
+                if (Mode.musician) {
+                    Mode.musicianBus = 0
+                    applyMode()
+                }
+                start.hide()
+                guide.cancel()
+                bigTimer.visibility = View.GONE
+                hideSends()
+                App.store.incoming("/bus/1/config/name", "GARKO")
+                App.store.incoming("/bus/1/config/color", 4)
+                tab = Tab.MIX
+                layerIdx = 0
+                detail = null
+                if (name == "sends-bus") {
+                    sends = SendTarget(bus = 1)
+                    render()
+                } else {
+                    sends = SendTarget.MAIN
+                    openDetail(Strip(Kind.LR))
+                }
+            }
             "favoritos" -> {
                 prefs().edit().putString("favs", "CH:1;CH:2;CH:7;CH:8;BUS:1").apply()
                 rebuildRail()
@@ -1183,7 +1206,7 @@ class MainActivity : Activity() {
             else -> Strip(Kind.LR)
         }
         // MÚSICO: su monitor (volumen y mute) a la derecha; sin EQ del monitor.
-        val mv = stripView(master, SendTarget.MAIN) { if (!mus) openDetail(it) }
+        val mv = stripView(master, SendTarget.MAIN, framed = true) { if (!mus) openDetail(it) }
         masterStrip = mv
         strips.addView(mv, lp(0, MATCH, 1f).m(dp(10), 0, dp(2), 0))
         root.addView(strips, lp(MATCH, 0, 1f))
@@ -1337,8 +1360,10 @@ class MainActivity : Activity() {
         body.gravity = Gravity.TOP
         body.setPadding(dp(4), dp(4), dp(4), dp(4))
         val tgt = if (mus) SendTarget(bus = Mode.musicianBus) else SendTarget.MAIN
-        if (Layout.compact) body.addView(stripView(s, tgt) {}, lp(dp(96), MATCH).m(r = dp(4)))
-        else body.addView(stripView(s, tgt) {}, lp(0, MATCH, 1f).m(r = dp(4)))
+        // Detalle del MAIN LR: mismo recuadro que en MEZCLA.
+        val framed = s.kind == Kind.LR
+        if (Layout.compact) body.addView(stripView(s, tgt, framed) {}, lp(dp(96), MATCH).m(r = dp(4)))
+        else body.addView(stripView(s, tgt, framed) {}, lp(0, MATCH, 1f).m(r = dp(4)))
         val panel = FrameLayout(this)
         panel.background = rounded(C.PANEL, 14)
         panel.addView(Panels.build(this, s, section), FrameLayout.LayoutParams(MATCH, MATCH))

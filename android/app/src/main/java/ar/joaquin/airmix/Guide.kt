@@ -31,10 +31,9 @@ object Guide {
     class News(val art: String, val title: String, val text: String)
 
     /** Versión de las novedades de abajo (= versionName). Se completa en cada update junto con LEEME.md. */
-    const val NEWS_VERSION = "0.6.1"
+    const val NEWS_VERSION = "0.6.2"
     val NEWS = listOf(
-        News("tutorial", "TUTORIAL Y NOVEDADES", "La primera vez, la app te muestra cada parte de la pantalla. Después de cada actualización, solo lo nuevo, como ahora. Volvé a verlos desde ESCENAS o ACERCA DE."),
-        News("inicio", "CONEXIÓN SIN REPETIDOS", "Al abrir, en grande aparecen solo las consolas que contestan en la red, una vez cada una. La última que usaste queda en una línea chiquita abajo."),
+        News("main", "MAIN LR CON RECUADRO", "El MAIN LR tiene ahora un borde fino blanco y un fondo apenas más claro, para encontrarlo de un vistazo. En SENDS ON FADER y en MÚSICO, la tira de la derecha lleva el color de su bus."),
     )
 
     val MIX = Tour("mix", "", listOf(

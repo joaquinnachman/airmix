@@ -7,15 +7,21 @@ struct StripView: View {
     var compact = false
     /// La primera tira de MEZCLA: el tutorial marca su nombre y su fader.
     var tour = false
+    /// La tira maestra de la derecha (MAIN LR, o el bus / FX en SENDS ON FADER y en MÚSICO): recuadro fino de su color.
+    var framed = false
     let onOpen: (Strip) -> Void
     @ObservedObject private var busColor: Param
+    /// Color propio de la tira (solo un bus enmarcado: el recuadro toma el color de ese bus).
+    @ObservedObject private var ownColor: Param
 
-    init(strip: Strip, target: SendTarget, compact: Bool = false, tour: Bool = false, onOpen: @escaping (Strip) -> Void) {
+    init(strip: Strip, target: SendTarget, compact: Bool = false, tour: Bool = false, framed: Bool = false, onOpen: @escaping (Strip) -> Void) {
         self.strip = strip
         self.target = target
         self.compact = compact
         self.tour = tour
+        self.framed = framed
         self.onOpen = onOpen
+        _ownColor = ObservedObject(wrappedValue: framed && strip.kind == .bus ? Store.shared.param(strip.colorAddr) : Param("-"))
         // En "sends on fader" a un bus, el fader y los dB toman el color del bus.
         _busColor = ObservedObject(wrappedValue: target.bus > 0 ? Store.shared.param(Strip(kind: .bus, idx: target.bus).colorAddr) : Param("-"))
     }
@@ -84,8 +90,21 @@ struct StripView: View {
             .padding(.bottom, k ? 3 : 6)
             .tourAnchor(tour ? "mix.fader" : "")
         }
-        .background(C.strip)
+        .background(stripBackground)
         .id(faderAddr)
+    }
+
+    /// Fondo de la tira; la maestra va un toque más clara y con un borde de 1,5 pt por dentro
+    /// (no le quita ancho al fader ni al MUTE).
+    @ViewBuilder private var stripBackground: some View {
+        if framed {
+            let c = strip.kind == .bus ? BusColor.of(ownColor.int ?? 0) : Sector.of(strip.kind)
+            RoundedRectangle(cornerRadius: 6)
+                .fill(C.stripMaster)
+                .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(c.opacity(0.65), lineWidth: 1.5))
+        } else {
+            C.strip
+        }
     }
 }
 

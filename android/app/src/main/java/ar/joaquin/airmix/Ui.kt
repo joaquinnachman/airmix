@@ -24,6 +24,8 @@ object C {
     val LINE = Color.parseColor("#2E3743")
     val GRAPH = Color.parseColor("#0C0F13")
     val STRIP = Color.parseColor("#141920")
+    /** Fondo de la tira maestra (MAIN LR / bus en SENDS ON FADER): un toque más claro que el de los canales. */
+    val STRIP_MASTER = Color.parseColor("#181E26")
     val ACCENT = Color.parseColor("#FF7A45")
     val SENDS = Color.parseColor("#4CC9F0")
     val MUTE = Color.parseColor("#E5484D")

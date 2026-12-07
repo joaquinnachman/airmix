@@ -99,6 +99,14 @@ class ScreensTest {
         }
         act.debugScreen("sin-guia")
         idle()
+        // 0.6.2: recuadro de la tira maestra en SENDS ON FADER y en el detalle del MAIN.
+        for ((i, name) in listOf("sends-bus", "detalle-main").withIndex()) {
+            act.debugScreen(name)
+            idle()
+            shoot(act, "$prefix-${23 + i}-$name")
+        }
+        act.debugScreen("sin-guia")
+        idle()
         Mode.musicianBus = 0
         // Deja el modo demo apagado para la próxima prueba (celular / tablet comparten el proceso).
         if (Demo.on) Demo.stop()

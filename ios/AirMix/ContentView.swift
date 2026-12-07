@@ -436,7 +436,7 @@ struct ContentView: View {
                     }
                 }
                 // MÚSICO: su monitor (volumen y mute) a la derecha; sin EQ del monitor.
-                StripView(strip: master, target: .main, compact: small) { if !mus { openDetail($0) } }
+                StripView(strip: master, target: .main, compact: small, framed: true) { if !mus { openDetail($0) } }
                     .frame(width: compact ? 104 : nil)
                     .frame(maxWidth: compact ? 104 : .infinity)
                     .tourAnchor("mix.main")
@@ -518,6 +518,12 @@ struct ContentView: View {
             Store.shared.incoming("/bus/2/config/color", .i(3))
             UserDefaults.standard.set(1, forKey: "musicianBus")
             if screen == "modo" { core.startPage = 2 } else { core.musicianBus = 1 }
+        case "sends-bus":
+            // 0.6.2: la tira de la derecha (BUS 1) con el recuadro del color del bus.
+            Store.shared.incoming("/bus/1/config/name", .s("GARKO"))
+            Store.shared.incoming("/bus/1/config/color", .i(4))
+            sends = SendTarget(bus: 1, fx: 0)
+        case "detalle-main": detail = Strip(kind: .lr)
         case "notas": showNotes = true
         case "link": Store.shared.incoming(chLinkAddr(7), .i(1))
         case "config": detail = Strip(kind: .ch, idx: 1)
@@ -578,7 +584,7 @@ struct ContentView: View {
             .background(C.panel)
 
             HStack(spacing: 4) {
-                StripView(strip: s, target: eff, compact: small) { _ in }.frame(width: small ? 96 : 130)
+                StripView(strip: s, target: eff, compact: small, framed: s.kind == .lr) { _ in }.frame(width: small ? 96 : 130)
                 DetailPanel(strip: s, section: sec)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .background(RoundedRectangle(cornerRadius: 14).fill(C.panel))
