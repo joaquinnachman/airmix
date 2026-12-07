@@ -27,12 +27,6 @@ Todo va en Android e iOS a la vez. Lo de "Próxima versión" se implementa en la
 
 ## Próxima versión
 
-0. **MAIN LR con un recuadro que lo distinga** (Joaquín, 30/11/2026, con captura de MEZCLA en la tablet: "que el MainLR tenga un recuadro o alguna distinción en su diseño. Un bordecito mínimo de color, algo").
-   - Un borde fino (1,5–2 dp, esquinas redondeadas como la tira) alrededor de toda la tira MAIN LR, en el blanco del sector MAIN (`Sector.LR` / `Sector.of(.lr)`) apenas apagado, para que se note sin gritar. Opcional: el fondo de la tira un toque más claro que el de los canales.
-   - Que no le quite ancho al fader ni al MUTE (el borde va por dentro del margen que ya tiene) y que no choque con el recuadro coral del tutorial (paso MAIN LR).
-   - En MEZCLA, en SENDS ON FADER (ahí la tira de la derecha es el bus o el FX: mismo recuadro con el color de ese bus) y en el detalle del MAIN. En MÚSICO, la tira de su monitor con el color del bus.
-   - Android (Panels.kt `stripView`, solo `Kind.LR` / la tira master) e iOS (Panels.swift `StripView`). Revisar celular y tablet en las capturas (mezcla, link, favoritos, musico, celular-letra-grande).
-
 1. **SALA: el ruido rosa tiene que salir de la consola al MAIN LR, no del parlante de la tablet** (Joaquín, 17/11/2026).
    - Joaquín: "la generación de ruido rosa sea desde la app hacia el main LR, es una función que tienen otras apps"; el parlante de la tablet "filtra y es malísimo".
    - Después él mide con alguno de los micrófonos.
@@ -53,6 +47,11 @@ Todo va en Android e iOS a la vez. Lo de "Próxima versión" se implementa en la
 ## Futuro
 - (vacío: todo lo que había se hizo en 0.6.0)
 
+## Para probar en la XR12 (0.6.2)
+- **MAIN LR con recuadro:** en MEZCLA (tablet y celular) la tira MAIN LR tiene un borde fino blanco apagado y fondo un toque más claro; que se note sin molestar y que el fader y el MUTE sigan igual de cómodos. En SENDS ON FADER → MON 1, la tira de la derecha con el borde del color de ese bus (ámbar si elegís un FX). En el detalle del MAIN, el mismo recuadro. En MÚSICO, la tira de su monitor con el color del bus.
+- **Novedades:** después de actualizar aparece una vez la tarjeta "NOVEDADES · AIRMIX 0.6.2" (1 novedad).
+- **A confirmar:** el tono del borde (blanco al 65 %) y el fondo (#181E26). Si lo querés más o menos marcado, se cambia en `frameColor` / `C.STRIP_MASTER` (Panels.kt, Ui.kt) y `stripBackground` / `C.stripMaster` (Panels.swift, Theme.swift).
+
 ## Para probar en la XR12 (0.6.1)
 - **Conexión sin repetidos:** con la XR12 prendida, al abrir tiene que aparecer **una sola** tarjeta grande de la XR12, con "última usada" chiquito abajo de la IP. Con la XR12 apagada: ninguna tarjeta grande y, abajo de la lista, la línea chica "Última vez: XR12 · 192.168.1.1 · probar" (tocarla intenta conectar). BUSCAR DE NUEVO no tiene que duplicar nada.
 - **Novedades:** después de actualizar y elegir CONTROL TOTAL aparece una sola vez la tarjeta celeste "NOVEDADES · AIRMIX 0.6.1" (2 novedades). Cerrar la app y volver: no tiene que salir de nuevo.
@@ -69,6 +68,14 @@ Todo va en Android e iOS a la vez. Lo de "Próxima versión" se implementa en la
 - **GR:** con un compresor trabajando, la barrita amarilla al lado del gráfico tiene que bajar; con el gate, la verde. Dirección usada: X Air `/meters/6` (39 valores: 16 gate, 16 comp, 6 bus, main).
 - **AUX OUT:** en CONFIG de BUS 1 y 2, que "SALE" y "DESDE" muestren lo mismo que X-Air Edit (Routing → Aux Out). Direcciones: `/routing/aux/01..02/src` y `/pos` (Parameters.txt fw 1.14).
 - **Presets:** guardar el EQ/comp de la voz como preset y cargarlo en otro canal; guardar una reverb ajustada y cargarla en otro FX.
+
+## Hecho en 0.6.2 (07/12/2026)
+- **MAIN LR con recuadro** (Panels.kt `stripView(framed)` / Panels.swift `StripView(framed:)`): la tira maestra de la derecha lleva un borde de 1,5 dp por dentro (no le quita ancho al fader ni al MUTE), esquinas de 6, y fondo un toque más claro que los canales.
+  - MAIN LR: blanco del sector apagado (65 %). En MEZCLA y en el detalle del MAIN.
+  - SENDS ON FADER: el bus elegido con su color (cambia en vivo si cambia el color en la consola); un FX, ámbar de FX SEND.
+  - MÚSICO: la tira de su monitor con el color del bus.
+  - No choca con el recuadro coral del tutorial (paso MAIN LR): el coral queda por fuera.
+- Novedades 0.6.2 (tarjeta celeste) y capturas nuevas en CI: sends-bus y detalle-main.
 
 ## Hecho en 0.6.1 (30/11/2026)
 - **Tutorial y novedades** (Guide.kt / Guide.swift, diseño del lienzo "Tutorial y novedades"):
