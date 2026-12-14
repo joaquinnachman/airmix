@@ -231,7 +231,7 @@ struct ContentView: View {
                 .allowsHitTesting(!locked)
                 .tourAnchor("mix.derecha")
             Button { if core.demo { confirmDemoExit = true } else { core.startPage = core.connected ? 2 : 1 } } label: {
-                Text(core.demo ? "▶ MODO DEMO  ✕" : core.connected ? "●  \(core.console.model)  \(core.client.host ?? "")" : "●  SIN CONEXIÓN")
+                Text(core.demo ? L("▶ MODO DEMO  ✕") : core.connected ? "●  \(core.console.model)  \(core.client.host ?? "")" : L("●  SIN CONEXIÓN"))
                     .font(bf(small ? 11 : 14))
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
@@ -514,7 +514,9 @@ struct ContentView: View {
         case "escenas": tab = .scenes
         // 0.7.0: RUTEO (XR12 y XR18 de demo), demo de X32, capa DCA y CONFIG del MAIN.
         case "ruteo": tab = .scenes
-        case "ruteo-xr18": core.startDemo("XR18"); tab = .scenes
+        case "ruteo-xr18":
+            core.startDemo("XR18")
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { tab = .scenes }
         case "demo-x32": core.startDemo("X32")
         case "dca": layerIdx = max(0, buildLayers().firstIndex { $0.strips.first?.kind == .dca } ?? 0)
         case "main-config": section = .config; detail = Strip(kind: .lr)
@@ -1047,8 +1049,12 @@ struct ScenesView: View {
         if routing { RoutingView { routing = false } } else { scenesBody }
     }
 
+    @Environment(\.verticalSizeClass) private var vsc
+
     private var scenesBody: some View {
         HStack(alignment: .top, spacing: 14) {
+            // Celular: la columna de la izquierda se desplaza (si no, ACERCA DE / RUTEO / 🌐 quedan fuera de la pantalla).
+            ScrollView(.vertical, showsIndicators: false) {
             VStack(spacing: 14) {
                 Card(title: "GUARDAR LA MEZCLA ACTUAL") {
                     TextField(L("Nombre de la escena"), text: $name)
@@ -1081,6 +1087,8 @@ struct ScenesView: View {
                         }
                     Spacer()
                 }
+            }
+            .frame(minHeight: vsc == .compact ? 0 : 560)
             }
             .frame(maxWidth: .infinity)
 
