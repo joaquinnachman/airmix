@@ -1,5 +1,15 @@
 # AirMix — control liviano para Behringer XR12 / XR16 / XR18 / X32
 
+## Novedades 0.6.3
+- **DCA de vuelta en el panel de la izquierda** (capa DCA, abajo de los buses).
+- **MAIN LR con las mismas funciones que un canal:** CONFIG (nombre, color, mute, solo) además del compresor y el EQ de 6 bandas.
+- **dB de pico** de cada tira, abajo del dB del fader (verde; amarillo desde -12, rojo desde -3), y una rayita de pico en el medidor.
+- **EFECTOS con la cara de cada equipo:** reverbs, placa, delays, modulación, EQ a válvulas, compresores, amps… cada uno con sus colores.
+- **⇄ RUTEO** (en ESCENAS): entradas, MAIN OUT y auriculares, AUX OUT; en XR18 también USB y Ultranet; en X32, bloques de entrada.
+- **Idiomas:** español, inglés, francés, alemán y portugués (ESCENAS → 🌐).
+- **DEMO a medida:** elegís XR12, XR16, XR18 o X32; nombres de canal genéricos (VOZ 1, VOZ 2…).
+- **Orden compresor / EQ** en X32/M32 (en X Air lo fija la consola).
+
 ## Novedades 0.6.2
 - **MAIN LR con recuadro.** La tira del MAIN LR (a la derecha en MEZCLA y en su detalle) tiene un borde fino blanco, apenas apagado, y un fondo un toque más claro que el de los canales, para encontrarla de un vistazo. No le quita lugar al fader ni al MUTE. En SENDS ON FADER la tira de la derecha es el bus o el FX elegido y el recuadro toma el color de ese bus (ámbar en los FX); en MÚSICO, el de su monitor.
 

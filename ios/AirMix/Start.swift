@@ -118,7 +118,7 @@ struct StartView: View {
                 // DEMO: elegir qué consola simular, para que la prueba sea a medida.
                 .confirmationDialog(L("¿Qué consola querés probar?"), isPresented: $demoPick, titleVisibility: .visible) {
                     ForEach(0..<Demo.models.count, id: \.self) { i in
-                        Button(Demo.modelLabels[i]) { core.startDemo(Demo.models[i]); core.startPage = 2 }
+                        Button(L(Demo.modelLabels[i])) { core.startDemo(Demo.models[i]); core.startPage = 2 }
                     }
                     Button(L("Cancelar"), role: .cancel) {}
                 }

@@ -2143,7 +2143,7 @@ class MainActivity : Activity() {
         )
         AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
             .setTitle(T("¿Qué consola querés probar?"))
-            .setItems(labels) { _, i -> then(Demo.MODELS[i]) }
+            .setItems(labels.map { T(it) }.toTypedArray()) { _, i -> then(Demo.MODELS[i]) }
             .setNegativeButton(T("Cancelar"), null)
             .setOnDismissListener { hideBars() }
             .show()
