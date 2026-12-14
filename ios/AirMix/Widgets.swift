@@ -193,7 +193,7 @@ struct KnobView: View {
             }
             .frame(width: 52, height: 52)
             VStack(alignment: .leading, spacing: 2) {
-                Text(spec.label).font(bf(12)).foregroundColor(C.dim)
+                Text(L(spec.label)).font(bf(12)).foregroundColor(C.dim)
                 Text(text).font(bf(16)).foregroundColor(C.text).lineLimit(1).minimumScaleFactor(0.7)
             }
             Spacer(minLength: 0)
@@ -277,10 +277,23 @@ enum Clip {
     static var at = [Double](repeating: 0, count: MixerClient.meterCount)
     static var signalAt = [Double](repeating: 0, count: MixerClient.meterCount)
 
+    /// Pico de cada medidor (pedido de Joaquín, 14/12/2026: el dB de pico del instrumento, además del dB del fader).
+    /// Se sostiene 2 s y después cae ~12 dB/s hacia el nivel actual. Igual que Clip.peak en Android.
+    static var peak = [Float](repeating: -100, count: MixerClient.meterCount)
+    private static var peakAt = [Double](repeating: 0, count: MixerClient.meterCount)
+    static let peakHold: Double = 2
+
     static func scan(_ m: UnsafeMutablePointer<Float>, now: Double) {
         for i in 0..<MixerClient.meterCount {
-            if m[i] >= threshold { at[i] = now }
-            if m[i] >= signalDb { signalAt[i] = now }
+            let v = m[i]
+            if v >= threshold { at[i] = now }
+            if v >= signalDb { signalAt[i] = now }
+            if v >= peak[i] {
+                peak[i] = v
+                peakAt[i] = now
+            } else if now - peakAt[i] > peakHold {
+                peak[i] = max(v, peak[i] - 0.4)
+            }
         }
     }
 
@@ -288,11 +301,43 @@ enum Clip {
     static func signal(_ i: Int, _ now: Double) -> Bool { i >= 0 && i < signalAt.count && signalAt[i] > 0 && now - signalAt[i] < 1.5 }
 
     static func reset() {
-        for i in 0..<at.count { at[i] = 0; signalAt[i] = 0 }
+        for i in 0..<at.count { at[i] = 0; signalAt[i] = 0; peak[i] = -100 }
+    }
+}
+
+/// dB de pico de la tira (verde; amarillo desde -12, rojo desde -3), al lado del dB del fader.
+/// Se refresca 10 veces por segundo; textos precalculados.
+struct PeakView: View {
+    let l: Int
+    let r: Int
+    let size: CGFloat
+    static let txt: [String] = (0...72).map { i in let d = i - 60; return d > 0 ? "▲ +\(d)" : "▲ \(d)" }
+
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: 0.1)) { _ in
+            let v = PeakView.value(l, r)
+            Text(v == Int.min ? "▲ —" : PeakView.txt[v + 60])
+                .font(bf(size)).lineLimit(1).minimumScaleFactor(0.6)
+                .foregroundColor(v == Int.min ? C.tick : v >= -3 ? C.red : v >= -12 ? C.yellow : C.green)
+        }
+    }
+
+    static func value(_ l: Int, _ r: Int) -> Int {
+        guard l >= 0 && l < Clip.peak.count else { return Int.min }
+        var v = Clip.peak[l]
+        if r >= 0 && r < Clip.peak.count && Clip.peak[r] > v { v = Clip.peak[r] }
+        return v <= -60 ? Int.min : min(max(Int(v.rounded()), -60), 12)
     }
 }
 
 enum MeterDraw {
+    /// Rayita del pico sostenido (mismo color que la zona donde cae).
+    static func peak(_ ctx: GraphicsContext, _ r: CGRect, _ db: Float) {
+        if db <= -60 { return }
+        let y = r.maxY - CGFloat(min(max((db + 60) / 60, 0), 1)) * r.height
+        let c = db >= -3 ? C.red : db >= -12 ? C.yellow : C.green
+        ctx.fill(Path(CGRect(x: r.minX, y: max(r.minY, y - 1.5), width: r.width, height: 3)), with: .color(c))
+    }
     static func bar(_ ctx: GraphicsContext, _ r: CGRect, _ db: Float, clip: Bool = false) {
         if clip { ctx.fill(Path(CGRect(x: r.minX, y: r.minY, width: r.width, height: max(r.height * 0.07, 4))), with: .color(C.red)) }
         if db <= -60 { return }
@@ -319,10 +364,15 @@ struct MeterView: View {
                 let now = Date().timeIntervalSince1970
                 if r < 0 || r >= MixerClient.meterCount {
                     MeterDraw.bar(ctx, CGRect(origin: .zero, size: size), m[l], clip: Clip.on(l, now))
+                    MeterDraw.peak(ctx, CGRect(origin: .zero, size: size), Clip.peak[l])
                 } else {
                     let half = size.width / 2
-                    MeterDraw.bar(ctx, CGRect(x: 0, y: 0, width: half - 1, height: size.height), m[l], clip: Clip.on(l, now))
-                    MeterDraw.bar(ctx, CGRect(x: half + 1, y: 0, width: half - 1, height: size.height), m[r], clip: Clip.on(r, now))
+                    let a = CGRect(x: 0, y: 0, width: half - 1, height: size.height)
+                    let b = CGRect(x: half + 1, y: 0, width: half - 1, height: size.height)
+                    MeterDraw.bar(ctx, a, m[l], clip: Clip.on(l, now))
+                    MeterDraw.bar(ctx, b, m[r], clip: Clip.on(r, now))
+                    MeterDraw.peak(ctx, a, Clip.peak[l])
+                    MeterDraw.peak(ctx, b, Clip.peak[r])
                 }
             }
         }
@@ -560,7 +610,7 @@ struct EqGraphView: View {
                 for db in stride(from: -15, through: 15, by: 5) {
                     let y = yDb(Float(db))
                     ctx.fill(Path(CGRect(x: r.minX, y: y, width: r.width, height: 1)), with: .color(C.grid))
-                    ctx.draw(Text("\(db)").font(bf(10)).foregroundColor(C.dim), at: CGPoint(x: r.minX - 5, y: y), anchor: .trailing)
+                    ctx.draw(Text(L("\(db)")).font(bf(10)).foregroundColor(C.dim), at: CGPoint(x: r.minX - 5, y: y), anchor: .trailing)
                 }
                 // curva
                 let eqOn = i("\(p)/eq/on", 0) != 0
@@ -751,7 +801,7 @@ struct GrMeterView: View {
                 let top: CGFloat = 22
                 let bot = size.height - 22
                 let x = size.width / 2
-                ctx.draw(Text("GR").font(bf(12)).foregroundColor(C.dim), at: CGPoint(x: x, y: 9))
+                ctx.draw(Text(L("GR")).font(bf(12)).foregroundColor(C.dim), at: CGPoint(x: x, y: 9))
                 ctx.fill(Path(roundedRect: CGRect(x: x - 9, y: top, width: 18, height: bot - top), cornerRadius: 4), with: .color(C.meterBg))
                 if v > 0.2 {
                     ctx.fill(Path(roundedRect: CGRect(x: x - 9, y: top, width: 18, height: (bot - top) * CGFloat(v / GrMeterView.maxDb)), cornerRadius: 4), with: .color(color))
@@ -760,7 +810,7 @@ struct GrMeterView: View {
                     let y = top + (bot - top) * CGFloat(d) / 24
                     ctx.fill(Path(CGRect(x: x - 13, y: y - 0.5, width: 3, height: 1)), with: .color(C.tick))
                 }
-                ctx.draw(Text("-\(Int(v))").font(bf(12)).foregroundColor(v > 0.2 ? color : C.dim), at: CGPoint(x: x, y: size.height - 9))
+                ctx.draw(Text(L("-\(Int(v))")).font(bf(12)).foregroundColor(v > 0.2 ? color : C.dim), at: CGPoint(x: x, y: size.height - 9))
             }
         }
         .onAppear { Core.shared.client.setGr(true) }

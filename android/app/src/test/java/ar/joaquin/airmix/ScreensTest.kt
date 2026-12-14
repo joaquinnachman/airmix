@@ -30,11 +30,11 @@ class ScreensTest {
     private fun launch(): MainActivity {
         val ctx = RuntimeEnvironment.getApplication()
         ctx.getSharedPreferences("airmix", Context.MODE_PRIVATE).edit()
-            .putString("ip", "10.255.255.1").putString("model", "XR12").commit()
+            .putString("ip", "10.255.255.1").putString("model", "XR12").putString("lang", "es").commit()
         // Tutorial y novedades: en las capturas de siempre no salen solos (tienen sus propias capturas).
         Guide.markAllSeen(ctx.getSharedPreferences("airmix", Context.MODE_PRIVATE))
         // Nombres y colores de ejemplo, como si la consola ya hubiera respondido.
-        val names = listOf("VOZ GARKO", "VOZ PALMI", "GUITARRA", "BAJO", "TECLADO L", "TECLADO R", "PISTA L", "PISTA R")
+        val names = listOf("VOZ 1", "VOZ 2", "GUITARRA", "BAJO", "TECLADO L", "TECLADO R", "PISTA L", "PISTA R")
         for (i in 1..8) {
             App.store.incoming("/ch/${Fmt.two(i)}/config/name", names[i - 1])
             App.store.incoming("/ch/${Fmt.two(i)}/config/color", (i % 7) + 1)
@@ -105,6 +105,27 @@ class ScreensTest {
             idle()
             shoot(act, "$prefix-${23 + i}-$name")
         }
+        act.debugScreen("sin-guia")
+        idle()
+        // 0.7.0: RUTEO, demo de X32 (con capa DCA), CONFIG del MAIN y los racks de efectos.
+        for ((i, name) in listOf("ruteo", "ruteo-xr18", "demo-x32", "dca", "main-config", "efectos").withIndex()) {
+            act.debugScreen(name)
+            idle()
+            shoot(act, "$prefix-${25 + i}-$name")
+        }
+        act.debugScreen("sin-guia")
+        idle()
+        // 0.7.0: la app en inglés (MEZCLA, ESCENAS, detalle y EFECTOS) y vuelta a castellano.
+        act.debugScreen("ingles")
+        idle()
+        shoot(act, "$prefix-31-ingles-mezcla")
+        for ((i, name) in listOf("escenas", "main-config", "efectos", "ruteo").withIndex()) {
+            act.debugScreen(name)
+            idle()
+            shoot(act, "$prefix-${32 + i}-ingles-$name")
+        }
+        act.debugScreen("castellano")
+        idle()
         act.debugScreen("sin-guia")
         idle()
         Mode.musicianBus = 0

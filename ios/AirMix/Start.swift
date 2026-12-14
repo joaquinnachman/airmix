@@ -7,6 +7,7 @@ struct StartView: View {
     @ObservedObject private var core = Core.shared
     let small: Bool
     @State private var ip = UserDefaults.standard.string(forKey: "ip") ?? ""
+    @State private var demoPick = false
 
     var body: some View {
         Group {
@@ -55,13 +56,13 @@ struct StartView: View {
                         .font(bf(small ? 14 : 22)).foregroundColor(core.startError.isEmpty ? (core.waiting ? C.sends : C.accent) : C.red)
                         .multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.7)
                     if !small {
-                        Text("Conectá el dispositivo al wifi de la consola\no al mismo router que la consola.")
+                        Text(L("Conectá el dispositivo al wifi de la consola\no al mismo router que la consola."))
                             .font(bf(15)).foregroundColor(C.dim).multilineTextAlignment(.center)
                     }
                 }
                 .frame(maxWidth: .infinity)
                 VStack(alignment: .leading, spacing: small ? 4 : 10) {
-                    Text("CONSOLAS ENCONTRADAS").font(bf(small ? 11 : 13)).kerning(1.4).foregroundColor(C.dim)
+                    Text(L("CONSOLAS ENCONTRADAS")).font(bf(small ? 11 : 13)).kerning(1.4).foregroundColor(C.dim)
                     ScrollView(showsIndicators: false) {
                         VStack(spacing: small ? 6 : 10) {
                             ForEach(found) { d in
@@ -71,17 +72,17 @@ struct StartView: View {
                     }
                     if !last.isEmpty && !lastFound {
                         Button { core.startConnect(ip: last, port: 0, model: nil) } label: {
-                            (Text("Última vez: \(core.console.model)  ·  \(last)  ·  ").foregroundColor(C.dim)
-                             + Text("probar").foregroundColor(C.sends).underline())
+                            (Text(L("Última vez: \(core.console.model)  ·  \(last)  ·  ")).foregroundColor(C.dim)
+                             + Text(L("probar")).foregroundColor(C.sends).underline())
                                 .font(bf(small ? 11 : 14)).lineLimit(1).minimumScaleFactor(0.7)
                                 .padding(.vertical, small ? 3 : 6)
                         }
                         .buttonStyle(.plain)
                     }
                     Rectangle().fill(C.line).frame(height: 1).padding(.vertical, small ? 4 : 10)
-                    Text("¿NO APARECE? CONECTÁ A MANO").font(bf(small ? 11 : 13)).kerning(1.4).foregroundColor(C.dim)
+                    Text(L("¿NO APARECE? CONECTÁ A MANO")).font(bf(small ? 11 : 13)).kerning(1.4).foregroundColor(C.dim)
                     if !small {
-                        Text("Escribí la IP de la consola (en la XR12, de fábrica es 192.168.1.1).").font(bf(14)).foregroundColor(C.dim)
+                        Text(L("Escribí la IP de la consola (en la XR12, de fábrica es 192.168.1.1).")).font(bf(14)).foregroundColor(C.dim)
                     }
                     HStack(spacing: 10) {
                         TextField("192.168.1.1", text: $ip)
@@ -106,14 +107,21 @@ struct StartView: View {
                 }
                 .frame(width: small ? 150 : 220, height: small ? 38 : 52)
                 Spacer()
-                Text("X32 · M32 · XR12 · XR16 · XR18 · X18 · MR12 · MR18").font(bf(small ? 11 : 15)).foregroundColor(C.tick).lineLimit(1).minimumScaleFactor(0.6)
+                Text(L("X32 · M32 · XR12 · XR16 · XR18 · X18 · MR12 · MR18")).font(bf(small ? 11 : 15)).foregroundColor(C.tick).lineLimit(1).minimumScaleFactor(0.6)
                 Spacer()
-                Button { core.startDemo(); core.startPage = 2 } label: {
-                    Text("▶  PROBAR SIN CONSOLA (DEMO)").font(bf(small ? 12 : 16)).foregroundColor(C.accent).lineLimit(1).minimumScaleFactor(0.7)
+                Button { demoPick = true } label: {
+                    Text(L("▶  PROBAR SIN CONSOLA (DEMO)")).font(bf(small ? 12 : 16)).foregroundColor(C.accent).lineLimit(1).minimumScaleFactor(0.7)
                         .frame(width: small ? 210 : 320, height: small ? 38 : 52)
                         .overlay(RoundedRectangle(cornerRadius: 10).stroke(C.accent))
                 }
                 .buttonStyle(.plain)
+                // DEMO: elegir qué consola simular, para que la prueba sea a medida.
+                .confirmationDialog(L("¿Qué consola querés probar?"), isPresented: $demoPick, titleVisibility: .visible) {
+                    ForEach(0..<Demo.models.count, id: \.self) { i in
+                        Button(L(Demo.modelLabels[i])) { core.startDemo(Demo.models[i]); core.startPage = 2 }
+                    }
+                    Button(L("Cancelar"), role: .cancel) {}
+                }
             }
         }
     }
@@ -134,7 +142,7 @@ struct StartView: View {
                     Text(last ? "\(ip)  ·  última usada" : ip).font(bf(small ? 11 : 14)).foregroundColor(C.dim).lineLimit(1)
                 }
                 Spacer(minLength: 0)
-                Text("CONECTAR").font(bf(small ? 13 : 17)).foregroundColor(C.ink)
+                Text(L("CONECTAR")).font(bf(small ? 13 : 17)).foregroundColor(C.ink)
                     .frame(width: small ? 100 : 140, height: small ? 40 : 52)
                     .background(RoundedRectangle(cornerRadius: 12).fill(C.sends))
             }
@@ -168,7 +176,7 @@ struct StartView: View {
                 }
                 .frame(width: small ? 130 : 190, height: small ? 30 : 44)
             }
-            Text("¿CÓMO VAS A USAR AIRMIX HOY?").font(bf(small ? 18 : 32)).foregroundColor(C.text)
+            Text(L("¿CÓMO VAS A USAR AIRMIX HOY?")).font(bf(small ? 18 : 32)).foregroundColor(C.text)
             HStack(spacing: small ? 12 : 24) {
                 // CONTROL TOTAL
                 VStack(spacing: small ? 2 : 8) {
@@ -177,7 +185,7 @@ struct StartView: View {
                           C.accent, Color(hex: 0xD9B9A6), Color(hex: 0xB9A99D))
                     Spacer(minLength: 0)
                     Button { core.musicianBus = 0; core.startPage = 0 } label: {
-                        Text("ENTRAR  →").font(bf(small ? 19 : 26)).foregroundColor(Color(hex: 0x2A140A))
+                        Text(L("ENTRAR  →")).font(bf(small ? 19 : 26)).foregroundColor(Color(hex: 0x2A140A))
                             .frame(maxWidth: .infinity).frame(height: small ? 50 : 76)
                             .background(RoundedRectangle(cornerRadius: 14).fill(C.accent))
                     }
@@ -209,7 +217,7 @@ struct StartView: View {
                 .overlay(RoundedRectangle(cornerRadius: 20).stroke(C.sends, lineWidth: 2))
             }
             if !small {
-                Text("Aparecen los envíos que tiene la consola conectada, con el nombre y el color que tienen en la consola.")
+                Text(L("Aparecen los envíos que tiene la consola conectada, con el nombre y el color que tienen en la consola."))
                     .font(bf(13)).foregroundColor(C.tick)
             }
         }

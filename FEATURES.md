@@ -2,6 +2,12 @@
 
 | Función | Android | iOS |
 |---|---|---|
+| MAIN LR con CONFIG como un canal (nombre, color, mute, solo) + compresor y EQ de 6 bandas | ✅ | ✅ |
+| dB de pico de cada tira (abajo del dB del fader; sostiene 2 s) y rayita de pico en el medidor — Clip.peak / PeakView | ✅ | ✅ |
+| RUTEO (ESCENAS → ⇄ RUTEO): entradas de canal, MAIN OUT / auriculares, AUX OUT; XR18: retornos USB, USB a la compu y Ultranet; X32: bloques de entrada y fuente por canal — Routing.kt / Routing.swift | ✅ | ✅ |
+| EFECTOS: cada equipo con la cara del efecto que emula (FxLook: reverb, placa, delay, modulación, EQ a válvulas, vari-mu, óptico, FET, amp…) | ✅ | ✅ |
+| Orden compresor/EQ (X32/M32 `/…/dyn/pos`); en X Air se avisa que es fijo | ✅ | ✅ |
+| Idiomas: español, inglés, francés, alemán y portugués (ESCENAS → 🌐; tabla i18n.tsv idéntica en las dos apps) — Lang.kt / Lang.swift | ✅ | ✅ |
 | Pantalla de inicio: conexión (radar, consolas encontradas, última usada, IP a mano, DEMO) | ✅ | ✅ |
 | MAIN LR con recuadro fino (blanco apagado, fondo un toque más claro); en SENDS ON FADER / MÚSICO, la tira de la derecha con el color de su bus (stripView framed / StripView framed) | ✅ | ✅ |
 | Conexión sin repetidos: una tarjeta por consola (IP normalizada y nombre); la última usada, si no contesta, en una línea chica "Última vez … probar" | ✅ | ✅ |
@@ -60,13 +66,13 @@
 | Capa FAVS ⭐️ (hasta 8 tiras) | ✅ | ✅ |
 | EFECTOS como rack (Rack.kt / Rack.swift) | ✅ | ✅ |
 | Elegir la entrada física del canal (insrc / source) + aviso de entrada repetida | ✅ | ✅ |
-| DCA fuera del riel | ✅ | ✅ |
+| DCA de vuelta en el riel (capa DCA, también en X32) | ✅ | ✅ |
 | Aviso de actualización desde GitHub Releases (Android: baja e instala; iOS: avisa y abre la página) | ✅ | ✅ |
 | COPIAR / PEGAR seteos (sección, tira entera, envíos al bus; pegar en varios) — Clipboard.kt / Clipboard.swift | ✅ | ✅ |
 | RTA con la fuente de la tira abierta (X Air `/-stat/rta/source`; X32 sin cambios) | ✅ | ✅ |
 | Fader del MAIN LR protegido: mantener ~0,6 s para moverlo (barrita), sin doble toque a 0 dB | ✅ | ✅ |
 | SALA: mapa de riesgo de acople sin conectar nada (RTA por micrófono, pasada normal y +3 dB, ruido rosa del parlante, ✂ CORTAR en MAIN/monitor) — Room.kt + RoomScreen.kt / Room.swift | ✅ | ✅ (solo X Air) |
-| MODO DEMO sin consola (XR12 simulada, nada sale por la red; se entra desde ESCENAS) — Demo.kt / Demo.swift | ✅ | ✅ |
+| MODO DEMO sin consola (elegís XR12 / XR16 / XR18 / X32; nombres genéricos VOZ 1, VOZ 2…; nada sale por la red) — Demo.kt / Demo.swift | ✅ | ✅ |
 | Calidad del wifi en la barra (luz verde→rojo según respuesta a /xinfo, 20–300 ms) — WifiView / WifiQualityView | ✅ | ✅ |
 | Mantener apretado el nombre de una tira → panel de envíos a buses y FX con faders (StripSends) | ✅ | ✅ |
 | SALA: guardar el resultado por lugar y volver a verlo (SALAS GUARDADAS) | ✅ | ✅ |

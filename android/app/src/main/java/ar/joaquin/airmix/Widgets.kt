@@ -292,7 +292,7 @@ class KnobView(ctx: Context, private val spec: Spec) : View(ctx) {
         val tx = cx + r + dpf(16f)
         p.textSize = dpf(12f)
         p.color = C.TEXT_DIM
-        c.drawText(spec.label, tx, cy - dpf(6f), p)
+        c.drawText(Lang.t(spec.label), tx, cy - dpf(6f), p)
         p.textSize = dpf(17f)
         p.color = C.TEXT
         c.drawText(valueText(), tx, cy + dpf(15f), p)
@@ -363,12 +363,26 @@ object Clip {
     /** Último momento con señal (para LINE CHECK). */
     val signalAt = LongArray(MixerClient.METER_COUNT)
     const val SIGNAL_DB = -50f
+    /**
+     * Pico de cada medidor (pedido de Joaquín, 14/12/2026: el dB de pico del instrumento, además del dB del fader).
+     * Se sostiene 2 s y después cae ~12 dB/s hacia el nivel actual.
+     */
+    val peak = FloatArray(MixerClient.METER_COUNT) { -100f }
+    private val peakAt = LongArray(MixerClient.METER_COUNT)
+    const val PEAK_HOLD_MS = 2000L
 
     fun scan(m: FloatArray, now: Long) {
         val n = minOf(m.size, at.size)
         for (i in 0 until n) {
-            if (m[i] >= THRESHOLD) at[i] = now
-            if (m[i] >= SIGNAL_DB) signalAt[i] = now
+            val v = m[i]
+            if (v >= THRESHOLD) at[i] = now
+            if (v >= SIGNAL_DB) signalAt[i] = now
+            if (v >= peak[i]) {
+                peak[i] = v
+                peakAt[i] = now
+            } else if (now - peakAt[i] > PEAK_HOLD_MS) {
+                peak[i] = maxOf(v, peak[i] - 0.4f)
+            }
         }
     }
 
@@ -378,10 +392,78 @@ object Clip {
     fun reset() {
         java.util.Arrays.fill(at, 0L)
         java.util.Arrays.fill(signalAt, 0L)
+        java.util.Arrays.fill(peak, -100f)
+    }
+}
+
+/**
+ * dB de pico de la tira (verde; amarillo desde -12, rojo desde -3), al lado del dB del fader.
+ * Lo redibuja el tick central (como los medidores). Textos precalculados: sin asignaciones.
+ */
+class PeakView(ctx: Context, private val l: Int, private val r: Int = -1, private val sizeSp: Float) : View(ctx) {
+    private val p = Paint(Paint.ANTI_ALIAS_FLAG)
+    private var shown = Int.MIN_VALUE
+
+    init {
+        p.typeface = FONT
+        p.textAlign = Paint.Align.RIGHT
+        p.textSize = sizeSp * resources.displayMetrics.scaledDensity.coerceAtMost(resources.displayMetrics.density * 1.0f)
+    }
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        App.meterViews.add(this)
+    }
+
+    override fun onDetachedFromWindow() {
+        App.meterViews.remove(this)
+        super.onDetachedFromWindow()
+    }
+
+    /** Pico en dB entero (o Int.MIN_VALUE si no hay señal). */
+    private fun current(): Int {
+        val pk = Clip.peak
+        if (l !in pk.indices) return Int.MIN_VALUE
+        var v = pk[l]
+        if (r in pk.indices && pk[r] > v) v = pk[r]
+        return if (v <= -60f) Int.MIN_VALUE else Math.round(v).coerceIn(-60, 12)
+    }
+
+    override fun invalidate() {
+        // Solo redibuja si cambió el número (el tick llama 30 veces por segundo).
+        if (current() != shown) super.invalidate()
+    }
+
+    override fun onDraw(c: Canvas) {
+        val v = current()
+        shown = v
+        val txt = if (v == Int.MIN_VALUE) TXT_NONE else TXT[v + 60]
+        p.color = when {
+            v == Int.MIN_VALUE -> C.TICK
+            v >= -3 -> C.RED
+            v >= -12 -> C.YELLOW
+            else -> C.GREEN
+        }
+        val y = height / 2f - (p.descent() + p.ascent()) / 2f
+        c.drawText(txt, width.toFloat(), y, p)
+    }
+
+    companion object {
+        /** "▲ -12" … "▲ +12" (índice = dB + 60). */
+        val TXT = Array(73) { i -> val d = i - 60; if (d > 0) "▲ +$d" else "▲ $d" }
+        const val TXT_NONE = "▲ —"
     }
 }
 
 object MeterDraw {
+    /** Rayita del pico sostenido (mismo color que la zona donde cae). */
+    fun peak(c: Canvas, p: Paint, l: Float, r: Float, h: Float, db: Float) {
+        if (db <= -60f) return
+        val y = h - ((db + 60f) / 60f).coerceIn(0f, 1f) * h
+        p.color = if (db >= -3f) C.RED else if (db >= -12f) C.YELLOW else C.GREEN
+        c.drawRect(l, maxOf(0f, y - 1.5f), r, minOf(h, y + 1.5f), p)
+    }
+
     /** Barra vertical de -60 a 0 dB: verde, amarillo desde -12, rojo desde -3. clip = marca roja arriba. */
     fun bar(c: Canvas, p: Paint, l: Float, t: Float, r: Float, b: Float, db: Float, clip: Boolean = false) {
         if (clip) {
@@ -430,10 +512,13 @@ class MeterView(ctx: Context, private val l: Int, private val r: Int = -1) : Vie
         val now = android.os.SystemClock.uptimeMillis()
         if (r < 0 || r !in m.indices) {
             MeterDraw.bar(c, p, 0f, 0f, w, h, m[l], Clip.on(l, now))
+            MeterDraw.peak(c, p, 0f, w, h, Clip.peak[l])
         } else {
             val half = w / 2f
             MeterDraw.bar(c, p, 0f, 0f, half - 1f, h, m[l], Clip.on(l, now))
             MeterDraw.bar(c, p, half + 1f, 0f, w, h, m[r], Clip.on(r, now))
+            MeterDraw.peak(c, p, 0f, half - 1f, h, Clip.peak[l])
+            MeterDraw.peak(c, p, half + 1f, w, h, Clip.peak[r])
         }
     }
 }

@@ -49,7 +49,14 @@ struct ContentView: View {
         return l
     }
 
+    /// Al cambiar el idioma se rearma toda la pantalla (sin perder la pestaña ni la conexión).
+    @ObservedObject private var lang = Lang.shared
+
     var body: some View {
+        mainBody.id(lang.code)
+    }
+
+    @ViewBuilder private var mainBody: some View {
         let layers = allLayers()
         ZStack(alignment: .top) {
         VStack(spacing: 0) {
@@ -84,7 +91,7 @@ struct ContentView: View {
             .allowsHitTesting(!locked)
         }
             if core.lost {
-                Text("⚠  SE CORTÓ LA CONEXIÓN CON LA CONSOLA  ·  reconectando…")
+                Text(L("⚠  SE CORTÓ LA CONEXIÓN CON LA CONSOLA  ·  reconectando…"))
                     .font(bf(small ? 14 : 19)).foregroundColor(.white).lineLimit(1).minimumScaleFactor(0.6)
                     .frame(maxWidth: .infinity).frame(height: small ? 40 : 54)
                     .background(C.red)
@@ -116,15 +123,15 @@ struct ContentView: View {
         }
         .background(C.bg.ignoresSafeArea())
         .preferredColorScheme(.dark)
-        .confirmationDialog("¿Poner el cronómetro en cero?", isPresented: $confirmReset, titleVisibility: .visible) {
-            Button("Reset", role: .destructive) { ShowTimer.reset() }
+        .confirmationDialog(L("¿Poner el cronómetro en cero?"), isPresented: $confirmReset, titleVisibility: .visible) {
+            Button(L("Reset"), role: .destructive) { ShowTimer.reset() }
         }
         .sheet(isPresented: $editFavs) { FavoritesEditor(favs: $favs) }
         .alert(item: Binding(get: { updater.available.map { UpdateItem(r: $0) } }, set: { if $0 == nil { updater.available = nil } })) { it in
-            Alert(title: Text("Hay una versión nueva de AirMix (\(it.r.version))"),
+            Alert(title: Text(L("Hay una versión nueva de AirMix (\(it.r.version))")),
                   message: Text((it.r.notes.isEmpty ? "" : it.r.notes + "\n\n") + "En iPhone/iPad se baja desde la página del Release."),
-                  primaryButton: .default(Text("VER")) { UIApplication.shared.open(it.r.page) },
-                  secondaryButton: .cancel(Text("Más tarde")))
+                  primaryButton: .default(Text(L("VER"))) { UIApplication.shared.open(it.r.page) },
+                  secondaryButton: .cancel(Text(L("Más tarde"))))
         }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
             DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
@@ -133,12 +140,12 @@ struct ContentView: View {
         }
         .statusBarHidden(true)
         .sheet(isPresented: $showConnect) { ConnectSheet() }
-        .confirmationDialog("¿Salir del modo demo?", isPresented: $confirmDemoExit, titleVisibility: .visible) {
-            Button("Salir del demo") { core.stopDemo() }
+        .confirmationDialog(L("¿Salir del modo demo?"), isPresented: $confirmDemoExit, titleVisibility: .visible) {
+            Button(L("Salir del demo")) { core.stopDemo() }
         } message: {
-            Text("Se vuelve a la consola real (si está en la red).")
+            Text(L("Se vuelve a la consola real (si está en la red)."))
         }
-        .alert(wifiHintText, isPresented: $wifiHint) { Button("OK", role: .cancel) {} }
+        .alert(wifiHintText, isPresented: $wifiHint) { Button(L("OK"), role: .cancel) {} }
         .onAppear {
             debugSetup()
         }
@@ -224,7 +231,7 @@ struct ContentView: View {
                 .allowsHitTesting(!locked)
                 .tourAnchor("mix.derecha")
             Button { if core.demo { confirmDemoExit = true } else { core.startPage = core.connected ? 2 : 1 } } label: {
-                Text(core.demo ? "▶ MODO DEMO  ✕" : core.connected ? "●  \(core.console.model)  \(core.client.host ?? "")" : "●  SIN CONEXIÓN")
+                Text(core.demo ? L("▶ MODO DEMO  ✕") : core.connected ? "●  \(core.console.model)  \(core.client.host ?? "")" : L("●  SIN CONEXIÓN"))
                     .font(bf(small ? 11 : 14))
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
@@ -266,10 +273,10 @@ struct ContentView: View {
             TimelineView(.periodic(from: .now, by: 1)) { _ in
                 let t = ShowTimer.elapsed()
                 VStack(spacing: 0) {
-                    if !small { Text("SHOW").font(bf(10)).foregroundColor(C.dim) }
+                    if !small { Text(L("SHOW")).font(bf(10)).foregroundColor(C.dim) }
                     Text(ShowTimer.format(t)).font(.system(size: small ? 17 : 22, weight: .bold, design: .monospaced))
                         .foregroundColor(ShowTimer.running ? C.green : (t > 0 ? C.solo : C.dim))
-                    if !small { Text("tocá: ▶ / ❚❚").font(bf(9)).foregroundColor(C.tick) }
+                    if !small { Text(L("tocá: ▶ / ❚❚")).font(bf(9)).foregroundColor(C.tick) }
                 }
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, small ? 3 : 6)
@@ -337,7 +344,7 @@ struct ContentView: View {
                         .frame(width: small ? 116 : 140, height: small ? 32 : 40)
                         .tourAnchor("meters.lc")
                     if lineCheck {
-                        Text("Verde = llega señal · gris = no llega nada · borde rojo = clip")
+                        Text(L("Verde = llega señal · gris = no llega nada · borde rojo = clip"))
                             .font(bf(small ? 11 : 14)).foregroundColor(C.dim).lineLimit(1).minimumScaleFactor(0.6)
                             .padding(.leading, 10)
                     }
@@ -368,10 +375,10 @@ struct ContentView: View {
                 if mus {
                     // MÚSICO: el encabezado es su monitor, con el color del bus. Los faders son lo que le llega.
                     BusNameText(bus: core.musicianBus).font(bf(small ? 13 : 20)).lineLimit(1).minimumScaleFactor(0.7)
-                    Text("lo que te llega").font(bf(small ? 11 : 15)).foregroundColor(C.ink.opacity(0.7)).lineLimit(1)
+                    Text(L("lo que te llega")).font(bf(small ? 11 : 15)).foregroundColor(C.ink.opacity(0.7)).lineLimit(1)
                     Spacer()
                     Button { core.startPage = 2 } label: {
-                        Text("CAMBIAR MONITOR").font(bf(small ? 11 : 14)).foregroundColor(C.text).padding(.horizontal, 14).frame(height: small ? 30 : 38)
+                        Text(L("CAMBIAR MONITOR")).font(bf(small ? 11 : 14)).foregroundColor(C.text).padding(.horizontal, 14).frame(height: small ? 30 : 38)
                             .background(RoundedRectangle(cornerRadius: 10).fill(C.surface2))
                     }.buttonStyle(.plain)
                 } else if sends != .main {
@@ -379,7 +386,7 @@ struct ContentView: View {
                     Spacer()
                     sendsMenu(label: "CAMBIAR ▾", dark: true)
                     Button { self.sends = .main } label: {
-                        Text("SALIR ✕").font(bf(14)).foregroundColor(C.text).padding(.horizontal, 14).frame(height: 38)
+                        Text(L("SALIR ✕")).font(bf(14)).foregroundColor(C.text).padding(.horizontal, 14).frame(height: 38)
                             .background(RoundedRectangle(cornerRadius: 10).fill(C.surface2))
                     }.buttonStyle(.plain)
                 } else {
@@ -418,8 +425,8 @@ struct ContentView: View {
                 } else {
                     if layer?.fav == true && strips.isEmpty {
                         VStack(spacing: 10) {
-                            Text("Todavía no elegiste favoritos.").font(bf(small ? 15 : 20)).foregroundColor(C.text)
-                            Text("Armá tu propia capa con las tiras que más usás (hasta \(maxFavs)): por ejemplo las voces, las pistas y un bus.")
+                            Text(L("Todavía no elegiste favoritos.")).font(bf(small ? 15 : 20)).foregroundColor(C.text)
+                            Text(L("Armá tu propia capa con las tiras que más usás (hasta \(maxFavs)): por ejemplo las voces, las pistas y un bus."))
                                 .font(bf(small ? 12 : 15)).foregroundColor(C.dim).multilineTextAlignment(.center)
                             Pill(text: "ELEGIR TIRAS", active: true, activeColor: C.yellow, size: 16) { editFavs = true }.frame(width: 220, height: 50)
                         }
@@ -448,7 +455,7 @@ struct ContentView: View {
 
     private func sendsMenu(label: String, dark: Bool, small sm: Bool = false) -> some View {
         Menu {
-            Button("MAIN (normal)") { sends = .main }
+            Button(L("MAIN (normal)")) { sends = .main }
             ForEach(1...max(core.console.buses, 1), id: \.self) { b in
                 Button { sends = SendTarget(bus: b, fx: 0) } label: { SendTargetName(target: SendTarget(bus: b, fx: 0)) }
             }
@@ -478,7 +485,9 @@ struct ContentView: View {
     /// Solo para las capturas automáticas de CI: argumento de lanzamiento -debugScreen (mezcla / notas / link / config).
     private func debugSetup() {
         guard let screen = UserDefaults.standard.string(forKey: "debugScreen") else { return }
-        let names = ["VOZ GARKO", "VOZ PALMI", "GUITARRA", "BAJO", "TECLADO L", "TECLADO R", "PISTA L", "PISTA R"]
+        // Las capturas van en castellano salvo la de inglés.
+        if screen != "ingles" { Lang.shared.set("es") }
+        let names = ["VOZ 1", "VOZ 2", "GUITARRA", "BAJO", "TECLADO L", "TECLADO R", "PISTA L", "PISTA R"]
         for i in 1...8 {
             Store.shared.incoming("/ch/\(Fmt.two(i))/config/name", .s(names[i - 1]))
             Store.shared.incoming("/ch/\(Fmt.two(i))/config/color", .i(Int32(i % 7 + 1)))
@@ -503,6 +512,16 @@ struct ContentView: View {
             core.discovered = []
             core.startPage = 1
         case "escenas": tab = .scenes
+        // 0.7.0: RUTEO (XR12 y XR18 de demo), demo de X32, capa DCA y CONFIG del MAIN.
+        case "ruteo": tab = .scenes
+        case "ruteo-xr18":
+            core.startDemo("XR18")
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { tab = .scenes }
+        case "demo-x32": core.startDemo("X32")
+        case "dca": layerIdx = max(0, buildLayers().firstIndex { $0.strips.first?.kind == .dca } ?? 0)
+        case "main-config": section = .config; detail = Strip(kind: .lr)
+        // 0.7.0: la app en inglés (MEZCLA).
+        case "ingles": Lang.shared.set("en")
         case "tutorial": DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { guide.startMix() }
         case "tutorial-paso", "tutorial-main":
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { guide.debugTour(step: screen == "tutorial-paso" ? 2 : 3) }
@@ -512,15 +531,15 @@ struct ContentView: View {
             core.discovered = [MixerInfo(ip: "192.168.1.20", port: 10024, name: "XR18-7A-03-D1", model: "XR18", firmware: "1.17")]
             core.startPage = 1
         case "modo", "musico":
-            Store.shared.incoming("/bus/1/config/name", .s("GARKO"))
-            Store.shared.incoming("/bus/2/config/name", .s("PALMITO"))
+            Store.shared.incoming("/bus/1/config/name", .s("MON 1"))
+            Store.shared.incoming("/bus/2/config/name", .s("MON 2"))
             Store.shared.incoming("/bus/1/config/color", .i(4))
             Store.shared.incoming("/bus/2/config/color", .i(3))
             UserDefaults.standard.set(1, forKey: "musicianBus")
             if screen == "modo" { core.startPage = 2 } else { core.musicianBus = 1 }
         case "sends-bus":
             // 0.6.2: la tira de la derecha (BUS 1) con el recuadro del color del bus.
-            Store.shared.incoming("/bus/1/config/name", .s("GARKO"))
+            Store.shared.incoming("/bus/1/config/name", .s("MON 1"))
             Store.shared.incoming("/bus/1/config/color", .i(4))
             sends = SendTarget(bus: 1, fx: 0)
         case "detalle-main": detail = Strip(kind: .lr)
@@ -571,7 +590,7 @@ struct ContentView: View {
                         SectionTab(strip: s, section: x, active: x == sec) { section = x }.frame(width: compact ? 84 : 96, height: 40)
                     }
                     if mus {
-                        Text("⚠ cambia también lo que suena en la sala").font(bf(small ? 11 : 13)).foregroundColor(C.yellow).lineLimit(1).padding(.leading, 12)
+                        Text(L("⚠ cambia también lo que suena en la sala")).font(bf(small ? 11 : 13)).foregroundColor(C.yellow).lineLimit(1).padding(.leading, 12)
                     } else {
                         ClipMenu(strip: s, section: sec, small: small).padding(.leading, 12)
                     }
@@ -765,8 +784,8 @@ struct NotesPanel: View {
         .background(RoundedRectangle(cornerRadius: 16).fill(C.surface))
         .overlay(RoundedRectangle(cornerRadius: 16).stroke(C.line))
         .shadow(color: .black.opacity(0.5), radius: 12)
-        .confirmationDialog("¿Borrar todas las notas?", isPresented: $confirmClear, titleVisibility: .visible) {
-            Button("Borrar", role: .destructive) { notes = "" }
+        .confirmationDialog(L("¿Borrar todas las notas?"), isPresented: $confirmClear, titleVisibility: .visible) {
+            Button(L("Borrar"), role: .destructive) { notes = "" }
         }
     }
 
@@ -837,12 +856,12 @@ struct SongsView: View {
             pendingName = url.lastPathComponent
             if list.songs.isEmpty { applyPending() } else { confirmReplace = true }
         }
-        .confirmationDialog("¿Reemplazar la lista actual (\(list.songs.count) temas) por los \(pending.count) de \"\(pendingName)\"?",
+        .confirmationDialog(L("¿Reemplazar la lista actual (\(list.songs.count) temas) por los \(pending.count) de \"\(pendingName)\"?"),
                             isPresented: $confirmReplace, titleVisibility: .visible) {
-            Button("Reemplazar", role: .destructive) { applyPending() }
+            Button(L("Reemplazar"), role: .destructive) { applyPending() }
         }
-        .confirmationDialog("¿Vaciar la lista de temas?", isPresented: $confirmEmpty, titleVisibility: .visible) {
-            Button("Vaciar", role: .destructive) {
+        .confirmationDialog(L("¿Vaciar la lista de temas?"), isPresented: $confirmEmpty, titleVisibility: .visible) {
+            Button(L("Vaciar"), role: .destructive) {
                 list.songs = []
                 list.current = -1
                 list.source = ""
@@ -850,10 +869,10 @@ struct SongsView: View {
             }
         }
         .alert(editing == -1 ? "Agregar tema" : "Editar tema", isPresented: Binding(get: { editing != nil }, set: { if !$0 { editing = nil } })) {
-            TextField("Tema", text: $editTitle)
-            TextField("Nota (tono, quién arranca, cambios…)", text: $editNote)
-            Button("Guardar") { saveEdit() }
-            Button("Cancelar", role: .cancel) { editing = nil }
+            TextField(L("Tema"), text: $editTitle)
+            TextField(L("Nota (tono, quién arranca, cambios…)"), text: $editNote)
+            Button(L("Guardar")) { saveEdit() }
+            Button(L("Cancelar"), role: .cancel) { editing = nil }
         }
     }
 
@@ -935,10 +954,10 @@ struct ConnectSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text("Conectar a la consola").font(bf(22)).foregroundColor(C.text)
-            Text("Consolas encontradas en la red:").font(bf(14)).foregroundColor(C.dim)
+            Text(L("Conectar a la consola")).font(bf(22)).foregroundColor(C.text)
+            Text(L("Consolas encontradas en la red:")).font(bf(14)).foregroundColor(C.dim)
             if core.discovered.isEmpty {
-                Text("Buscando…").font(bf(15)).foregroundColor(C.dim)
+                Text(L("Buscando…")).font(bf(15)).foregroundColor(C.dim)
             }
             ForEach(core.discovered) { d in
                 Pill(text: "\(d.model)  ·  \(d.name)  ·  \(d.ip)", size: 16) {
@@ -949,7 +968,7 @@ struct ConnectSheet: View {
                 }
                 .frame(height: 50)
             }
-            Text("O escribí la IP (XR12 / XR16 / XR18 / X32):").font(bf(14)).foregroundColor(C.dim)
+            Text(L("O escribí la IP (XR12 / XR16 / XR18 / X32):")).font(bf(14)).foregroundColor(C.dim)
             TextField("192.168.1.1", text: $ip)
                 .keyboardType(.numbersAndPunctuation)
                 .font(bf(18))
@@ -1004,6 +1023,9 @@ struct ScenesView: View {
     @State private var confirmLoad = false
     @State private var toDelete: URL?
     @State private var showAbout = false
+    @State private var pickLang = false
+    /// ⇄ RUTEO abierto (las capturas de CI lo abren con debugScreen "ruteo…").
+    @State private var routing = UserDefaults.standard.string(forKey: "debugScreen")?.hasPrefix("ruteo") == true
 
     private var phantomWarning: String {
         guard let p = pending else { return "" }
@@ -1024,29 +1046,49 @@ struct ScenesView: View {
     }
 
     var body: some View {
+        if routing { RoutingView { routing = false } } else { scenesBody }
+    }
+
+    @Environment(\.verticalSizeClass) private var vsc
+
+    private var scenesBody: some View {
         HStack(alignment: .top, spacing: 14) {
+            // Celular: la columna de la izquierda se desplaza (si no, ACERCA DE / RUTEO / 🌐 quedan fuera de la pantalla).
+            ScrollView(.vertical, showsIndicators: false) {
             VStack(spacing: 14) {
                 Card(title: "GUARDAR LA MEZCLA ACTUAL") {
-                    TextField("Nombre de la escena", text: $name)
+                    TextField(L("Nombre de la escena"), text: $name)
                         .font(bf(17)).foregroundColor(C.text).padding(12)
                         .background(RoundedRectangle(cornerRadius: 10).fill(C.bg))
-                    TextField("Nota (opcional): lugar, fecha…", text: $notes)
+                    TextField(L("Nota (opcional): lugar, fecha…"), text: $notes)
                         .font(bf(15)).foregroundColor(C.text).padding(12)
                         .background(RoundedRectangle(cornerRadius: 10).fill(C.bg))
                     Pill(text: "LEER CONSOLA Y GUARDAR", active: true, size: 16) { scenes.save(name: name, notes: notes) }
                         .frame(height: 52)
-                    Text("Se guarda en el dispositivo, sin internet: app Archivos → En mi iPad/iPhone → AirMix → Escenas. EXPORTAR la copia a otra carpeta. Se abre en X-Air Edit / X32-Edit.")
+                    Text(L("Se guarda en el dispositivo, sin internet: app Archivos → En mi iPad/iPhone → AirMix → Escenas. EXPORTAR la copia a otra carpeta. Se abre en X-Air Edit / X32-Edit."))
                         .font(bf(12)).foregroundColor(C.dim)
                 }
                 .tourAnchor("scenes.save")
                 Card(title: "ESTADO") {
-                    Text(scenes.status).font(bf(15)).foregroundColor(C.text)
+                    Text(L(scenes.status)).font(bf(15)).foregroundColor(C.text)
                 }
                 Spacer(minLength: 0)
                 HStack {
-                    Pill(text: "ACERCA DE", style: .outline, size: 12) { showAbout = true }.frame(width: 130, height: 36)
+                    Pill(text: "ACERCA DE", style: .outline, size: 12) { showAbout = true }.frame(width: 120, height: 36)
+                    // RUTEO (como en MX-Mix): entradas, salidas, AUX OUT, USB y Ultranet.
+                    Pill(text: "⇄ RUTEO", style: .outline, size: 12) { routing = true }.frame(width: 110, height: 36)
+                    // IDIOMA de la app (español, inglés, francés, alemán, portugués).
+                    Pill(text: "🌐 " + Lang.shared.code.uppercased(), style: .outline, size: 12) { pickLang = true }.frame(width: 80, height: 36)
+                        .confirmationDialog("🌐  " + L("Idioma"), isPresented: $pickLang, titleVisibility: .visible) {
+                            ForEach(0..<Lang.codes.count, id: \.self) { i in
+                                Button((Lang.codes[i] == Lang.shared.code ? "✓ " : "") + Lang.names[i]) { Lang.shared.set(Lang.codes[i]) }
+                            }
+                            Button(L("Cancelar"), role: .cancel) {}
+                        }
                     Spacer()
                 }
+            }
+            .frame(minHeight: vsc == .compact ? 0 : 560)
             }
             .frame(maxWidth: .infinity)
 
@@ -1056,7 +1098,7 @@ struct ScenesView: View {
                     Pill(text: "ABRIR .scn…", style: .outline, size: 14) { importing = true }.frame(width: 140, height: 40)
                     // Tutorial a mano, siempre arriba a la derecha de ESCENAS.
                     Button { Guide.shared.startMix() } label: {
-                        Text("?  VER TUTORIAL").font(bf(14)).foregroundColor(C.accent).lineLimit(1).minimumScaleFactor(0.7)
+                        Text(L("?  VER TUTORIAL")).font(bf(14)).foregroundColor(C.accent).lineLimit(1).minimumScaleFactor(0.7)
                             .padding(.horizontal, 12).frame(height: 40)
                             .overlay(RoundedRectangle(cornerRadius: 10).stroke(C.accent, lineWidth: 2))
                     }
@@ -1067,7 +1109,7 @@ struct ScenesView: View {
                     VStack(spacing: 8) {
                         let list = files()
                         if list.isEmpty {
-                            Text("Todavía no hay escenas guardadas.").font(bf(15)).foregroundColor(C.dim)
+                            Text(L("Todavía no hay escenas guardadas.")).font(bf(15)).foregroundColor(C.dim)
                         }
                         ForEach(list, id: \.self) { url in
                             HStack(spacing: 8) {
@@ -1125,12 +1167,12 @@ struct ScenesView: View {
             isPresented: $confirmLoad,
             titleVisibility: .visible
         ) {
-            Button("Cargar en la consola") { if let p = pending { scenes.load(p) } }
+            Button(L("Cargar en la consola")) { if let p = pending { scenes.load(p) } }
         } message: {
-            Text("Esto reemplaza la mezcla actual (\(pending?.lines.count ?? 0) bloques). Los links stereo y el 48V quedan como dice la escena; lo que no trae, apagado.\(phantomWarning)\n\nAntes se verifica el formato con la consola; lo que no se pueda verificar queda como está.")
+            Text(L("Esto reemplaza la mezcla actual (\(pending?.lines.count ?? 0) bloques). Los links stereo y el 48V quedan como dice la escena; lo que no trae, apagado.\(phantomWarning)\n\nAntes se verifica el formato con la consola; lo que no se pueda verificar queda como está."))
         }
         .confirmationDialog("¿Borrar \(toDelete?.lastPathComponent ?? "")?", isPresented: Binding(get: { toDelete != nil }, set: { if !$0 { toDelete = nil } }), titleVisibility: .visible) {
-            Button("Borrar", role: .destructive) {
+            Button(L("Borrar"), role: .destructive) {
                 if let u = toDelete { try? FileManager.default.removeItem(at: u) }
                 toDelete = nil
                 scenes.libraryVersion += 1
@@ -1154,24 +1196,24 @@ struct AboutView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 Image("Logo").resizable().scaledToFit().frame(height: 34)
-                Text("AirMix \(ver)").font(bf(18)).foregroundColor(C.text)
-                Text("Creada por Joaquín Nachman · 2026").font(bf(16)).foregroundColor(C.text)
+                Text(L("AirMix \(ver)")).font(bf(18)).foregroundColor(C.text)
+                Text(L("Creada por Joaquín Nachman · 2026")).font(bf(16)).foregroundColor(C.text)
                 Button { openURL(URL(string: "https://instagram.com/joaquinnachman")!) } label: {
-                    Text("Instagram: @joaquinnachman").font(bf(15)).foregroundColor(C.accent)
+                    Text(L("Instagram: @joaquinnachman")).font(bf(15)).foregroundColor(C.accent)
                 }
                 Button { openURL(URL(string: "mailto:joaquinnachman@gmail.com?subject=AirMix%20\(ver)")!) } label: {
-                    Text("Errores y sugerencias: joaquinnachman@gmail.com").font(bf(15)).foregroundColor(C.accent)
+                    Text(L("Errores y sugerencias: joaquinnachman@gmail.com")).font(bf(15)).foregroundColor(C.accent)
                 }
-                Text("App independiente, compatible con consolas Behringer X Air y X32. No está afiliada a Behringer ni a Music Tribe.")
+                Text(L("App independiente, compatible con consolas Behringer X Air y X32. No está afiliada a Behringer ni a Music Tribe."))
                     .font(bf(13)).foregroundColor(C.dim)
-                Text("Tablas de efectos y formato de escenas basados en el trabajo de Patrick-Gilles Maillot. Tipografía del logo: Unbounded (SIL OFL).")
+                Text(L("Tablas de efectos y formato de escenas basados en el trabajo de Patrick-Gilles Maillot. Tipografía del logo: Unbounded (SIL OFL)."))
                     .font(bf(13)).foregroundColor(C.dim)
                 // Tutorial y novedades, a mano.
                 HStack(spacing: 12) {
                     Button { dismiss(); DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { Guide.shared.startMix() } } label: {
                         VStack(spacing: 2) {
-                            Text("▶ VER TUTORIAL").font(bf(18)).foregroundColor(C.accent)
-                            Text("todas las funciones, paso a paso").font(.system(size: 12, weight: .medium)).foregroundColor(C.dim)
+                            Text(L("▶ VER TUTORIAL")).font(bf(18)).foregroundColor(C.accent)
+                            Text(L("todas las funciones, paso a paso")).font(.system(size: 12, weight: .medium)).foregroundColor(C.dim)
                         }
                         .frame(maxWidth: .infinity).frame(height: 66)
                         .overlay(RoundedRectangle(cornerRadius: 14).stroke(C.accent, lineWidth: 2))
@@ -1179,8 +1221,8 @@ struct AboutView: View {
                     .buttonStyle(.plain)
                     Button { dismiss(); DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { Guide.shared.showNews() } } label: {
                         VStack(spacing: 2) {
-                            Text("★ VER NOVEDADES").font(bf(18)).foregroundColor(C.sends)
-                            Text("lo nuevo de la \(Guide.newsVersion)").font(.system(size: 12, weight: .medium)).foregroundColor(C.dim)
+                            Text(L("★ VER NOVEDADES")).font(bf(18)).foregroundColor(C.sends)
+                            Text(L("lo nuevo de la \(Guide.newsVersion)")).font(.system(size: 12, weight: .medium)).foregroundColor(C.dim)
                         }
                         .frame(maxWidth: .infinity).frame(height: 66)
                         .overlay(RoundedRectangle(cornerRadius: 14).stroke(C.sends, lineWidth: 2))
@@ -1266,9 +1308,9 @@ struct FavoritesEditor: View {
         let all = favCandidates()
         VStack(spacing: 12) {
             HStack {
-                Text("Favoritos (hasta \(maxFavs))").font(bf(20)).foregroundColor(C.text)
+                Text(L("Favoritos (hasta \(maxFavs))")).font(bf(20)).foregroundColor(C.text)
                 Spacer()
-                Text("\(chosen.count) / \(maxFavs)").font(bf(15)).foregroundColor(C.dim)
+                Text(L("\(chosen.count) / \(maxFavs)")).font(bf(15)).foregroundColor(C.dim)
                 Pill(text: "LISTO", active: true, activeColor: C.yellow, size: 15) {
                     favs = chosen.joined(separator: ";")
                     dismiss()
@@ -1316,10 +1358,10 @@ struct ClipChip: View {
                 .frame(maxWidth: small ? 52 : 200).frame(height: small ? 32 : 40)
                 .background(RoundedRectangle(cornerRadius: 10).fill(C.sends))
                 .onTapGesture { ask = true }
-                .confirmationDialog("Copiado: \(c.label)", isPresented: $ask, titleVisibility: .visible) {
-                    Button("Pegar en varios…") { many = true }
-                    Button("Borrar lo copiado", role: .destructive) { cb.clear() }
-                } message: { Text("Abrí otra tira del mismo tipo y tocá 📋 → Pegar.") }
+                .confirmationDialog(L("Copiado: \(c.label)"), isPresented: $ask, titleVisibility: .visible) {
+                    Button(L("Pegar en varios…")) { many = true }
+                    Button(L("Borrar lo copiado"), role: .destructive) { cb.clear() }
+                } message: { Text(L("Abrí otra tira del mismo tipo y tocá 📋 → Pegar.")) }
                 .sheet(isPresented: $many) { PasteManyView() }
         }
     }
@@ -1347,18 +1389,18 @@ struct ClipMenu: View {
                 }
             }
             if let c = cb.clip {
-                if cb.canPaste(strip) { Button("Pegar \(c.label) acá") { confirmHere = true } }
-                Button("Pegar \(c.label) en varios…") { many = true }
-                Button("Borrar lo copiado", role: .destructive) { cb.clear() }
+                if cb.canPaste(strip) { Button(L("Pegar \(c.label) acá")) { confirmHere = true } }
+                Button(L("Pegar \(c.label) en varios…")) { many = true }
+                Button(L("Borrar lo copiado"), role: .destructive) { cb.clear() }
             }
             // PRESETS de canal: guardados en el dispositivo, se cargan en cualquier tira del mismo tipo.
-            Button("★ Guardar como preset…") { naming = true }
+            Button(L("★ Guardar como preset…")) { naming = true }
             let list = Presets.stripPresets(strip)
             if !list.isEmpty {
-                Menu("★ Cargar preset…") {
+                Menu(L("★ Cargar preset…")) {
                     ForEach(list) { p in Button(p.name) { toLoad = p } }
                 }
-                Menu("Borrar un preset…") {
+                Menu(L("Borrar un preset…")) {
                     ForEach(list) { p in Button(p.name, role: .destructive) { Presets.deleteStrip(p) } }
                 }
             }
@@ -1368,12 +1410,12 @@ struct ClipMenu: View {
                 .overlay(RoundedRectangle(cornerRadius: 10).stroke(C.line))
         }
         .confirmationDialog("Pegar \(cb.clip?.label ?? "") en \(strip.title)", isPresented: $confirmHere, titleVisibility: .visible) {
-            Button("Pegar") { cb.paste(strip); msg = "✓ Pegado en \(strip.title)" }
-        } message: { Text("Reemplaza lo que tiene ahora (no se tocan nombre, entrada, GAIN ni 48V).") }
+            Button(L("Pegar")) { cb.paste(strip); msg = "✓ Pegado en \(strip.title)" }
+        } message: { Text(L("Reemplaza lo que tiene ahora (no se tocan nombre, entrada, GAIN ni 48V).")) }
         .sheet(isPresented: $many) { PasteManyView() }
-        .alert("Guardar \(strip.title) como preset", isPresented: $naming) {
-            TextField("Ej.: VOZ GARKO EN BAR", text: $presetName)
-            Button("Guardar") {
+        .alert(L("Guardar \(strip.title) como preset"), isPresented: $naming) {
+            TextField(L("Ej.: VOZ 1 EN BAR"), text: $presetName)
+            Button(L("Guardar")) {
                 let t = presetName.trimmingCharacters(in: .whitespaces)
                 let name = String((t.isEmpty ? strip.title : t).prefix(32))
                 Presets.saveStrip(strip, name: name) { n in
@@ -1381,14 +1423,14 @@ struct ClipMenu: View {
                 }
                 presetName = ""
             }
-            Button("Cancelar", role: .cancel) {}
-        } message: { Text("Guarda EQ, compresor, gate y filtro (no nombre, entrada, GAIN, 48V ni envíos).") }
+            Button(L("Cancelar"), role: .cancel) {}
+        } message: { Text(L("Guarda EQ, compresor, gate y filtro (no nombre, entrada, GAIN, 48V ni envíos).")) }
         .confirmationDialog("★ \(toLoad?.name ?? "")", isPresented: Binding(get: { toLoad != nil }, set: { if !$0 { toLoad = nil } }), titleVisibility: .visible) {
-            Button("Cargar en \(strip.title)") {
+            Button(L("Cargar en \(strip.title)")) {
                 if let p = toLoad { Presets.applyStrip(p, strip); msg = "✓ Cargado en \(strip.title)" }
                 toLoad = nil
             }
-        } message: { Text("Reemplaza la configuración de \(strip.title) (no toca nombre, entrada, GAIN, 48V ni envíos).") }
+        } message: { Text(L("Reemplaza la configuración de \(strip.title) (no toca nombre, entrada, GAIN, 48V ni envíos).")) }
         .overlay(alignment: .bottom) {
             if let m = msg {
                 Text(m).font(bf(12)).foregroundColor(C.text).padding(8).fixedSize()
@@ -1434,12 +1476,12 @@ struct PasteManyView: View {
         }
         .padding(18)
         .background(C.bg.ignoresSafeArea())
-        .confirmationDialog("Pegar en \(chosen.count) tiras", isPresented: $confirm, titleVisibility: .visible) {
-            Button("Pegar") {
+        .confirmationDialog(L("Pegar en \(chosen.count) tiras"), isPresented: $confirm, titleVisibility: .visible) {
+            Button(L("Pegar")) {
                 for t in list where chosen.contains(t.idx) { cb.paste(t) }
                 dismiss()
             }
-        } message: { Text("Reemplaza lo que tienen ahora (no se tocan nombre, entrada, GAIN ni 48V).") }
+        } message: { Text(L("Reemplaza lo que tienen ahora (no se tocan nombre, entrada, GAIN ni 48V).")) }
     }
 }
 

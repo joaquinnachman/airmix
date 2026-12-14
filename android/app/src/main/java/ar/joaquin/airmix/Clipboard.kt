@@ -10,9 +10,10 @@ import android.os.Looper
  * así no hay una segunda lista que mantener. Nunca se copian solos: nombre, entrada física, GAIN/trim ni 48V.
  */
 object Clipboard {
-    enum class What(val label: String) {
+    enum class What(private val raw: String) {
         CONFIG("CONFIG"), GATE("GATE"), DYN("COMPRESOR"), EQ("EQ"), SENDS("ENVÍOS"),
-        ALL("TODO"), BUS_SENDS("ENVÍOS AL BUS")
+        ALL("TODO"), BUS_SENDS("ENVÍOS AL BUS");
+        val label: String get() = Lang.t(raw)
     }
 
     /** Lo copiado: rel = dirección relativa a la tira (o "entrada|sub" para ENVÍOS AL BUS). */

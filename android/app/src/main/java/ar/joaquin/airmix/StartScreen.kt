@@ -104,7 +104,7 @@ class StartScreen(ctx: Context) : FrameLayout(ctx) {
     fun waitTimedOut(now: Long): Boolean {
         if (!waiting || now - waitingSince < 6000) return false
         waiting = false
-        searching?.text = "No responde. ¿La tablet está en el wifi de la consola?"
+        searching?.text = T("No responde. ¿La tablet está en el wifi de la consola?")
         searching?.setTextColor(C.RED)
         return true
     }
@@ -128,7 +128,7 @@ class StartScreen(ctx: Context) : FrameLayout(ctx) {
     private fun connect(ip: String, port: Int, model: String?) {
         waiting = true
         waitingSince = android.os.SystemClock.uptimeMillis()
-        searching?.text = "Conectando a $ip…"
+        searching?.text = T("Conectando a $ip…")
         searching?.setTextColor(C.SENDS)
         onConnect?.invoke(ip, port, model)
     }
@@ -140,7 +140,7 @@ class StartScreen(ctx: Context) : FrameLayout(ctx) {
         val logo = ImageView(this)
         logo.setImageResource(R.drawable.logo_lockup)
         logo.scaleType = ImageView.ScaleType.FIT_START
-        logo.contentDescription = "AirMix"
+        logo.contentDescription = T("AirMix")
         top.addView(logo, lp(dp(sz(150, 96)), dp(sz(34, 22))))
         val ver = try { packageManager.getPackageInfo(packageName, 0).versionName ?: "" } catch (_: Exception) { "" }
         top.addView(label(ver, sz(14f, 11f), C.TEXT_DIM, Gravity.START or Gravity.BOTTOM), lp(dp(60), dp(sz(30, 20))).m(l = dp(6)))
@@ -229,7 +229,7 @@ class StartScreen(ctx: Context) : FrameLayout(ctx) {
             seenNames.clear()
             list.removeAllViews()
             lastLine?.visibility = View.VISIBLE
-            searching?.text = "BUSCANDO CONSOLAS EN LA RED…"
+            searching?.text = T("BUSCANDO CONSOLAS EN LA RED…")
             searching?.setTextColor(C.ACCENT)
             onRescan?.invoke()
         }
@@ -378,7 +378,7 @@ class StartScreen(ctx: Context) : FrameLayout(ctx) {
         name.fitOneLine(9)
         name.bind(s.nameAddr) { v ->
             val n = v.toString().trim()
-            name.text = if (n.isEmpty()) "SIN NOMBRE" else n.uppercase()
+            name.text = if (n.isEmpty()) T("SIN NOMBRE") else n.uppercase()
             name.setTextColor(if (n.isEmpty()) C.TICK else C.TEXT)
         }
         t.addView(name, lp(MATCH, WRAP))

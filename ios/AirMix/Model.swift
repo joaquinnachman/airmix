@@ -370,7 +370,8 @@ func buildLayers() -> [Layer] {
     if buses.count <= 8 { add("BUSES", buses) } else { for g in buses.chunked(8) { add("BUS \(g.first!.idx)-\(g.last!.idx)", g) } }
     if c.matrices > 0 { add("MATRIX", stripsOfKind(.mtx)) }
     if c.fxSends > 0 { add("FX SENDS", stripsOfKind(.fxsend)) }
-    // DCA ya no va en el riel (pedido de Joaquín): se puede sumar a FAVS si hace falta.
+    // DCA volvió al riel (pedido de Joaquín, 14/12/2026: "mucha gente los usa").
+    if c.dcas > 0 { add("DCA", stripsOfKind(.dca)) }
     return out
 }
 
@@ -378,7 +379,8 @@ func sectionsFor(_ s: Strip) -> [Section] {
     switch s.kind {
     case .ch: return [.config, .gate, .dyn, .eq, .sends]
     case .bus, .mtx: return [.config, .dyn, .eq]
-    case .lr: return [.dyn, .eq]
+    // MAIN LR: lo mismo que un bus (nombre, color, mute/solo, compresor y EQ de 6 bandas). No tiene gate ni envíos.
+    case .lr: return [.config, .dyn, .eq]
     default: return [.config]
     }
 }

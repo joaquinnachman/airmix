@@ -15,9 +15,14 @@ final class Guide: ObservableObject {
     struct News { let art: String; let title: String; let text: String }
 
     /// Versión de las novedades de abajo (= CFBundleShortVersionString). Se completa en cada update junto con LEEME.md.
-    static let newsVersion = "0.6.2"
+    static let newsVersion = "0.6.3"
     static let news: [News] = [
-        News(art: "main", title: "MAIN LR CON RECUADRO", text: "El MAIN LR tiene ahora un borde fino blanco y un fondo apenas más claro, para encontrarlo de un vistazo. En SENDS ON FADER y en MÚSICO, la tira de la derecha lleva el color de su bus."),
+        News(art: "capas", title: "DCA DE VUELTA EN LA IZQUIERDA", text: "Los grupos DCA volvieron a su capa en el panel de la izquierda, abajo de los buses."),
+        News(art: "main", title: "MAIN LR COMPLETO", text: "El detalle del MAIN tiene ahora CONFIG como cualquier canal: nombre, color, mute y solo, además del compresor y el EQ de 6 bandas."),
+        News(art: "fader", title: "PICO DE CADA CANAL", text: "Abajo del dB del fader aparece el pico de lo que está sonando (verde; amarillo desde -12, rojo desde -3) y una rayita de pico en el medidor."),
+        News(art: "rack", title: "EFECTOS CON SU CARA", text: "Cada efecto del rack se ve como el equipo que emula: reverbs, placa, delays, modulación, EQ a válvulas, compresores, amps…"),
+        News(art: "escenas", title: "RUTEO E IDIOMA", text: "En ESCENAS: ⇄ RUTEO para cambiar entradas, salidas, AUX OUT, USB y Ultranet; y 🌐 para usar la app en español, inglés, francés, alemán o portugués."),
+        News(art: "inicio", title: "DEMO A MEDIDA", text: "PROBAR SIN CONSOLA ahora te deja elegir XR12, XR16, XR18 o X32, con nombres de canal genéricos (VOZ 1, VOZ 2…)."),
     ]
 
     static let mix = Tour(id: "mix", name: "", steps: [
@@ -455,13 +460,13 @@ struct GuideOverlay: View {
 
     private func textButton(_ s: String, _ size: CGFloat, _ action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(s).font(bf(size)).kerning(1.2).foregroundColor(GC.muted).lineLimit(1).fixedSize().padding(.vertical, 8).padding(.trailing, 6)
+            Text(L(s)).font(bf(size)).kerning(1.2).foregroundColor(GC.muted).lineLimit(1).fixedSize().padding(.vertical, 8).padding(.trailing, 6)
         }.buttonStyle(.plain)
     }
 
     private func pillButton(_ s: String, fill: Color?, ink: Color, h: CGFloat, size: CGFloat, dimmed: Bool = false, _ action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(s).font(bf(size)).kerning(1).foregroundColor(ink).lineLimit(1).fixedSize()
+            Text(L(s)).font(bf(size)).kerning(1).foregroundColor(ink).lineLimit(1).fixedSize()
                 .padding(.horizontal, small ? 12 : 16).frame(height: h)
                 .background(RoundedRectangle(cornerRadius: 12).fill(fill ?? Color.clear))
                 .overlay(RoundedRectangle(cornerRadius: 12).stroke(fill == nil ? GC.thumbLine : Color.clear))
@@ -491,12 +496,12 @@ struct GuideOverlay: View {
     private var welcome: some View {
         VStack(spacing: small ? 6 : 12) {
             GuideLogo().frame(width: small ? 64 : 96, height: small ? 32 : 50)
-            Text("BIENVENIDO A AIRMIX").font(bf(small ? 26 : 40)).kerning(2).foregroundColor(GC.text).lineLimit(1).minimumScaleFactor(0.7)
-            Text("Te mostramos en un minuto todo lo que hay en pantalla.\nLo podés saltear y volver a verlo cuando quieras desde ESCENAS → ACERCA DE.")
+            Text(L("BIENVENIDO A AIRMIX")).font(bf(small ? 26 : 40)).kerning(2).foregroundColor(GC.text).lineLimit(1).minimumScaleFactor(0.7)
+            Text(L("Te mostramos en un minuto todo lo que hay en pantalla.\nLo podés saltear y volver a verlo cuando quieras desde ESCENAS → ACERCA DE."))
                 .font(.system(size: small ? 12 : 16, weight: .medium)).foregroundColor(GC.body).multilineTextAlignment(.center)
                 .lineSpacing(small ? 2 : 4).fixedSize(horizontal: false, vertical: true)
             Button { g.begin() } label: {
-                Text("EMPEZAR  →").font(bf(small ? 18 : 24)).kerning(2).foregroundColor(GC.coralInk)
+                Text(L("EMPEZAR  →")).font(bf(small ? 18 : 24)).kerning(2).foregroundColor(GC.coralInk)
                     .frame(maxWidth: .infinity).frame(height: small ? 44 : 64)
                     .background(RoundedRectangle(cornerRadius: 14).fill(GC.coral))
             }
@@ -518,10 +523,10 @@ struct GuideOverlay: View {
                 HStack(alignment: .top, spacing: small ? 12 : 16) {
                     thumb(st.art, w: small ? 72 : 112, h: small ? 72 : 84)
                     VStack(alignment: .leading, spacing: small ? 2 : 2) {
-                        Text(t.name.isEmpty ? "PASO \(g.step + 1) DE \(n)" : "\(t.name)  ·  \(g.step + 1) DE \(n)")
+                        Text(L(t.name.isEmpty ? "PASO \(g.step + 1) DE \(n)" : "\(t.name)  ·  \(g.step + 1) DE \(n)"))
                             .font(bf(small ? 12 : 14)).kerning(2).foregroundColor(GC.coral).lineLimit(1)
-                        Text(st.title).font(bf(small ? 21 : 28)).kerning(1).foregroundColor(GC.text).lineLimit(2).minimumScaleFactor(0.8)
-                        Text(st.text).font(.system(size: small ? 12 : 15, weight: .medium)).foregroundColor(GC.body)
+                        Text(L(st.title)).font(bf(small ? 21 : 28)).kerning(1).foregroundColor(GC.text).lineLimit(2).minimumScaleFactor(0.8)
+                        Text(L(st.text)).font(.system(size: small ? 12 : 15, weight: .medium)).foregroundColor(GC.body)
                             .lineSpacing(small ? 1 : 3).fixedSize(horizontal: false, vertical: true).padding(.top, small ? 2 : 6)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -548,17 +553,17 @@ struct GuideOverlay: View {
             let last = g.newsIdx == n - 1
             VStack(alignment: .leading, spacing: 0) {
                 HStack(spacing: 12) {
-                    Text("NOVEDADES").font(bf(small ? 13 : 16)).kerning(2).foregroundColor(GC.cyanInk)
+                    Text(L("NOVEDADES")).font(bf(small ? 13 : 16)).kerning(2).foregroundColor(GC.cyanInk)
                         .padding(.horizontal, 12).padding(.vertical, 4)
                         .background(RoundedRectangle(cornerRadius: 8).fill(GC.cyan))
-                    Text("AIRMIX \(Guide.newsVersion)").font(bf(small ? 14 : 18)).kerning(1).foregroundColor(GC.muted)
+                    Text(L("AIRMIX \(Guide.newsVersion)")).font(bf(small ? 14 : 18)).kerning(1).foregroundColor(GC.muted)
                     Spacer()
-                    Text("\(g.newsIdx + 1) DE \(n)").font(bf(small ? 12 : 15)).kerning(1.5).foregroundColor(GC.muted)
+                    Text(L("\(g.newsIdx + 1) DE \(n)")).font(bf(small ? 12 : 15)).kerning(1.5).foregroundColor(GC.muted)
                 }
                 thumb(it.art, w: nil, h: small ? 96 : 270).padding(.top, small ? 10 : 18)
-                Text(it.title).font(bf(small ? 20 : 32)).kerning(1).foregroundColor(GC.text).lineLimit(1).minimumScaleFactor(0.7)
+                Text(L(it.title)).font(bf(small ? 20 : 32)).kerning(1).foregroundColor(GC.text).lineLimit(1).minimumScaleFactor(0.7)
                     .padding(.top, small ? 10 : 18)
-                Text(it.text).font(.system(size: small ? 12 : 16, weight: .medium)).foregroundColor(GC.body)
+                Text(L(it.text)).font(.system(size: small ? 12 : 16, weight: .medium)).foregroundColor(GC.body)
                     .lineSpacing(small ? 2 : 4).fixedSize(horizontal: false, vertical: true)
                     .frame(minHeight: small ? 0 : 50, alignment: .topLeading).padding(.top, 6)
                 HStack(spacing: small ? 8 : 10) {

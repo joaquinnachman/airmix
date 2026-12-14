@@ -77,6 +77,11 @@ fun Context.stripView(s: Strip, target: SendTarget, framed: Boolean = false, onO
     dbText.fitOneLine(7)
     info.addView(dbText, lp(0, dp(sz(32, 22)), 1f))
     col.addView(info, lp(MATCH, dp(sz(40, 24))))
+    // dB de pico de lo que está sonando (el medidor verde), abajo del dB del fader.
+    if (s.meterL >= 0) {
+        val pk = PeakView(this, s.meterL, s.meterR, sz(12f, 9f))
+        col.addView(pk, lp(MATCH, dp(sz(16, 11))).m(l = dp(sz(8, 3)), r = dp(sz(8, 3))))
+    }
 
     val faderRow = row()
     val fader = FaderView(this)
@@ -149,7 +154,7 @@ class HoldMuteBtn(ctx: Context, private val addr: String, sp: Float) : Btn(ctx, 
                 holding = false
                 done = true
                 progress = 0f
-                text = "MUTE"
+                text = T("MUTE")
                 App.store.set(addr, 0)
                 performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
             } else {
@@ -174,7 +179,7 @@ class HoldMuteBtn(ctx: Context, private val addr: String, sp: Float) : Btn(ctx, 
                 if (!muted()) {
                     holding = true
                     start = android.os.SystemClock.uptimeMillis()
-                    text = "MANTENÉ…"
+                    text = T("MANTENÉ…")
                     postOnAnimation(tick)
                 }
             }
@@ -184,7 +189,7 @@ class HoldMuteBtn(ctx: Context, private val addr: String, sp: Float) : Btn(ctx, 
                 } else if (holding) {
                     holding = false
                     progress = 0f
-                    text = "MUTE"
+                    text = T("MUTE")
                     invalidate()
                 } else if (muted() && e.x in 0f..width.toFloat() && e.y in 0f..height.toFloat()) {
                     App.store.set(addr, 1)
@@ -193,7 +198,7 @@ class HoldMuteBtn(ctx: Context, private val addr: String, sp: Float) : Btn(ctx, 
             android.view.MotionEvent.ACTION_CANCEL -> {
                 holding = false
                 progress = 0f
-                text = "MUTE"
+                text = T("MUTE")
                 invalidate()
             }
         }
@@ -280,7 +285,7 @@ object Panels {
         name.imeOptions = EditorInfo.IME_ACTION_DONE
         name.filters = arrayOf<InputFilter>(InputFilter.LengthFilter(12))
         name.setPadding(dp(16), 0, dp(16), 0)
-        name.hint = "Nombre"
+        name.hint = T("Nombre")
         name.bind(s.nameAddr) { v -> if (!name.hasFocus()) name.setText(v.toString()) }
         val ok = Btn(ctx, "OK", BtnStyle.LIGHT, 18f)
         ok.activeColor = C.GREEN
@@ -380,11 +385,11 @@ object Panels {
                 gainSlot.addView(knob(Spec("GAIN", "$ha/gain", def = 12f / 72f) { Fmt.db(Fmt.lin(-12f, 60f, it)) }), FrameLayout.LayoutParams(MATCH, MATCH))
                 phantomSlot.addView(toggle("48V", "$ha/phantom", color = C.MUTE, sp = 17f), FrameLayout.LayoutParams(MATCH, MATCH))
                 // Diagnóstico: si la consola no contesta por esa entrada, se avisa (y se ve la dirección usada).
-                gainInfo.text = "Preamp: $ha"
+                gainInfo.text = T("Preamp: $ha")
                 gainInfo.setTextColor(C.TEXT_DIM)
                 gainInfo.postDelayed({
                     if (shownHa == ha && App.store.get("$ha/gain") == null) {
-                        gainInfo.text = "Preamp: $ha · la consola no responde"
+                        gainInfo.text = T("Preamp: $ha · la consola no responde")
                         gainInfo.setTextColor(C.SOLO)
                     }
                 }, 2500)
@@ -426,7 +431,7 @@ object Panels {
         key.background = rounded(C.SURFACE2, 10)
         key.bind(addr) { v ->
             val x = v.asI()
-            key.text = "KEY SOURCE\n" + App.console.keySourceName(x)
+            key.text = T("KEY SOURCE\n") + App.console.keySourceName(x)
         }
         key.layoutParams = lp(dp(150), dp(56)).m(l = dp(16))
         key
@@ -502,8 +507,22 @@ object Panels {
         val r = row()
         r.addView(knob(Spec("FILTRO", "$b/filter/f", def = 0.5f) { Fmt.hz(Fmt.log(20f, 20000f, it)) }))
         r.addView(toggle("FILTRO", "$b/filter/on", sp = 17f), lp(dp(110), dp(52)))
-        r.addView(keySource(ctx, "$b/keysrc"))
+        // El MAIN no tiene key source (X Air /lr/dyn y X32 /main/st/dyn no traen keysrc).
+        val isMain = p == "/lr" || p.startsWith("/main/")
+        if (!isMain) r.addView(keySource(ctx, "$b/keysrc"))
         key.addView(r)
+
+        // ORDEN del compresor respecto del EQ. X32/M32: /…/dyn/pos PRE|POST (X32CfgMain.h, P.-G. Maillot).
+        // X Air: el orden lo fija la consola (no hay dirección para cambiarlo).
+        val ord = addCard(root, "ORDEN")
+        val orow = row()
+        if (App.console.isX32 && !p.startsWith("/mtx")) {
+            orow.addView(choice("$b/pos", listOf("COMP → EQ", "EQ → COMP")))
+            orow.addView(label("Si el compresor trabaja antes o después del EQ.", 13f, C.TEXT_DIM, Gravity.START or Gravity.CENTER_VERTICAL).also { it.maxLines = 2 }, lp(dp(260), dp(48)).m(l = dp(14)))
+        } else {
+            orow.addView(label("En las X Air el orden de la tira lo fija la consola: no se puede cambiar desde ninguna app.", 13f, C.TEXT_DIM, Gravity.START or Gravity.CENTER_VERTICAL).also { it.maxLines = 2 }, lp(dp(520), dp(40)))
+        }
+        ord.addView(orow)
         root
     }
 
@@ -565,15 +584,15 @@ object Panels {
         graph.onFeedback = { hz ->
             fbHz = hz
             fb.visibility = if (hz > 0f) View.VISIBLE else View.GONE
-            if (hz > 0f) fb.text = "✂ CORTAR ${Fmt.hz(hz)}"
+            if (hz > 0f) fb.text = T("✂ CORTAR ${Fmt.hz(hz)}")
         }
         fb.setOnClickListener {
             if (fbHz <= 0f) return@setOnClickListener
             val band = cutFeedback(p, bands, fbHz)
-            if (band < 0) Toast.makeText(ctx, "No hay una banda libre para el corte: liberá una (ganancia en 0 dB).", Toast.LENGTH_LONG).show()
+            if (band < 0) Toast.makeText(ctx, T("No hay una banda libre para el corte: liberá una (ganancia en 0 dB)."), Toast.LENGTH_LONG).show()
             else {
                 select(band)
-                Toast.makeText(ctx, "Corte en ${Fmt.hz(fbHz)} (banda ${names[band - 1]}). Si sigue, tocá de nuevo para cortar más.", Toast.LENGTH_SHORT).show()
+                Toast.makeText(ctx, T("Corte en ${Fmt.hz(fbHz)} (banda ${names[band - 1]}). Si sigue, tocá de nuevo para cortar más."), Toast.LENGTH_SHORT).show()
             }
         }
         top.addView(fb, lp(dp(190), dp(42)).m(r = dp(6)))
@@ -595,9 +614,9 @@ object Panels {
         val rst = Btn(ctx, "RESET", BtnStyle.OUTLINE, 15f)
         rst.setOnClickListener {
             AlertDialog.Builder(ctx, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setMessage("¿Poner el EQ plano? Todas las bandas vuelven a 0 dB con su tipo, frecuencia y Q de fábrica.")
-                .setPositiveButton("Resetear") { _, _ -> EqDefaults.reset(p, bands) }
-                .setNegativeButton("Cancelar", null)
+                .setMessage(T("¿Poner el EQ plano? Todas las bandas vuelven a 0 dB con su tipo, frecuencia y Q de fábrica."))
+                .setPositiveButton(T("Resetear")) { _, _ -> EqDefaults.reset(p, bands) }
+                .setNegativeButton(T("Cancelar"), null)
                 .show()
         }
         top.addView(rst, lp(dp(90), dp(42)))
@@ -745,7 +764,7 @@ object Panels {
             b.gravity = Gravity.CENTER_VERTICAL or Gravity.START
             b.setPadding(dp(14), 0, dp(10), 0)
             b.ellipsize = android.text.TextUtils.TruncateAt.END
-            b.bind("/fx/$i/type") { v -> b.text = "FX $i\n" + Fx.typeName(i, v.asI()) }
+            b.bind("/fx/$i/type") { v -> b.text = T("FX $i\n") + Fx.typeName(i, v.asI()) }
             b.active = i == fxSel
             b.setOnClickListener {
                 fxSel = i
@@ -774,7 +793,7 @@ object Panels {
         typeBtn.maxLines = 2
         typeBtn.gravity = Gravity.CENTER_VERTICAL or Gravity.START
         typeBtn.setPadding(dp(16), 0, dp(16), 0)
-        typeBtn.bind(typeAddr) { v -> typeBtn.text = "EFECTO  ▾\n" + Fx.typeName(n, v.asI()) }
+        typeBtn.bind(typeAddr) { v -> typeBtn.text = T("EFECTO  ▾\n") + Fx.typeName(n, v.asI()) }
         typeBtn.setOnClickListener {
             val pm = PopupMenu(ctx, typeBtn)
             Fx.typeOptions(n).forEachIndexed { i, name -> pm.menu.add(0, i, i, name) }
@@ -853,14 +872,14 @@ object NameCommit {
                     ok.text = "✓"
                     ok.active = true
                     ok.postDelayed({
-                        ok.text = "OK"
+                        ok.text = T("OK")
                         ok.active = false
                     }, 2000)
                 }
                 attempt < 3 -> send(ctx, addr, txt, ok, attempt + 1)
                 else -> {
-                    ok.text = "OK"
-                    Toast.makeText(ctx, "La consola no confirmó el nombre. Revisá la conexión y tocá OK de nuevo.", Toast.LENGTH_LONG).show()
+                    ok.text = T("OK")
+                    Toast.makeText(ctx, T("La consola no confirmó el nombre. Revisá la conexión y tocá OK de nuevo."), Toast.LENGTH_LONG).show()
                 }
             }
         }, 1700)
@@ -898,7 +917,7 @@ fun Context.stripSendsPanel(s: Strip): View {
     val head = label("ENVÍOS · ${s.title}", sz(16f, 13f), Sector.of(s.kind), Gravity.START or Gravity.CENTER_VERTICAL)
     head.bind(s.nameAddr) { v ->
         val n = v.toString().trim()
-        head.text = if (n.isEmpty()) "ENVÍOS · ${s.title}" else "ENVÍOS · ${s.title} · $n"
+        head.text = if (n.isEmpty()) T("ENVÍOS · ${s.title}") else T("ENVÍOS · ${s.title} · $n")
     }
     box.addView(head, lp(MATCH, dp(sz(26, 20))))
     box.addView(label("Tocá afuera para cerrar", sz(11f, 10f), C.TEXT_DIM, Gravity.START or Gravity.CENTER_VERTICAL), lp(MATCH, dp(sz(16, 14))))

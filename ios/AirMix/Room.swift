@@ -322,8 +322,8 @@ final class Room: ObservableObject {
         score[55] = 2.7; score[56] = 2.1
         spec[38] += 12
         result = Result(outBus: 0, outName: "MAIN LR", score: score, spectrum: spec, alerts: [
-            Alert(hz: Room.binHz(73), high: true, chName: "VOZ GARKO", db: 5.6, note: ""),
-            Alert(hz: Room.binHz(55), high: false, chName: "VOZ PALMI", db: 2.7, note: ""),
+            Alert(hz: Room.binHz(73), high: true, chName: "VOZ 1", db: 5.6, note: ""),
+            Alert(hz: Room.binHz(55), high: false, chName: "VOZ 2", db: 2.7, note: ""),
             Alert(hz: Room.binHz(38), high: false, chName: "", db: 0, note: "pico en la sala"),
         ], aborted: false, place: "SALA DE PRUEBA")
         status = "Sala guardada: SALA DE PRUEBA · MAIN LR"
@@ -416,7 +416,7 @@ struct RoomView: View {
         HStack(alignment: .top, spacing: small ? 8 : 14) {
             ScrollView(.vertical, showsIndicators: false) {
                 VStack(alignment: .leading, spacing: small ? 6 : 8) {
-                    Text("Usalo a volumen moderado, con los micrófonos en su lugar de show. No hace falta conectar nada. Al terminar, todo vuelve como estaba.")
+                    Text(L("Usalo a volumen moderado, con los micrófonos en su lugar de show. No hace falta conectar nada. Al terminar, todo vuelve como estaba."))
                         .font(bf(small ? 11 : 13)).foregroundColor(C.yellow).fixedSize(horizontal: false, vertical: true)
                     step(title: "1 · MICRÓFONOS") {
                         let n = core.console.channels
@@ -434,7 +434,7 @@ struct RoomView: View {
                         }
                     }
                     step(title: "3 · RUIDO ROSA") {
-                        Text("Sale por el parlante del iPad/iPhone: apoyalo cerca de los micrófonos y subí el volumen hasta que se escuche claro, sin exagerar.")
+                        Text(L("Sale por el parlante del iPad/iPhone: apoyalo cerca de los micrófonos y subí el volumen hasta que se escuche claro, sin exagerar."))
                             .font(bf(small ? 10 : 12)).foregroundColor(C.dim).fixedSize(horizontal: false, vertical: true)
                         Pill(text: "PROBAR RUIDO", active: noise.on, style: .outline, size: small ? 12 : 14) {
                             if room.running { return }
@@ -461,19 +461,19 @@ struct RoomView: View {
             .frame(width: small ? 260 : 340)
             .tourAnchor("room.left")
             VStack(alignment: .leading, spacing: 6) {
-                Text(statusText).font(bf(small ? 11 : 14)).foregroundColor(room.running ? C.sends : C.text)
+                Text(L(statusText)).font(bf(small ? 11 : 14)).foregroundColor(room.running ? C.sends : C.text)
                     .lineLimit(2).minimumScaleFactor(0.7).frame(height: small ? 30 : 40, alignment: .leading)
                 RiskGraph(result: room.result, running: room.running)
                 ScrollView(.vertical, showsIndicators: false) {
                     VStack(spacing: 4) {
                         if let res = room.result, !room.running {
                             if res.alerts.isEmpty {
-                                Text("✓ Sin riesgos marcados en \(res.outName).").font(bf(small ? 12 : 14)).foregroundColor(C.green)
+                                Text(L("✓ Sin riesgos marcados en \(res.outName).")).font(bf(small ? 12 : 14)).foregroundColor(C.green)
                                     .frame(maxWidth: .infinity, alignment: .leading)
                             }
                             ForEach(res.alerts) { a in
                                 HStack(spacing: 6) {
-                                    Text(a.text).font(bf(small ? 11 : 14)).foregroundColor(a.high ? C.red : C.yellow)
+                                    Text(L(a.text)).font(bf(small ? 11 : 14)).foregroundColor(a.high ? C.red : C.yellow)
                                         .lineLimit(2).minimumScaleFactor(0.7).frame(maxWidth: .infinity, alignment: .leading)
                                     Pill(text: "✂ CORTAR", style: .outline, size: small ? 11 : 13) { cutAlert = a }
                                         .frame(width: small ? 84 : 110, height: small ? 30 : 38)
@@ -502,21 +502,21 @@ struct RoomView: View {
             noise.stop()
         }
         .alert(item: Binding(get: { error.map { MsgItem(text: $0) } }, set: { if $0 == nil { error = nil } })) { m in
-            Alert(title: Text(m.text))
+            Alert(title: Text(L(m.text)))
         }
-        .alert("Guardar sala", isPresented: $askPlace) {
-            TextField("Nombre de la sala (ej.: Teatro, bar, fiesta…)", text: $placeName)
-            Button("Guardar") {
+        .alert(L("Guardar sala"), isPresented: $askPlace) {
+            TextField(L("Nombre de la sala (ej.: Teatro, bar, fiesta…)"), text: $placeName)
+            Button(L("Guardar")) {
                 cutMsg = room.save(place: placeName) ? "✓ Sala guardada" : "Poné un nombre para la sala"
             }
-            Button("Cancelar", role: .cancel) {}
+            Button(L("Cancelar"), role: .cancel) {}
         } message: {
-            Text("Se guarda en el dispositivo el resultado que está en pantalla. Si ya hay una sala con ese nombre, se reemplaza.")
+            Text(L("Se guarda en el dispositivo el resultado que está en pantalla. Si ya hay una sala con ese nombre, se reemplaza."))
         }
         .sheet(isPresented: $showSaved) { SavedRoomsView() }
         .confirmationDialog(cutAlert.map { "¿Cortar \(Fmt.hz($0.hz)) en el EQ de \(room.result?.outName ?? "")?" } ?? "",
                             isPresented: Binding(get: { cutAlert != nil }, set: { if !$0 { cutAlert = nil } }), titleVisibility: .visible) {
-            Button("OK") {
+            Button(L("OK")) {
                 if let a = cutAlert, let res = room.result {
                     let b = EqPanel.cutFeedback(room.outStrip(res.outBus).prefix, bands: 6, hz: a.hz)
                     cutMsg = b < 0 ? "No hay una banda libre en el EQ de \(res.outName): liberá una (ganancia en 0 dB)."
@@ -524,9 +524,9 @@ struct RoomView: View {
                 }
                 cutAlert = nil
             }
-            Button("Cancelar", role: .cancel) { cutAlert = nil }
+            Button(L("Cancelar"), role: .cancel) { cutAlert = nil }
         } message: {
-            Text("PEQ -6 dB, Q 8 en una banda libre (si ya hay un corte cerca, lo baja 3 dB más).")
+            Text(L("PEQ -6 dB, Q 8 en una banda libre (si ya hay un corte cerca, lo baja 3 dB más)."))
         }
         .overlay(alignment: .bottom) {
             if let m = cutMsg {
@@ -545,7 +545,7 @@ struct RoomView: View {
 
     private func step<Content: View>(title: String, @ViewBuilder _ content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: small ? 4 : 6) {
-            Text(title).font(bf(small ? 11 : 12)).kerning(1.4).foregroundColor(C.dim)
+            Text(L(title)).font(bf(small ? 11 : 12)).kerning(1.4).foregroundColor(C.dim)
             content()
         }
         .padding(small ? 10 : 14)
@@ -642,7 +642,7 @@ private struct RiskGraph: View {
                 ctx.draw(Text(lbl).font(bf(10)).foregroundColor(C.dim), at: CGPoint(x: gx, y: t + h + 10))
             }
             guard let res = result else {
-                ctx.draw(Text(running ? "Midiendo…" : "Todavía no mediste esta sala").font(bf(14)).foregroundColor(C.dim), at: CGPoint(x: l + w / 2, y: t + h / 2))
+                ctx.draw(Text(L(running ? "Midiendo…" : "Todavía no mediste esta sala")).font(bf(14)).foregroundColor(C.dim), at: CGPoint(x: l + w / 2, y: t + h / 2))
                 return
             }
             let bins = Room.bins
@@ -683,12 +683,12 @@ private struct SavedRoomsView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Text("Salas guardadas").font(bf(20)).foregroundColor(C.text)
+                Text(L("Salas guardadas")).font(bf(20)).foregroundColor(C.text)
                 Spacer()
                 Pill(text: "Cerrar", style: .outline, size: 14) { dismiss() }.frame(width: 100, height: 40)
             }
             if list.isEmpty {
-                Text("Todavía no hay salas guardadas: medí y tocá GUARDAR SALA.").font(bf(15)).foregroundColor(C.dim)
+                Text(L("Todavía no hay salas guardadas: medí y tocá GUARDAR SALA.")).font(bf(15)).foregroundColor(C.dim)
             }
             ScrollView {
                 VStack(spacing: 8) {
@@ -696,7 +696,7 @@ private struct SavedRoomsView: View {
                         HStack(spacing: 8) {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(r.place).font(bf(16)).foregroundColor(C.text).lineLimit(1)
-                                Text("\(Room.dateText(r.at)) · \(r.outName) · " + (r.alerts.isEmpty ? "sin riesgos marcados" : "\(r.alerts.count) alertas"))
+                                Text("\(Room.dateText(r.at)) · \(r.outName) · " + (r.alerts.isEmpty ? L("sin riesgos marcados") : L("\(r.alerts.count) alertas")))
                                     .font(bf(12)).foregroundColor(C.dim).lineLimit(1).minimumScaleFactor(0.7)
                             }
                             Spacer()
@@ -717,7 +717,7 @@ private struct SavedRoomsView: View {
         .background(C.panel.ignoresSafeArea())
         .preferredColorScheme(.dark)
         .confirmationDialog("¿Borrar la sala \"\(toDelete ?? "")\"?", isPresented: Binding(get: { toDelete != nil }, set: { if !$0 { toDelete = nil } }), titleVisibility: .visible) {
-            Button("Borrar", role: .destructive) {
+            Button(L("Borrar"), role: .destructive) {
                 if let p = toDelete { Room.shared.delete(place: p) }
                 toDelete = nil
                 list = Room.shared.saved()

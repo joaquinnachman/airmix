@@ -25,7 +25,10 @@ import android.widget.TextView
 import android.widget.Toast
 
 class MainActivity : Activity() {
-    enum class Tab(val label: String) { MIX("MEZCLA"), FX("EFECTOS"), METERS("MEDIDORES"), ROOM("SALA"), SCENES("ESCENAS") }
+    enum class Tab(private val raw: String) {
+        MIX("MEZCLA"), FX("EFECTOS"), METERS("MEDIDORES"), ROOM("SALA"), SCENES("ESCENAS");
+        val label: String get() = Lang.t(raw)
+    }
 
     companion object {
         private const val REQ_SAVE = 41
@@ -110,6 +113,7 @@ class MainActivity : Activity() {
         super.onCreate(savedInstanceState)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         // Antes que nada: instalación nueva (tutorial) o actualización (solo novedades).
+        Lang.load(this)
         Guide.setup(prefs())
         // Celular en horizontal: menos de ~520 dp de alto -> interfaz compacta.
         Layout.compact = resources.configuration.screenHeightDp in 1..519
@@ -327,8 +331,8 @@ class MainActivity : Activity() {
                 b.active = true
                 v.postDelayed({ b.active = false }, 90)
                 if (n >= 0) {
-                    b.text = "TAP ${TapTempo.bpm}"
-                    if (n == 0) Toast.makeText(this, "No hay delays cargados en los efectos", Toast.LENGTH_SHORT).show()
+                    b.text = T("TAP ${TapTempo.bpm}")
+                    if (n == 0) Toast.makeText(this, T("No hay delays cargados en los efectos"), Toast.LENGTH_SHORT).show()
                 }
             }
             true
@@ -356,13 +360,13 @@ class MainActivity : Activity() {
     private fun updateConn() {
         val ip = App.client?.host?.hostAddress ?: ""
         if (Demo.on) {
-            conn.text = "▶ MODO DEMO  ✕"
+            conn.text = T("▶ MODO DEMO  ✕")
             conn.setTextColor(C.YELLOW)
         } else if (connected) {
-            conn.text = "●  ${App.console.model}  $ip"
+            conn.text = T("●  ${App.console.model}  $ip")
             conn.setTextColor(C.GREEN)
         } else {
-            conn.text = "●  SIN CONEXIÓN"
+            conn.text = T("●  SIN CONEXIÓN")
             conn.setTextColor(C.RED)
         }
     }
@@ -380,7 +384,7 @@ class MainActivity : Activity() {
         val logo = ImageView(this)
         logo.setImageResource(R.drawable.logo_lockup)
         logo.scaleType = ImageView.ScaleType.FIT_START
-        logo.contentDescription = "AirMix"
+        logo.contentDescription = T("AirMix")
         top.addView(logo, lp(dp(sz(118, 88)), dp(sz(28, 21))))
         // Versión instalada (sale del versionName, así siempre coincide).
         val ver = try { packageManager.getPackageInfo(packageName, 0).versionName ?: "" } catch (_: Exception) { "" }
@@ -391,6 +395,7 @@ class MainActivity : Activity() {
             b.fitOneLine(8)
             b.setOnClickListener {
                 tab = t
+                routingOpen = false
                 render()
             }
             tabBtns[t] = b
@@ -428,7 +433,7 @@ class MainActivity : Activity() {
         lockBtn = Btn(this, "🔓", BtnStyle.OUTLINE, sz(18f, 15f))
         lockBtn.activeColor = C.ACCENT
         lockBtn.setOnClickListener {
-            Toast.makeText(this, if (locked) "Mantené apretado para desbloquear" else "Mantené apretado para bloquear la pantalla", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, if (locked) T("Mantené apretado para desbloquear") else T("Mantené apretado para bloquear la pantalla"), Toast.LENGTH_SHORT).show()
         }
         lockBtn.setOnLongClickListener {
             setLocked(!locked)
@@ -517,8 +522,10 @@ class MainActivity : Activity() {
             if (Demo.on) {
                 stopDemo()
             } else {
-                startDemo()
-                start.showModes()
+                pickDemoModel { m ->
+                    startDemo(m)
+                    start.showModes()
+                }
             }
         }
         start.onFull = {
@@ -561,11 +568,11 @@ class MainActivity : Activity() {
         musChip.visibility = if (m) View.VISIBLE else View.GONE
         if (m) {
             val bus = Mode.musicianBus
-            musChip.text = "🎧 MONITOR $bus"
+            musChip.text = T("🎧 MONITOR $bus")
             musChip.bind(Strip(Kind.BUS, bus).nameAddr) { v ->
                 if (Mode.musicianBus == bus) {
                     val n = v.toString().trim()
-                    musChip.text = if (n.isEmpty()) "🎧 MONITOR $bus" else "🎧 MONITOR $bus · ${n.uppercase()}"
+                    musChip.text = if (n.isEmpty()) T("🎧 MONITOR $bus") else T("🎧 MONITOR $bus · ${n.uppercase()}")
                 }
             }
         }
@@ -734,8 +741,8 @@ class MainActivity : Activity() {
                 start.onDiscovered(MixerInfo("192.168.1.20", 10024, "XR18-7A-03-D1", "XR18", "1.17"))
             }
             "modo" -> {
-                App.store.incoming("/bus/1/config/name", "GARKO")
-                App.store.incoming("/bus/2/config/name", "PALMITO")
+                App.store.incoming("/bus/1/config/name", "MON 1")
+                App.store.incoming("/bus/2/config/name", "MON 2")
                 App.store.incoming("/bus/1/config/color", 4)
                 App.store.incoming("/bus/2/config/color", 3)
                 start.lastBus = 1
@@ -765,6 +772,7 @@ class MainActivity : Activity() {
                 start.hide()
                 bigTimer.visibility = View.GONE
                 hideSends()
+                routingOpen = false
                 tab = Tab.SCENES
                 detail = null
                 render()
@@ -800,7 +808,7 @@ class MainActivity : Activity() {
                 guide.cancel()
                 bigTimer.visibility = View.GONE
                 hideSends()
-                App.store.incoming("/bus/1/config/name", "GARKO")
+                App.store.incoming("/bus/1/config/name", "MON 1")
                 App.store.incoming("/bus/1/config/color", 4)
                 tab = Tab.MIX
                 layerIdx = 0
@@ -858,6 +866,52 @@ class MainActivity : Activity() {
                 if (!Demo.on) startDemo()
                 showSends(Strip(Kind.CH, 1))
             }
+            // 0.7.0: RUTEO (XR12 y XR18 de demo), demo de X32, capa DCA y CONFIG del MAIN.
+            "ruteo", "ruteo-xr18" -> {
+                start.hide()
+                guide.cancel()
+                bigTimer.visibility = View.GONE
+                hideSends()
+                if (name == "ruteo-xr18") startDemo("XR18")
+                tab = Tab.SCENES
+                detail = null
+                routingOpen = true
+                render()
+            }
+            "demo-x32" -> {
+                start.hide()
+                guide.cancel()
+                bigTimer.visibility = View.GONE
+                hideSends()
+                routingOpen = false
+                startDemo("X32")
+            }
+            "dca" -> {
+                tab = Tab.MIX
+                detail = null
+                routingOpen = false
+                layerIdx = layers.indexOfFirst { it.kind == Kind.DCA }.coerceAtLeast(0)
+                render()
+            }
+            // 0.7.0: la app en inglés (y de vuelta a castellano).
+            "ingles", "castellano" -> {
+                start.hide()
+                guide.cancel()
+                bigTimer.visibility = View.GONE
+                hideSends()
+                Lang.set(this, if (name == "ingles") "en" else "es")
+                applyLanguage()
+                tab = Tab.MIX
+                detail = null
+                layerIdx = 0
+                render()
+            }
+            "main-config" -> {
+                tab = Tab.MIX
+                routingOpen = false
+                section = Section.CONFIG
+                openDetail(Strip(Kind.LR))
+            }
             "corte" -> {
                 bigTimer.visibility = View.GONE
                 tab = Tab.MIX
@@ -877,7 +931,7 @@ class MainActivity : Activity() {
         lockBtn.active = on
         lockBtn.text = if (on) "🔒" else "🔓"
         vibrate(longArrayOf(0, 60))
-        Toast.makeText(this, if (on) "Pantalla bloqueada. Mantené el candado para desbloquear." else "Pantalla desbloqueada", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, if (on) T("Pantalla bloqueada. Mantené el candado para desbloquear.") else T("Pantalla desbloqueada"), Toast.LENGTH_SHORT).show()
     }
 
     /** Reloj del show en pantalla completa: solo el tiempo, gigante. Toque = cerrar; mantener = poner en cero. */
@@ -906,13 +960,13 @@ class MainActivity : Activity() {
 
     private fun confirmTimerReset() {
         AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-            .setMessage("¿Poner el cronómetro en cero?")
-            .setPositiveButton("Reset") { _, _ ->
+            .setMessage(T("¿Poner el cronómetro en cero?"))
+            .setPositiveButton(T("Reset")) { _, _ ->
                 ShowTimer.reset(prefs())
                 lastTimerText = ""
                 updateTimer()
             }
-            .setNegativeButton("Cancelar", null)
+            .setNegativeButton(T("Cancelar"), null)
             .setOnDismissListener { hideBars() }
             .show()
     }
@@ -992,7 +1046,7 @@ class MainActivity : Activity() {
         val refresh: (Any) -> Unit = {
             val all = FxMute.allMuted()
             fx.active = all
-            fx.text = if (all) (if (k) "FX OFF" else "FX\nMUTEADOS") else (if (k) "MUTE FX" else "MUTE\nFX")
+            fx.text = if (all) (if (k) T("FX OFF") else T("FX\nMUTEADOS")) else (if (k) T("MUTE FX") else T("MUTE\nFX"))
         }
         for (a in FxMute.targets()) fx.bind(a, refresh)
         fx.setOnClickListener {
@@ -1026,6 +1080,9 @@ class MainActivity : Activity() {
         App.store.set("/-stat/solo", 0)
     }
 
+    /** ESCENAS → ⇄ RUTEO abierto (se cierra con VOLVER o al cambiar de pestaña). */
+    private var routingOpen = false
+
     private fun render() {
         if (::overlay.isInitialized && overlay.visibility == View.VISIBLE) hideSends()
         content.removeAllViews()
@@ -1039,7 +1096,7 @@ class MainActivity : Activity() {
             Tab.FX -> Rack.build(this)
             Tab.METERS -> buildMeters()
             Tab.ROOM -> RoomScreen.build(this)
-            Tab.SCENES -> buildScenes()
+            Tab.SCENES -> if (routingOpen) Routing.build(this) { routingOpen = false; render() } else buildScenes()
         }
         content.addView(v, FrameLayout.LayoutParams(MATCH, MATCH))
         // Primera vez en una pantalla grande: su recorrido corto (cuando ya está dibujada).
@@ -1051,7 +1108,7 @@ class MainActivity : Activity() {
             Tab.MIX -> null
         }
         val cur = tab
-        if (tour != null && ::guide.isInitialized && Guide.pending(prefs(), tour)) content.post { if (tab == cur && detail == null) maybeScreenTour(tour) }
+        if (tour != null && !routingOpen && ::guide.isInitialized && Guide.pending(prefs(), tour)) content.post { if (tab == cur && detail == null) maybeScreenTour(tour) }
     }
 
     /** LINE CHECK: fichas verdes/grises por entrada en vez de las barras. */
@@ -1117,7 +1174,7 @@ class MainActivity : Activity() {
             title.maxLines = 1
             title.bind(Strip(Kind.BUS, bus).nameAddr) { v ->
                 val n = v.toString().trim()
-                title.text = if (n.isEmpty()) "MONITOR $bus  ·  lo que te llega" else "MONITOR $bus  ·  ${n.uppercase()}  ·  lo que te llega"
+                title.text = if (n.isEmpty()) T("MONITOR $bus  ·  lo que te llega") else T("MONITOR $bus  ·  ${n.uppercase()}  ·  lo que te llega")
             }
             title.bind(Strip(Kind.BUS, bus).colorAddr) { v ->
                 bg.setColor(BusColor.of(v.asI()))
@@ -1133,14 +1190,14 @@ class MainActivity : Activity() {
             val title = label("SENDS ON FADER  →  ${sends.display("")}", sz(20f, 14f), C.INK, Gravity.START or Gravity.CENTER_VERTICAL)
             val target = sends
             if (target.bus > 0) {
-                title.bind(target.nameAddr!!) { v -> title.text = "SENDS ON FADER  →  ${target.display(v.toString())}" }
+                title.bind(target.nameAddr!!) { v -> title.text = T("SENDS ON FADER  →  ${target.display(v.toString())}") }
                 // El encabezado toma el color del bus.
                 title.bind(Strip(Kind.BUS, target.bus).colorAddr) { v ->
                     bg.setColor(BusColor.of(v.asI()))
                     title.setTextColor(BusColor.ink(v.asI()))
                 }
             } else if (target.fx > 0) {
-                title.bind("/fx/${target.fx}/type") { v -> title.text = "SENDS ON FADER  →  ${Fx.label(target.fx, v.asI())}" }
+                title.bind("/fx/${target.fx}/type") { v -> title.text = T("SENDS ON FADER  →  ${Fx.label(target.fx, v.asI())}") }
             }
             header.addView(title, lp(0, MATCH, 1f))
             val change = Btn(this, "CAMBIAR ▾", BtnStyle.LIGHT, sz(15f, 12f))
@@ -1223,15 +1280,15 @@ class MainActivity : Activity() {
         }.toTypedArray()
         val checked = BooleanArray(all.size) { all[it].favKey() in saved }
         AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-            .setTitle("Favoritos (hasta $MAX_FAVS)")
+            .setTitle(T("Favoritos (hasta $MAX_FAVS)"))
             .setMultiChoiceItems(labels, checked) { d, which, on ->
                 if (on && checked.count { it } > MAX_FAVS) {
                     checked[which] = false
                     (d as AlertDialog).listView.setItemChecked(which, false)
-                    Toast.makeText(this, "Máximo $MAX_FAVS tiras", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this, T("Máximo $MAX_FAVS tiras"), Toast.LENGTH_SHORT).show()
                 } else checked[which] = on
             }
-            .setPositiveButton("Listo") { _, _ ->
+            .setPositiveButton(T("Listo")) { _, _ ->
                 // Mantiene el orden en que estaban; las nuevas van al final.
                 val keys = all.indices.filter { checked[it] }.map { all[it].favKey() }
                 val ordered = saved.filter { it in keys } + keys.filter { it !in saved }
@@ -1239,7 +1296,7 @@ class MainActivity : Activity() {
                 rebuildRail()
                 render()
             }
-            .setNegativeButton("Cancelar", null)
+            .setNegativeButton(T("Cancelar"), null)
             .setOnDismissListener { hideBars() }
             .show()
         // Pide los nombres que falten, para la próxima vez que se abra.
@@ -1317,7 +1374,7 @@ class MainActivity : Activity() {
         val title = label(s.title, 22f, C.TEXT, Gravity.START or Gravity.CENTER_VERTICAL)
         title.bind(s.nameAddr) { v ->
             val n = v.toString()
-            title.text = if (n.isEmpty()) s.title else "${s.title}  ·  $n"
+            title.text = if (n.isEmpty()) s.title else T("${s.title}  ·  $n")
         }
         title.maxLines = 1
         title.ellipsize = android.text.TextUtils.TruncateAt.END
@@ -1378,17 +1435,17 @@ class MainActivity : Activity() {
         if (!::clipChip.isInitialized) return
         val c = Clipboard.clip
         clipChip.visibility = if (c == null) View.GONE else View.VISIBLE
-        clipChip.text = if (c == null) "" else if (Layout.compact) "📋" else "📋 ${c.label}"
+        clipChip.text = if (c == null) "" else if (Layout.compact) "📋" else T("📋 ${c.label}")
     }
 
     private fun clipInfo() {
         val c = Clipboard.clip ?: return
         AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-            .setTitle("Copiado: ${c.label}")
-            .setMessage("Abrí otra tira del mismo tipo y tocá 📋 → Pegar. También podés pegarlo en varias de una vez.")
-            .setPositiveButton("Pegar en varios…") { _, _ -> pasteMany() }
-            .setNeutralButton("Borrar lo copiado") { _, _ -> Clipboard.clear() }
-            .setNegativeButton("Cerrar", null)
+            .setTitle(T("Copiado: ${c.label}"))
+            .setMessage(T("Abrí otra tira del mismo tipo y tocá 📋 → Pegar. También podés pegarlo en varias de una vez."))
+            .setPositiveButton(T("Pegar en varios…")) { _, _ -> pasteMany() }
+            .setNeutralButton(T("Borrar lo copiado")) { _, _ -> Clipboard.clear() }
+            .setNegativeButton(T("Cerrar"), null)
             .setOnDismissListener { hideBars() }
             .show()
     }
@@ -1398,17 +1455,17 @@ class MainActivity : Activity() {
         val opts = Clipboard.options(s, if (detail == s) section else null)
         opts.forEachIndexed { i, w ->
             val what = if (w == Clipboard.What.ALL) (if (s.kind == Kind.CH) "CANAL ENTERO" else "${s.title} ENTERO") else w.label
-            pm.menu.add(0, i, i, "Copiar $what")
+            pm.menu.add(0, i, i, T("Copiar $what"))
         }
         val c = Clipboard.clip
-        if (c != null && Clipboard.canPaste(s)) pm.menu.add(1, 100, 100, "Pegar ${c.label} acá")
+        if (c != null && Clipboard.canPaste(s)) pm.menu.add(1, 100, 100, T("Pegar ${c.label} acá"))
         if (c != null) {
-            pm.menu.add(1, 101, 101, "Pegar ${c.label} en varios…")
-            pm.menu.add(1, 102, 102, "Borrar lo copiado")
+            pm.menu.add(1, 101, 101, T("Pegar ${c.label} en varios…"))
+            pm.menu.add(1, 102, 102, T("Borrar lo copiado"))
         }
         // PRESETS de canal: guardados en el dispositivo, se cargan en cualquier tira del mismo tipo.
-        pm.menu.add(2, 200, 200, "★ Guardar como preset…")
-        if (Presets.stripPresets(this, s).isNotEmpty()) pm.menu.add(2, 201, 201, "★ Cargar preset…")
+        pm.menu.add(2, 200, 200, T("★ Guardar como preset…"))
+        if (Presets.stripPresets(this, s).isNotEmpty()) pm.menu.add(2, 201, 201, T("★ Cargar preset…"))
         pm.setOnMenuItemClickListener { item ->
             when (item.itemId) {
                 100 -> confirmPaste(listOf(s))
@@ -1419,7 +1476,7 @@ class MainActivity : Activity() {
                 else -> {
                     val w = opts[item.itemId]
                     Clipboard.copy(s, w) { n ->
-                        Toast.makeText(this, if (n > 0) "📋 Copiado: ${Clipboard.clip?.label} ($n valores)" else "No se pudo leer de la consola: ¿está conectada?", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(this, if (n > 0) T("📋 Copiado: ${Clipboard.clip?.label} ($n valores)") else T("No se pudo leer de la consola: ¿está conectada?"), Toast.LENGTH_SHORT).show()
                     }
                 }
             }
@@ -1431,23 +1488,23 @@ class MainActivity : Activity() {
     private fun saveStripPreset(s: Strip) {
         val edit = EditText(this)
         edit.setTextColor(Color.WHITE)
-        edit.hint = "Ej.: VOZ GARKO EN BAR"
+        edit.hint = T("Ej.: VOZ 1 EN BAR")
         edit.setSingleLine()
         edit.filters = arrayOf(android.text.InputFilter.LengthFilter(32))
         val box = FrameLayout(this)
         box.setPadding(dp(24), dp(8), dp(24), 0)
         box.addView(edit)
         AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-            .setTitle("Guardar ${s.title} como preset")
-            .setMessage("Guarda EQ, compresor, gate y filtro (no nombre, entrada, GAIN, 48V ni envíos).")
+            .setTitle(T("Guardar ${s.title} como preset"))
+            .setMessage(T("Guarda EQ, compresor, gate y filtro (no nombre, entrada, GAIN, 48V ni envíos)."))
             .setView(box)
-            .setPositiveButton("Guardar") { _, _ ->
+            .setPositiveButton(T("Guardar")) { _, _ ->
                 val name = edit.text.toString().trim().ifEmpty { s.title }
                 Presets.saveStrip(this, s, name) { n ->
-                    Toast.makeText(this, if (n > 0) "★ Preset \"$name\" guardado" else "No se pudo leer de la consola: ¿está conectada?", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this, if (n > 0) T("★ Preset \"$name\" guardado") else T("No se pudo leer de la consola: ¿está conectada?"), Toast.LENGTH_SHORT).show()
                 }
             }
-            .setNegativeButton("Cancelar", null)
+            .setNegativeButton(T("Cancelar"), null)
             .setOnDismissListener { hideBars() }
             .show()
     }
@@ -1456,23 +1513,23 @@ class MainActivity : Activity() {
         val list = Presets.stripPresets(this, s)
         if (list.isEmpty()) return
         AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-            .setTitle("Cargar preset en ${s.title}")
+            .setTitle(T("Cargar preset en ${s.title}"))
             .setItems(list.map { it.name }.toTypedArray()) { _, i ->
                 val p = list[i]
                 AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                    .setTitle("★ ${p.name}")
-                    .setMessage("Reemplaza la configuración de ${s.title} (no toca nombre, entrada, GAIN, 48V ni envíos).")
-                    .setPositiveButton("Cargar") { _, _ ->
+                    .setTitle(T("★ ${p.name}"))
+                    .setMessage(T("Reemplaza la configuración de ${s.title} (no toca nombre, entrada, GAIN, 48V ni envíos)."))
+                    .setPositiveButton(T("Cargar")) { _, _ ->
                         Presets.applyStrip(p, s)
-                        Toast.makeText(this, "✓ Cargado en ${s.title}", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(this, T("✓ Cargado en ${s.title}"), Toast.LENGTH_SHORT).show()
                         render()
                     }
-                    .setNeutralButton("Borrar preset") { _, _ -> Presets.deleteStrip(this, p) }
-                    .setNegativeButton("Cancelar", null)
+                    .setNeutralButton(T("Borrar preset")) { _, _ -> Presets.deleteStrip(this, p) }
+                    .setNegativeButton(T("Cancelar"), null)
                     .setOnDismissListener { hideBars() }
                     .show()
             }
-            .setNegativeButton("Cancelar", null)
+            .setNegativeButton(T("Cancelar"), null)
             .setOnDismissListener { hideBars() }
             .show()
     }
@@ -1487,13 +1544,13 @@ class MainActivity : Activity() {
         }.toTypedArray()
         val checked = BooleanArray(list.size)
         AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-            .setTitle("Pegar ${c.label} en…")
+            .setTitle(T("Pegar ${c.label} en…"))
             .setMultiChoiceItems(labels, checked) { _, i, on -> checked[i] = on }
-            .setPositiveButton("Siguiente") { _, _ ->
+            .setPositiveButton(T("Siguiente")) { _, _ ->
                 val sel = list.indices.filter { checked[it] }.map { list[it] }
                 if (sel.isNotEmpty()) confirmPaste(sel)
             }
-            .setNegativeButton("Cancelar", null)
+            .setNegativeButton(T("Cancelar"), null)
             .setOnDismissListener { hideBars() }
             .show()
     }
@@ -1501,15 +1558,15 @@ class MainActivity : Activity() {
     private fun confirmPaste(targets: List<Strip>) {
         val c = Clipboard.clip ?: return
         AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-            .setTitle("Pegar ${c.label}")
+            .setTitle(T("Pegar ${c.label}"))
             .setMessage("En: ${targets.joinToString(", ") { it.title }}.\n\nReemplaza lo que tienen ahora (no se tocan nombre, entrada, GAIN ni 48V).")
-            .setPositiveButton("Pegar") { _, _ ->
+            .setPositiveButton(T("Pegar")) { _, _ ->
                 var n = 0
                 for (t in targets) n += Clipboard.paste(t)
                 Toast.makeText(this, "✓ Pegado en ${targets.size} ${if (targets.size == 1) "tira" else "tiras"}", Toast.LENGTH_SHORT).show()
                 if (n > 0 && detail != null) render()
             }
-            .setNegativeButton("Cancelar", null)
+            .setNegativeButton(T("Cancelar"), null)
             .setOnDismissListener { hideBars() }
             .show()
     }
@@ -1543,10 +1600,10 @@ class MainActivity : Activity() {
         dialogList = list
         seen.clear()
         dialog = AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-            .setTitle("Conectar a la consola")
+            .setTitle(T("Conectar a la consola"))
             .setView(box)
-            .setPositiveButton("Conectar") { _, _ -> connectTo(ip.text.toString(), 0) }
-            .setNegativeButton("Cancelar", null)
+            .setPositiveButton(T("Conectar")) { _, _ -> connectTo(ip.text.toString(), 0) }
+            .setNegativeButton(T("Cancelar"), null)
             .setOnDismissListener {
                 dialog = null
                 dialogList = null
@@ -1580,9 +1637,9 @@ class MainActivity : Activity() {
             App.store.resetValues()
             connected = false
             updateConn()
-            Toast.makeText(this, "Conectando a ${ip.trim()}…", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, T("Conectando a ${ip.trim()}…"), Toast.LENGTH_SHORT).show()
         } else {
-            Toast.makeText(this, "IP inválida", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, T("IP inválida"), Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -1620,9 +1677,9 @@ class MainActivity : Activity() {
         val clear = Btn(this, "BORRAR", BtnStyle.OUTLINE, sz(13f, 11f))
         clear.setOnClickListener {
             AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setMessage("¿Borrar todas las notas?")
-                .setPositiveButton("Borrar") { _, _ -> notesEdit.setText("") }
-                .setNegativeButton("Cancelar", null)
+                .setMessage(T("¿Borrar todas las notas?"))
+                .setPositiveButton(T("Borrar")) { _, _ -> notesEdit.setText("") }
+                .setNegativeButton(T("Cancelar"), null)
                 .setOnDismissListener { hideBars() }
                 .show()
         }
@@ -1637,7 +1694,7 @@ class MainActivity : Activity() {
         notesEdit = EditText(this)
         notesEdit.setTextColor(C.TEXT)
         notesEdit.setHintTextColor(C.TICK)
-        notesEdit.hint = "Anotá lo que necesites: cambios de set, problemas de monitor, pedidos…"
+        notesEdit.hint = T("Anotá lo que necesites: cambios de set, problemas de monitor, pedidos…")
         notesEdit.textSize = 17f
         notesEdit.gravity = Gravity.TOP or Gravity.START
         notesEdit.background = rounded(C.BG, 12)
@@ -1693,14 +1750,14 @@ class MainActivity : Activity() {
         empty.setOnClickListener {
             if (Setlist.songs.isEmpty()) return@setOnClickListener
             AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setMessage("¿Vaciar la lista de temas?")
-                .setPositiveButton("Vaciar") { _, _ ->
+                .setMessage(T("¿Vaciar la lista de temas?"))
+                .setPositiveButton(T("Vaciar")) { _, _ ->
                     Setlist.songs.clear()
                     Setlist.current = -1
                     Setlist.source = ""
                     songsChanged()
                 }
-                .setNegativeButton("Cancelar", null)
+                .setNegativeButton(T("Cancelar"), null)
                 .setOnDismissListener { hideBars() }
                 .show()
         }
@@ -1793,20 +1850,20 @@ class MainActivity : Activity() {
         val box = col()
         box.setPadding(dp(24), dp(8), dp(24), 0)
         val title = EditText(this)
-        title.hint = "Tema"
+        title.hint = T("Tema")
         title.setSingleLine()
         title.setTextColor(Color.WHITE)
         title.setText(s?.title ?: "")
         box.addView(title, lp(MATCH, WRAP))
         val note = EditText(this)
-        note.hint = "Nota (tono, quién arranca, cambios…)"
+        note.hint = T("Nota (tono, quién arranca, cambios…)")
         note.setTextColor(Color.WHITE)
         note.setText(s?.note ?: "")
         box.addView(note, lp(MATCH, WRAP).m(t = dp(8)))
         AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-            .setTitle(if (s == null) "Agregar tema" else "Editar tema")
+            .setTitle(if (s == null) T("Agregar tema") else T("Editar tema"))
             .setView(box)
-            .setPositiveButton("Guardar") { _, _ ->
+            .setPositiveButton(T("Guardar")) { _, _ ->
                 val t = title.text.toString().trim()
                 if (t.isEmpty()) return@setPositiveButton
                 if (s == null) Setlist.songs.add(Song(t, note.text.toString().trim()))
@@ -1816,7 +1873,7 @@ class MainActivity : Activity() {
                 }
                 songsChanged()
             }
-            .setNegativeButton("Cancelar", null)
+            .setNegativeButton(T("Cancelar"), null)
             .setOnDismissListener { hideBars() }
             .show()
     }
@@ -1839,7 +1896,7 @@ class MainActivity : Activity() {
         val text = DocText.extract(bytes)
         val list = text?.let { Setlist.parse(it) } ?: emptyList()
         if (list.isEmpty()) {
-            Toast.makeText(this, "No encontré temas en ese archivo. Probá con un .txt o .docx, un tema por línea.", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, T("No encontré temas en ese archivo. Probá con un .txt o .docx, un tema por línea."), Toast.LENGTH_LONG).show()
             return
         }
         val apply = {
@@ -1848,13 +1905,13 @@ class MainActivity : Activity() {
             Setlist.current = -1
             Setlist.source = display
             songsChanged()
-            Toast.makeText(this, "${list.size} temas cargados", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, T("${list.size} temas cargados"), Toast.LENGTH_SHORT).show()
         }
         if (Setlist.songs.isEmpty()) apply()
         else AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-            .setMessage("¿Reemplazar la lista actual (${Setlist.songs.size} temas) por los ${list.size} de \"$display\"?")
-            .setPositiveButton("Reemplazar") { _, _ -> apply() }
-            .setNegativeButton("Cancelar", null)
+            .setMessage(T("¿Reemplazar la lista actual (${Setlist.songs.size} temas) por los ${list.size} de \"$display\"?"))
+            .setPositiveButton(T("Reemplazar")) { _, _ -> apply() }
+            .setNegativeButton(T("Cancelar"), null)
             .setOnDismissListener { hideBars() }
             .show()
     }
@@ -1904,7 +1961,7 @@ class MainActivity : Activity() {
         val name = EditText(this)
         name.setTextColor(C.TEXT)
         name.setHintTextColor(C.TICK)
-        name.hint = "Nombre de la escena"
+        name.hint = T("Nombre de la escena")
         name.setText("GYP " + java.text.SimpleDateFormat("dd-MM", java.util.Locale.US).format(java.util.Date()))
         name.setSingleLine()
         name.background = rounded(C.BG, 10, C.LINE)
@@ -1913,7 +1970,7 @@ class MainActivity : Activity() {
         val notes = EditText(this)
         notes.setTextColor(C.TEXT)
         notes.setHintTextColor(C.TICK)
-        notes.hint = "Nota (opcional): lugar, fecha…"
+        notes.hint = T("Nota (opcional): lugar, fecha…")
         notes.setSingleLine()
         notes.background = rounded(C.BG, 10, C.LINE)
         notes.setPadding(dp(14), 0, dp(14), 0)
@@ -1941,11 +1998,20 @@ class MainActivity : Activity() {
         about.setTextColor(C.TEXT_DIM)
         about.setOnClickListener { showAbout() }
         val bottom = row()
-        bottom.addView(about, lp(dp(140), dp(38)))
+        bottom.addView(about, lp(dp(sz(140, 110)), dp(38)))
+        // RUTEO (como en MX-Mix): entradas, salidas, AUX OUT, USB y Ultranet.
+        val routing = Btn(this, "⇄ RUTEO", BtnStyle.OUTLINE, 13f)
+        routing.setOnClickListener { routingOpen = true; render() }
+        bottom.addView(routing, lp(dp(sz(130, 100)), dp(38)).m(l = dp(8)))
+        // IDIOMA de la app (español, inglés, francés, alemán, portugués).
+        val lang = Btn(this, "🌐 " + Lang.code.uppercase(), BtnStyle.OUTLINE, 13f)
+        lang.setOnClickListener { pickLanguage() }
+        bottom.addView(lang, lp(dp(sz(90, 74)), dp(38)).m(l = dp(8)))
         left.addView(bottom, lp(MATCH, WRAP).m(t = dp(10)))
-        Scenes.onStatus = { msg -> status.text = msg }
+        Scenes.onStatus = { msg -> status.text = T(msg) }
         Scenes.onSaveReady = { n, text -> onSceneRead(n, text) }
-        root.addView(left, lp(0, MATCH, 1f).m(r = dp(14)))
+        // Celular: la columna de la izquierda se desplaza (si no, ACERCA DE / RUTEO / 🌐 quedan fuera de la pantalla).
+        root.addView(if (Layout.compact) scroll(left) else left, lp(0, MATCH, 1f).m(r = dp(14)))
 
         // --- cargar
         val loadCard = card()
@@ -2000,12 +2066,12 @@ class MainActivity : Activity() {
             val del = Btn(this, "✕", BtnStyle.OUTLINE, 15f)
             del.setOnClickListener {
                 AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                    .setMessage("¿Borrar \"${file.name}\" de la tablet?")
-                    .setPositiveButton("Borrar") { _, _ ->
+                    .setMessage(T("¿Borrar \"${file.name}\" de la tablet?"))
+                    .setPositiveButton(T("Borrar")) { _, _ ->
                         file.delete()
                         render()
                     }
-                    .setNegativeButton("Cancelar", null)
+                    .setNegativeButton(T("Cancelar"), null)
                     .setOnDismissListener { hideBars() }
                     .show()
             }
@@ -2021,27 +2087,73 @@ class MainActivity : Activity() {
 
     private fun confirmStartDemo() {
         AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-            .setTitle("Modo demo")
-            .setMessage("Simula una XR12 para probar la app sin consola: nombres, faders, mutes, envíos, EQ, efectos y medidores que se mueven.\n\nMientras está prendido no sale nada por la red. Para salir, tocá \"MODO DEMO ✕\" arriba a la derecha.")
-            .setPositiveButton("Entrar") { _, _ -> startDemo() }
-            .setNegativeButton("Cancelar", null)
+            .setTitle(T("Modo demo"))
+            .setMessage(T("Simula la consola que elijas (XR12, XR16, XR18 o X32) para probar la app sin consola: nombres, faders, mutes, envíos, EQ, efectos y medidores que se mueven.\n\nMientras está prendido no sale nada por la red. Para salir, tocá \"MODO DEMO ✕\" arriba a la derecha."))
+            .setPositiveButton(T("Entrar")) { _, _ -> startDemo() }
+            .setNegativeButton(T("Cancelar"), null)
             .setOnDismissListener { hideBars() }
             .show()
     }
 
     private fun confirmStopDemo() {
         AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-            .setMessage("¿Salir del modo demo? Se vuelve a la consola real (si está en la red).")
-            .setPositiveButton("Salir del demo") { _, _ -> stopDemo() }
-            .setNegativeButton("Cancelar", null)
+            .setMessage(T("¿Salir del modo demo? Se vuelve a la consola real (si está en la red)."))
+            .setPositiveButton(T("Salir del demo")) { _, _ -> stopDemo() }
+            .setNegativeButton(T("Cancelar"), null)
             .setOnDismissListener { hideBars() }
             .show()
     }
 
-    private fun startDemo() {
+    /** ESCENAS → 🌐: elegir el idioma de la app. Se rearma la pantalla en el lugar (no corta la conexión). */
+    private fun pickLanguage() {
+        val cur = Lang.CODES.indexOf(Lang.code)
+        AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+            .setTitle("🌐  " + T("Idioma"))
+            .setSingleChoiceItems(Lang.NAMES.toTypedArray(), cur) { d, i ->
+                d.dismiss()
+                if (i != cur) {
+                    Lang.set(this, Lang.CODES[i])
+                    applyLanguage()
+                }
+            }
+            .setNegativeButton(T("Cancelar"), null)
+            .setOnDismissListener { hideBars() }
+            .show()
+    }
+
+    private fun applyLanguage() {
+        val keepDetail = detail
+        setContentView(buildRoot())
+        watchLinks()
+        rebuildRail()
+        detail = keepDetail
+        tab = Tab.SCENES
+        routingOpen = false
+        applyMode()
+        render()
+        updateConn()
+    }
+
+    /** DEMO: elegir qué consola simular (XR12, XR16, XR18 o X32), para que la prueba sea a medida. */
+    private fun pickDemoModel(then: (String) -> Unit) {
+        val labels = arrayOf(
+            "XR12  ·  12 canales, 2 buses",
+            "XR16  ·  16 canales, 4 buses",
+            "XR18  ·  16 canales, 6 buses",
+            "X32 / M32  ·  32 canales, 16 buses, DCA"
+        )
+        AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+            .setTitle(T("¿Qué consola querés probar?"))
+            .setItems(labels.map { T(it) }.toTypedArray()) { _, i -> then(Demo.MODELS[i]) }
+            .setNegativeButton(T("Cancelar"), null)
+            .setOnDismissListener { hideBars() }
+            .show()
+    }
+
+    private fun startDemo(model: String = Demo.model) {
         everConnected = false
         showLostBanner(false)
-        Demo.start()
+        Demo.start(model)
         Mode.musicianBus = 0
         sends = SendTarget.MAIN
         detail = null
@@ -2095,19 +2207,19 @@ class MainActivity : Activity() {
         nov.setOnClickListener { dlg?.dismiss(); showNews() }
         box.addView(nov, lp(0, dp(52), 1f))
         dlg = AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-            .setTitle("Acerca de")
+            .setTitle(T("Acerca de"))
             .setMessage(msg)
             .setView(box)
             // Se cierra tocando afuera; los tres botones son acciones.
-            .setPositiveButton("Buscar actualización") { _, _ -> Updater.check(this, manual = true) { true } }
-            .setNeutralButton("Reportar error") { _, _ ->
+            .setPositiveButton(T("Buscar actualización")) { _, _ -> Updater.check(this, manual = true) { true } }
+            .setNeutralButton(T("Reportar error")) { _, _ ->
                 val i = Intent(Intent.ACTION_SENDTO, android.net.Uri.parse("mailto:joaquinnachman@gmail.com"))
                     .putExtra(Intent.EXTRA_SUBJECT, "AirMix $ver: error / sugerencia")
                 try { startActivity(i) } catch (_: Exception) {
-                    Toast.makeText(this, "joaquinnachman@gmail.com", Toast.LENGTH_LONG).show()
+                    Toast.makeText(this, T("joaquinnachman@gmail.com"), Toast.LENGTH_LONG).show()
                 }
             }
-            .setNegativeButton("Instagram") { _, _ ->
+            .setNegativeButton(T("Instagram")) { _, _ ->
                 try { startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://instagram.com/joaquinnachman"))) } catch (_: Exception) {}
             }
             .setOnDismissListener { hideBars() }
@@ -2129,12 +2241,12 @@ class MainActivity : Activity() {
     /** EXPORTAR: a Descargas de la tablet (local) o a otra carpeta / app con el selector del sistema. */
     private fun exportMenu(anchor: View, name: String, text: String) {
         val pm = android.widget.PopupMenu(this, anchor)
-        pm.menu.add(0, 1, 0, "Guardar en Descargas/AirMix (tablet)")
-        pm.menu.add(0, 2, 1, "Elegir carpeta o app…")
+        pm.menu.add(0, 1, 0, T("Guardar en Descargas/AirMix (tablet)"))
+        pm.menu.add(0, 2, 1, T("Elegir carpeta o app…"))
         pm.setOnMenuItemClickListener { item ->
             if (item.itemId == 1) {
                 val where = saveToDownloads(name, text)
-                Toast.makeText(this, if (where != null) "Guardada en $where" else "No se pudo guardar en Descargas", Toast.LENGTH_LONG).show()
+                Toast.makeText(this, if (where != null) T("Guardada en $where") else T("No se pudo guardar en Descargas"), Toast.LENGTH_LONG).show()
             } else {
                 exportDocument(name, text)
             }
@@ -2178,10 +2290,10 @@ class MainActivity : Activity() {
         val warn = if (ph.isEmpty()) "\n\n48V: apagado en todas las entradas."
         else "\n\n⚠ ESTA ESCENA PRENDE 48V EN: entrada ${ph.joinToString(", ")}. El resto queda apagado."
         AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-            .setTitle("Cargar \"${scene.name}\"")
-            .setMessage("Esto reemplaza la mezcla actual de la consola (${scene.lines.size} bloques). Los links stereo y el 48V quedan como dice la escena; lo que no trae, apagado.$warn\n\nAntes de cargar se verifica el formato con la consola; lo que no se pueda verificar queda como está.")
-            .setPositiveButton("Cargar") { _, _ -> Scenes.load(scene) }
-            .setNegativeButton("Cancelar", null)
+            .setTitle(T("Cargar \"${scene.name}\""))
+            .setMessage(T("Esto reemplaza la mezcla actual de la consola (${scene.lines.size} bloques). Los links stereo y el 48V quedan como dice la escena; lo que no trae, apagado.$warn\n\nAntes de cargar se verifica el formato con la consola; lo que no se pueda verificar queda como está."))
+            .setPositiveButton(T("Cargar")) { _, _ -> Scenes.load(scene) }
+            .setNegativeButton(T("Cancelar"), null)
             .setOnDismissListener { hideBars() }
             .show()
     }
@@ -2267,7 +2379,7 @@ class MainActivity : Activity() {
                     n++
                 }
                 if (tab == Tab.SCENES) render()
-                Toast.makeText(this, if (n > 0) "$n escenas recuperadas" else "No se encontraron escenas .scn", Toast.LENGTH_LONG).show()
+                Toast.makeText(this, if (n > 0) T("$n escenas recuperadas") else T("No se encontraron escenas .scn"), Toast.LENGTH_LONG).show()
             } else if (requestCode == REQ_SETLIST) {
                 val bytes = contentResolver.openInputStream(uri)?.use { it.readBytes() } ?: return
                 onSetlistFile(bytes, displayName(uri))
@@ -2275,14 +2387,14 @@ class MainActivity : Activity() {
                 val text = pendingExport ?: return
                 contentResolver.openOutputStream(uri)?.use { it.write(text.toByteArray(Charsets.ISO_8859_1)) }
                 pendingExport = null
-                Toast.makeText(this, "Escena exportada", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, T("Escena exportada"), Toast.LENGTH_SHORT).show()
             } else if (requestCode == REQ_OPEN) {
                 val text = contentResolver.openInputStream(uri)?.use { it.readBytes().toString(Charsets.ISO_8859_1) } ?: return
                 var display = uri.lastPathSegment ?: "escena"
                 display = display.substringAfterLast('/').substringAfterLast(':').removeSuffix(".scn")
                 val scene = Scenes.parse(text, display)
                 if (scene.lines.isEmpty()) {
-                    Toast.makeText(this, "Ese archivo no parece una escena .scn", Toast.LENGTH_LONG).show()
+                    Toast.makeText(this, T("Ese archivo no parece una escena .scn"), Toast.LENGTH_LONG).show()
                     return
                 }
                 java.io.File(scenesDir(), safeName(scene.name) + ".scn").writeText(text, Charsets.ISO_8859_1)
@@ -2292,7 +2404,7 @@ class MainActivity : Activity() {
                 confirmLoad(scene)
             }
         } catch (e: Exception) {
-            Toast.makeText(this, "No se pudo leer/escribir el archivo: ${e.message}", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, T("No se pudo leer/escribir el archivo: ${e.message}"), Toast.LENGTH_LONG).show()
         }
     }
 }

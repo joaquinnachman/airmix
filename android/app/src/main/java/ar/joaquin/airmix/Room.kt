@@ -371,8 +371,8 @@ object Room {
         score[55] = 2.7f; score[56] = 2.1f
         spec[38] += 12f
         result = Result(0, "MAIN LR", score, spec, listOf(
-            Alert(binHz(73), true, "VOZ GARKO", 5.6f, ""),
-            Alert(binHz(55), false, "VOZ PALMI", 2.7f, ""),
+            Alert(binHz(73), true, "VOZ 1", 5.6f, ""),
+            Alert(binHz(55), false, "VOZ 2", 2.7f, ""),
             Alert(binHz(38), false, "", 0f, "pico en la sala")
         ), false, System.currentTimeMillis(), "SALA DE PRUEBA")
         status = "Sala guardada: SALA DE PRUEBA · MAIN LR"
