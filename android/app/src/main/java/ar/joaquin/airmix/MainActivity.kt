@@ -113,8 +113,8 @@ class MainActivity : Activity() {
         super.onCreate(savedInstanceState)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         // Antes que nada: instalación nueva (tutorial) o actualización (solo novedades).
-        Guide.setup(prefs())
         Lang.load(this)
+        Guide.setup(prefs())
         // Celular en horizontal: menos de ~520 dp de alto -> interfaz compacta.
         Layout.compact = resources.configuration.screenHeightDp in 1..519
         prefs().getString("model", null)?.let { App.applyModel(it) }
@@ -2010,7 +2010,8 @@ class MainActivity : Activity() {
         left.addView(bottom, lp(MATCH, WRAP).m(t = dp(10)))
         Scenes.onStatus = { msg -> status.text = T(msg) }
         Scenes.onSaveReady = { n, text -> onSceneRead(n, text) }
-        root.addView(left, lp(0, MATCH, 1f).m(r = dp(14)))
+        // Celular: la columna de la izquierda se desplaza (si no, ACERCA DE / RUTEO / 🌐 quedan fuera de la pantalla).
+        root.addView(if (Layout.compact) scroll(left) else left, lp(0, MATCH, 1f).m(r = dp(14)))
 
         // --- cargar
         val loadCard = card()

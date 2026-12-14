@@ -27,25 +27,38 @@ Todo va en Android e iOS a la vez. Lo de "Próxima versión" se implementa en la
 
 ## Próxima versión
 
-1. **SALA: el ruido rosa tiene que salir de la consola al MAIN LR, no del parlante de la tablet** (Joaquín, 17/11/2026).
-   - Joaquín: "la generación de ruido rosa sea desde la app hacia el main LR, es una función que tienen otras apps"; el parlante de la tablet "filtra y es malísimo".
-   - Después él mide con alguno de los micrófonos.
-   - **Límite técnico:** por wifi (OSC) la app solo manda órdenes, no audio. "Mandarlo desde la app" = prender el generador interno de la consola (oscilador / ruido rosa) por OSC y rutearlo al MAIN LR.
-     - Así lo hacen las otras apps; en X32/M32 existe (`/-stat/osc/on` + `/config/osc/...`).
-   - **Bloqueado hasta confirmar** que la XR12 tiene generador y cuál es su dirección OSC:
-     - Joaquín va a fijarse en X-Air Edit / Mixing Station / MX Mix si tiene oscilador o ruido rosa, y en qué app lo vio.
-     - **No mandar direcciones sin verificar.**
-   - **Si existe:**
-     - en SALA, botón RUIDO ROSA → MAIN LR, con nivel (arranca bajo, por ejemplo -30 dB) y apagado automático al salir de SALA, al perder conexión o a los 60 s;
-     - la medición usa ese ruido en vez del parlante, y el parlante de la tablet se saca.
-   - **Si no existe:** avisarle a Joaquín con las alternativas, sin implementar nada.
+1. **SALA: ruido rosa desde la consola al MAIN LR** (Joaquín, 17/11/2026). **Esperando que Joaquín elija una alternativa** (revisado el 14/12/2026).
+   - Joaquín: "la generación de ruido rosa sea desde la app hacia el main LR"; el parlante de la tablet "filtra y es malísimo".
+   - **Resultado de la revisión:** las X Air (XR12/16/18) **no tienen oscilador ni ruido rosa** en ninguna lista OSC conocida (behringer.world X-Air OSC, tablas de escenas de P.-G. Maillot). El de X32/M32 sí existe (`/-stat/osc/on`, `/config/osc/type` SINE/PINK/WHITE, `/config/osc/level`, `/config/osc/dest`). MX-Mix también lo ofrece solo en X32.
+   - **Alternativas (elegir una):**
+     - A) Cable: la tablet genera el ruido rosa por su salida de auriculares → AUX IN de la XR12 (o un canal) → MAIN LR. La app ya lo genera; sumaría "usar AUX IN" en SALA (sube el AUX al MAIN durante la medición y lo baja al terminar).
+     - B) Solo X32/M32: botón RUIDO ROSA → MAIN LR con el oscilador de la consola (nivel bajo, apagado solo a los 60 s, al salir de SALA o al perder conexión).
+     - C) A y B juntas.
+   - No se implementa nada hasta que Joaquín elija.
 2. **Clave de firma fuera del repo público** (quedó del pedido del aviso de actualización).
    - `android/airmix-debug.keystore` está en el historial público.
    - Moverla a un secreto de GitHub no alcanza: hace falta una clave nueva, lo que obliga a desinstalar una última vez.
    - Joaquín decide cuándo. **La tarea de los lunes no la hace sola.**
 
 ## Futuro
-- (vacío: todo lo que había se hizo en 0.6.0)
+- **Ideas de MX-Mix para elegir** (revisado el 14/12/2026; la 2.9 solo trae el diseño para iPhone, que AirMix ya tiene):
+  - MONITOREO: fuente de auriculares/monitor, DIM y MONO (en X32 también talkback y oscilador).
+  - En X32/M32: ruteo de salidas (XLR OUT, AES50, CARD, Ultranet) en ⇄ RUTEO (hoy solo entradas).
+  - (Mute groups ya se habían descartado el 31/10/2026.)
+
+## Para probar en la XR12 (0.6.3)
+- **DCA:** abajo de BUSES en el panel de la izquierda está la capa DCA (4 en la XR12). Mover un DCA y ver que baja los canales asignados (asignación: CONFIG del canal → GRUPOS).
+- **MAIN LR:** tocar el nombre del MAIN → ahora está CONFIG (nombre, color, MUTE, SOLO) además de DYN y EQ. Cambiarle el nombre y el color y ver que la consola lo toma.
+- **Pico:** abajo del dB del fader de cada tira, "▲ -12" en verde (amarillo desde -12, rojo desde -3); sostiene el pico 2 s y después baja. En el medidor, una rayita de pico. Ver en el celular que no se encime nada.
+- **EFECTOS:** cada equipo con la cara del efecto (reverb azul, placa gris, delay verde, chorus violeta, EQ gráfico plateado…). Cambiar el tipo y ver que cambia la cara.
+- **⇄ RUTEO** (ESCENAS, abajo a la izquierda): en la XR12, ENTRADAS (cada canal), SALIDAS (MAIN OUT y AURICULARES: MAIN LR / MONITOR) y AUX OUT 1-2. Ver que coincide con X-Air Edit → Routing. **Ojo:** cambiar algo cambia la consola de verdad.
+- **Idioma:** ESCENAS → 🌐 → English (y los otros): la app se rearma en ese idioma sin cortar la conexión. Volver a Español.
+- **Demo:** PROBAR SIN CONSOLA → elegir X32 → 32 canales, DCA, matrices; nombres VOZ 1, VOZ 2…
+- **A confirmar:**
+  - traducciones (hechas por Claude; si algún texto queda largo o raro, se cambia en i18n.tsv, igual en las dos apps). Algunos textos con partes variables pueden quedar en castellano;
+  - colores de cada equipo del rack (tabla FxLook en Rack.kt / Rack.swift);
+  - en la XR12, MAIN OUT y AURICULARES muestran solo MAIN LR / MONITOR (las opciones USB son de la XR18);
+  - el orden compresor/EQ solo se puede cambiar en X32/M32: en las X Air lo fija la consola (ninguna app lo puede cambiar).
 
 ## Para probar en la XR12 (0.6.2)
 - **MAIN LR con recuadro:** en MEZCLA (tablet y celular) la tira MAIN LR tiene un borde fino blanco apagado y fondo un toque más claro; que se note sin molestar y que el fader y el MUTE sigan igual de cómodos. En SENDS ON FADER → MON 1, la tira de la derecha con el borde del color de ese bus (ámbar si elegís un FX). En el detalle del MAIN, el mismo recuadro. En MÚSICO, la tira de su monitor con el color del bus.
@@ -68,6 +81,17 @@ Todo va en Android e iOS a la vez. Lo de "Próxima versión" se implementa en la
 - **GR:** con un compresor trabajando, la barrita amarilla al lado del gráfico tiene que bajar; con el gate, la verde. Dirección usada: X Air `/meters/6` (39 valores: 16 gate, 16 comp, 6 bus, main).
 - **AUX OUT:** en CONFIG de BUS 1 y 2, que "SALE" y "DESDE" muestren lo mismo que X-Air Edit (Routing → Aux Out). Direcciones: `/routing/aux/01..02/src` y `/pos` (Parameters.txt fw 1.14).
 - **Presets:** guardar el EQ/comp de la voz como preset y cargarlo en otro canal; guardar una reverb ajustada y cargarla en otro FX.
+
+## Hecho en 0.6.3 (14/12/2026)
+- **DCA de vuelta en el riel** (capa DCA; Model.kt `buildLayers` / Model.swift).
+- **MAIN LR con CONFIG** (nombre, color, mute, solo) + DYN + EQ 6 bandas; sin key source (el MAIN no tiene).
+- **dB de pico** por tira (Clip.peak: sostiene 2 s y cae ~12 dB/s; PeakView con textos precalculados) y rayita de pico en MeterView.
+- **EFECTOS con la cara de cada equipo** (FxLook: 17 caras por familia de efecto; franja de color, display, perillas y rótulo "DIGITAL REVERB", "STEREO DELAY", "PROGRAM EQ"…).
+- **⇄ RUTEO** en ESCENAS (Routing.kt / Routing.swift): X Air: insrc por canal, `/routing/main/01|02/src`, AUX OUT; XR18: `/ch/NN/preamp/rtnsw` + `/config/rtnsrc`, `/routing/usb/01..18`, `/routing/p16/01..16`. X32: `/config/routing/IN/…` y `/ch/NN/config/source`. Fuentes: behringer.world X-Air OSC, XAirSetScene.h y X32CmdList.csv.
+- **Idiomas** es/en/fr/de/pt (Lang.kt / Lang.swift + i18n.tsv idéntico; "{}" para partes variables). ESCENAS → 🌐; se rearma la pantalla sin cortar la conexión. Por defecto, el idioma del sistema si está en la lista.
+- **DEMO a medida:** elegir XR12 / XR16 / XR18 / X32 (Demo.start(model)); nombres genéricos (VOZ 1, VOZ 2, GUITARRA…, MON 1, MON 2). Sin nombres del dúo en demo ni capturas.
+- **Orden compresor/EQ:** X32/M32 `/…/dyn/pos` (COMP → EQ / EQ → COMP); en X Air, aviso de que es fijo.
+- Capturas nuevas en CI: ruteo, ruteo-xr18, demo-x32, dca, main-config e inglés.
 
 ## Hecho en 0.6.2 (07/12/2026)
 - **MAIN LR con recuadro** (Panels.kt `stripView(framed)` / Panels.swift `StripView(framed:)`): la tira maestra de la derecha lleva un borde de 1,5 dp por dentro (no le quita ancho al fader ni al MUTE), esquinas de 6, y fondo un toque más claro que los canales.

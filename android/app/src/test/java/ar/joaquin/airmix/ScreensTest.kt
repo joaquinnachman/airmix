@@ -30,7 +30,7 @@ class ScreensTest {
     private fun launch(): MainActivity {
         val ctx = RuntimeEnvironment.getApplication()
         ctx.getSharedPreferences("airmix", Context.MODE_PRIVATE).edit()
-            .putString("ip", "10.255.255.1").putString("model", "XR12").commit()
+            .putString("ip", "10.255.255.1").putString("model", "XR12").putString("lang", "es").commit()
         // Tutorial y novedades: en las capturas de siempre no salen solos (tienen sus propias capturas).
         Guide.markAllSeen(ctx.getSharedPreferences("airmix", Context.MODE_PRIVATE))
         // Nombres y colores de ejemplo, como si la consola ya hubiera respondido.

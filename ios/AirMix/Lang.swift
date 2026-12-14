@@ -15,7 +15,11 @@ final class Lang: ObservableObject {
 
     private init() {
         let sys = Locale.preferredLanguages.first.map { String($0.prefix(2)) } ?? "es"
-        apply(UserDefaults.standard.string(forKey: "lang") ?? (Lang.codes.contains(sys) ? sys : "es"))
+        // Quien ya usaba la app (guideInit) sigue en castellano; una instalación nueva toma el idioma del sistema.
+        let d = UserDefaults.standard
+        let c = d.string(forKey: "lang") ?? (!d.bool(forKey: "guideInit") && Lang.codes.contains(sys) ? sys : "es")
+        if d.string(forKey: "lang") == nil { d.set(c, forKey: "lang") }
+        apply(c)
     }
 
     func set(_ c: String) {

@@ -3,7 +3,9 @@ import SwiftUI
 @main
 struct AirMixApp: App {
     init() {
-        // Antes que nada: instalación nueva (tutorial) o actualización (solo novedades).
+        // Idioma antes que nada (decide según si ya se usaba la app), después tutorial o novedades.
+        _ = Lang.shared
+        // Instalación nueva (tutorial) o actualización (solo novedades).
         Guide.shared.setup()
         Core.shared.start()
     }

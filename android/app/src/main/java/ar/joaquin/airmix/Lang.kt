@@ -24,7 +24,10 @@ object Lang {
     fun load(ctx: Context) {
         val prefs = ctx.getSharedPreferences("airmix", Context.MODE_PRIVATE)
         val sys = java.util.Locale.getDefault().language
-        val c = prefs.getString("lang", null) ?: if (sys in CODES) sys else "es"
+        // Quien ya usaba la app (guideInit) sigue en castellano; una instalación nueva toma el idioma del sistema.
+        val old = prefs.getBoolean("guideInit", false)
+        val c = prefs.getString("lang", null) ?: if (!old && sys in CODES) sys else "es"
+        if (prefs.getString("lang", null) == null) prefs.edit().putString("lang", c).apply()
         apply(ctx, c)
     }
 
