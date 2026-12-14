@@ -7,6 +7,7 @@ struct StartView: View {
     @ObservedObject private var core = Core.shared
     let small: Bool
     @State private var ip = UserDefaults.standard.string(forKey: "ip") ?? ""
+    @State private var demoPick = false
 
     var body: some View {
         Group {
@@ -108,12 +109,19 @@ struct StartView: View {
                 Spacer()
                 Text("X32 · M32 · XR12 · XR16 · XR18 · X18 · MR12 · MR18").font(bf(small ? 11 : 15)).foregroundColor(C.tick).lineLimit(1).minimumScaleFactor(0.6)
                 Spacer()
-                Button { core.startDemo(); core.startPage = 2 } label: {
+                Button { demoPick = true } label: {
                     Text("▶  PROBAR SIN CONSOLA (DEMO)").font(bf(small ? 12 : 16)).foregroundColor(C.accent).lineLimit(1).minimumScaleFactor(0.7)
                         .frame(width: small ? 210 : 320, height: small ? 38 : 52)
                         .overlay(RoundedRectangle(cornerRadius: 10).stroke(C.accent))
                 }
                 .buttonStyle(.plain)
+                // DEMO: elegir qué consola simular, para que la prueba sea a medida.
+                .confirmationDialog("¿Qué consola querés probar?", isPresented: $demoPick, titleVisibility: .visible) {
+                    ForEach(0..<Demo.models.count, id: \.self) { i in
+                        Button(Demo.modelLabels[i]) { core.startDemo(Demo.models[i]); core.startPage = 2 }
+                    }
+                    Button("Cancelar", role: .cancel) {}
+                }
             }
         }
     }

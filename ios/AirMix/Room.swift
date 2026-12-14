@@ -322,8 +322,8 @@ final class Room: ObservableObject {
         score[55] = 2.7; score[56] = 2.1
         spec[38] += 12
         result = Result(outBus: 0, outName: "MAIN LR", score: score, spectrum: spec, alerts: [
-            Alert(hz: Room.binHz(73), high: true, chName: "VOZ GARKO", db: 5.6, note: ""),
-            Alert(hz: Room.binHz(55), high: false, chName: "VOZ PALMI", db: 2.7, note: ""),
+            Alert(hz: Room.binHz(73), high: true, chName: "VOZ 1", db: 5.6, note: ""),
+            Alert(hz: Room.binHz(55), high: false, chName: "VOZ 2", db: 2.7, note: ""),
             Alert(hz: Room.binHz(38), high: false, chName: "", db: 0, note: "pico en la sala"),
         ], aborted: false, place: "SALA DE PRUEBA")
         status = "Sala guardada: SALA DE PRUEBA · MAIN LR"

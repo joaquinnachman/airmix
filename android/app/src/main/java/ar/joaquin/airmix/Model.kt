@@ -262,7 +262,8 @@ fun buildLayers(): List<Layer> {
     else for (g in buses.chunked(8)) out.add(Layer("BUS ${g.first().idx}-${g.last().idx}", g))
     if (c.matrices > 0) out.add(Layer("MATRIX", stripsOfKind(Kind.MTX)))
     if (c.fxSends > 0) out.add(Layer("FX SENDS", stripsOfKind(Kind.FXSEND)))
-    // DCA ya no va en el riel (pedido de Joaquín): se puede sumar a FAVS si hace falta.
+    // DCA volvió al riel (pedido de Joaquín, 14/12/2026: "mucha gente los usa").
+    if (c.dcas > 0) out.add(Layer("DCA", stripsOfKind(Kind.DCA)))
     return out
 }
 
@@ -356,7 +357,8 @@ const val MAX_FAVS = 8
 fun sectionsFor(s: Strip): List<Section> = when (s.kind) {
     Kind.CH -> listOf(Section.CONFIG, Section.GATE, Section.DYN, Section.EQ, Section.SENDS)
     Kind.BUS, Kind.MTX -> listOf(Section.CONFIG, Section.DYN, Section.EQ)
-    Kind.LR -> listOf(Section.DYN, Section.EQ)
+    // MAIN LR: lo mismo que un bus (nombre, color, mute/solo, compresor y EQ de 6 bandas). No tiene gate ni envíos.
+    Kind.LR -> listOf(Section.CONFIG, Section.DYN, Section.EQ)
     else -> listOf(Section.CONFIG)
 }
 

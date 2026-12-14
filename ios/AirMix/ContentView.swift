@@ -478,7 +478,7 @@ struct ContentView: View {
     /// Solo para las capturas automáticas de CI: argumento de lanzamiento -debugScreen (mezcla / notas / link / config).
     private func debugSetup() {
         guard let screen = UserDefaults.standard.string(forKey: "debugScreen") else { return }
-        let names = ["VOZ GARKO", "VOZ PALMI", "GUITARRA", "BAJO", "TECLADO L", "TECLADO R", "PISTA L", "PISTA R"]
+        let names = ["VOZ 1", "VOZ 2", "GUITARRA", "BAJO", "TECLADO L", "TECLADO R", "PISTA L", "PISTA R"]
         for i in 1...8 {
             Store.shared.incoming("/ch/\(Fmt.two(i))/config/name", .s(names[i - 1]))
             Store.shared.incoming("/ch/\(Fmt.two(i))/config/color", .i(Int32(i % 7 + 1)))
@@ -503,6 +503,12 @@ struct ContentView: View {
             core.discovered = []
             core.startPage = 1
         case "escenas": tab = .scenes
+        // 0.7.0: RUTEO (XR12 y XR18 de demo), demo de X32, capa DCA y CONFIG del MAIN.
+        case "ruteo": tab = .scenes
+        case "ruteo-xr18": core.startDemo("XR18"); tab = .scenes
+        case "demo-x32": core.startDemo("X32")
+        case "dca": layerIdx = max(0, buildLayers().firstIndex { $0.strips.first?.kind == .dca } ?? 0)
+        case "main-config": section = .config; detail = Strip(kind: .lr)
         case "tutorial": DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { guide.startMix() }
         case "tutorial-paso", "tutorial-main":
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { guide.debugTour(step: screen == "tutorial-paso" ? 2 : 3) }
@@ -512,15 +518,15 @@ struct ContentView: View {
             core.discovered = [MixerInfo(ip: "192.168.1.20", port: 10024, name: "XR18-7A-03-D1", model: "XR18", firmware: "1.17")]
             core.startPage = 1
         case "modo", "musico":
-            Store.shared.incoming("/bus/1/config/name", .s("GARKO"))
-            Store.shared.incoming("/bus/2/config/name", .s("PALMITO"))
+            Store.shared.incoming("/bus/1/config/name", .s("MON 1"))
+            Store.shared.incoming("/bus/2/config/name", .s("MON 2"))
             Store.shared.incoming("/bus/1/config/color", .i(4))
             Store.shared.incoming("/bus/2/config/color", .i(3))
             UserDefaults.standard.set(1, forKey: "musicianBus")
             if screen == "modo" { core.startPage = 2 } else { core.musicianBus = 1 }
         case "sends-bus":
             // 0.6.2: la tira de la derecha (BUS 1) con el recuadro del color del bus.
-            Store.shared.incoming("/bus/1/config/name", .s("GARKO"))
+            Store.shared.incoming("/bus/1/config/name", .s("MON 1"))
             Store.shared.incoming("/bus/1/config/color", .i(4))
             sends = SendTarget(bus: 1, fx: 0)
         case "detalle-main": detail = Strip(kind: .lr)
@@ -1004,6 +1010,8 @@ struct ScenesView: View {
     @State private var confirmLoad = false
     @State private var toDelete: URL?
     @State private var showAbout = false
+    /// ⇄ RUTEO abierto (las capturas de CI lo abren con debugScreen "ruteo…").
+    @State private var routing = UserDefaults.standard.string(forKey: "debugScreen")?.hasPrefix("ruteo") == true
 
     private var phantomWarning: String {
         guard let p = pending else { return "" }
@@ -1024,6 +1032,10 @@ struct ScenesView: View {
     }
 
     var body: some View {
+        if routing { RoutingView { routing = false } } else { scenesBody }
+    }
+
+    private var scenesBody: some View {
         HStack(alignment: .top, spacing: 14) {
             VStack(spacing: 14) {
                 Card(title: "GUARDAR LA MEZCLA ACTUAL") {
@@ -1044,7 +1056,9 @@ struct ScenesView: View {
                 }
                 Spacer(minLength: 0)
                 HStack {
-                    Pill(text: "ACERCA DE", style: .outline, size: 12) { showAbout = true }.frame(width: 130, height: 36)
+                    Pill(text: "ACERCA DE", style: .outline, size: 12) { showAbout = true }.frame(width: 120, height: 36)
+                    // RUTEO (como en MX-Mix): entradas, salidas, AUX OUT, USB y Ultranet.
+                    Pill(text: "⇄ RUTEO", style: .outline, size: 12) { routing = true }.frame(width: 110, height: 36)
                     Spacer()
                 }
             }
@@ -1372,7 +1386,7 @@ struct ClipMenu: View {
         } message: { Text("Reemplaza lo que tiene ahora (no se tocan nombre, entrada, GAIN ni 48V).") }
         .sheet(isPresented: $many) { PasteManyView() }
         .alert("Guardar \(strip.title) como preset", isPresented: $naming) {
-            TextField("Ej.: VOZ GARKO EN BAR", text: $presetName)
+            TextField("Ej.: VOZ 1 EN BAR", text: $presetName)
             Button("Guardar") {
                 let t = presetName.trimmingCharacters(in: .whitespaces)
                 let name = String((t.isEmpty ? strip.title : t).prefix(32))

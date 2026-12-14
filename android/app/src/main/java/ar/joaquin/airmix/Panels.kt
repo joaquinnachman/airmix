@@ -77,6 +77,11 @@ fun Context.stripView(s: Strip, target: SendTarget, framed: Boolean = false, onO
     dbText.fitOneLine(7)
     info.addView(dbText, lp(0, dp(sz(32, 22)), 1f))
     col.addView(info, lp(MATCH, dp(sz(40, 24))))
+    // dB de pico de lo que está sonando (el medidor verde), abajo del dB del fader.
+    if (s.meterL >= 0) {
+        val pk = PeakView(this, s.meterL, s.meterR, sz(12f, 9f))
+        col.addView(pk, lp(MATCH, dp(sz(16, 11))).m(l = dp(sz(8, 3)), r = dp(sz(8, 3))))
+    }
 
     val faderRow = row()
     val fader = FaderView(this)
@@ -502,8 +507,22 @@ object Panels {
         val r = row()
         r.addView(knob(Spec("FILTRO", "$b/filter/f", def = 0.5f) { Fmt.hz(Fmt.log(20f, 20000f, it)) }))
         r.addView(toggle("FILTRO", "$b/filter/on", sp = 17f), lp(dp(110), dp(52)))
-        r.addView(keySource(ctx, "$b/keysrc"))
+        // El MAIN no tiene key source (X Air /lr/dyn y X32 /main/st/dyn no traen keysrc).
+        val isMain = p == "/lr" || p.startsWith("/main/")
+        if (!isMain) r.addView(keySource(ctx, "$b/keysrc"))
         key.addView(r)
+
+        // ORDEN del compresor respecto del EQ. X32/M32: /…/dyn/pos PRE|POST (X32CfgMain.h, P.-G. Maillot).
+        // X Air: el orden lo fija la consola (no hay dirección para cambiarlo).
+        val ord = addCard(root, "ORDEN")
+        val orow = row()
+        if (App.console.isX32 && !p.startsWith("/mtx")) {
+            orow.addView(choice("$b/pos", listOf("COMP → EQ", "EQ → COMP")))
+            orow.addView(label("Si el compresor trabaja antes o después del EQ.", 13f, C.TEXT_DIM, Gravity.START or Gravity.CENTER_VERTICAL).also { it.maxLines = 2 }, lp(dp(260), dp(48)).m(l = dp(14)))
+        } else {
+            orow.addView(label("En las X Air el orden de la tira lo fija la consola: no se puede cambiar desde ninguna app.", 13f, C.TEXT_DIM, Gravity.START or Gravity.CENTER_VERTICAL).also { it.maxLines = 2 }, lp(dp(520), dp(40)))
+        }
+        ord.addView(orow)
         root
     }
 

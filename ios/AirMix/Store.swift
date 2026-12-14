@@ -216,8 +216,9 @@ final class Core: ObservableObject {
         }
     }
 
-    /// MODO DEMO: borra lo que había de la consola real y carga la XR12 de ejemplo.
-    func startDemo() {
+    /// MODO DEMO: borra lo que había de la consola real y carga la consola de ejemplo elegida (XR12 si no se dice).
+    func startDemo(_ model: String? = nil) {
+        if let m = model, Demo.models.contains(m) { Demo.model = m }
         everConnected = false
         lost = false
         Demo.on = true

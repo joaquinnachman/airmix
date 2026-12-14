@@ -67,6 +67,13 @@ struct StripView: View {
             }
             .padding(.horizontal, k ? 3 : 6)
             .tourAnchor(tour ? "mix.fader" : "")
+            // dB de pico de lo que está sonando (el medidor verde), abajo del dB del fader.
+            if strip.meterL >= 0 {
+                PeakView(l: strip.meterL, r: strip.meterR, size: k ? 9 : 12)
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+                    .frame(height: k ? 11 : 16)
+                    .padding(.horizontal, k ? 3 : 6)
+            }
             HStack(spacing: 2) {
                 // MAIN LR: el fader se protege de roces (hay que mantenerlo apretado ~0,6 s para moverlo).
                 FaderView(addr: faderAddr, fill: send != nil ? sendColor : Sector.of(strip.kind), guarded: strip.kind == .lr && faderAddr == strip.faderAddr)
@@ -508,7 +515,21 @@ struct DynPanel: View {
                 HStack(spacing: 12) {
                     KnobView(Spec(label: "FILTRO", addr: "\(b)/filter/f", def: 0.5) { Fmt.hz(Fmt.log(20, 20000, $0)) })
                     ParamToggle("FILTRO", addr: "\(b)/filter/on", size: 16).frame(width: 100, height: 48)
-                    KeySource(addr: "\(b)/keysrc")
+                    // El MAIN no tiene key source (X Air /lr/dyn y X32 /main/st/dyn no traen keysrc).
+                    if !(prefix == "/lr" || prefix.hasPrefix("/main/")) { KeySource(addr: "\(b)/keysrc") }
+                }
+            }
+            // ORDEN del compresor respecto del EQ. X32/M32: /…/dyn/pos PRE|POST (X32CfgMain.h, P.-G. Maillot).
+            // X Air: el orden lo fija la consola (no hay dirección para cambiarlo).
+            Card(title: "ORDEN") {
+                HStack(spacing: 14) {
+                    if Core.shared.console.isX32 && !prefix.hasPrefix("/mtx") {
+                        Choice(addr: "\(b)/pos", labels: ["COMP → EQ", "EQ → COMP"])
+                        Text("Si el compresor trabaja antes o después del EQ.").font(bf(13)).foregroundColor(C.dim).lineLimit(2)
+                    } else {
+                        Text("En las X Air el orden de la tira lo fija la consola: no se puede cambiar desde ninguna app.").font(bf(13)).foregroundColor(C.dim).lineLimit(2)
+                    }
+                    Spacer(minLength: 0)
                 }
             }
         }

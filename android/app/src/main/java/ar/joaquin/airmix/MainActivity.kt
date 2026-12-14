@@ -391,6 +391,7 @@ class MainActivity : Activity() {
             b.fitOneLine(8)
             b.setOnClickListener {
                 tab = t
+                routingOpen = false
                 render()
             }
             tabBtns[t] = b
@@ -517,8 +518,10 @@ class MainActivity : Activity() {
             if (Demo.on) {
                 stopDemo()
             } else {
-                startDemo()
-                start.showModes()
+                pickDemoModel { m ->
+                    startDemo(m)
+                    start.showModes()
+                }
             }
         }
         start.onFull = {
@@ -734,8 +737,8 @@ class MainActivity : Activity() {
                 start.onDiscovered(MixerInfo("192.168.1.20", 10024, "XR18-7A-03-D1", "XR18", "1.17"))
             }
             "modo" -> {
-                App.store.incoming("/bus/1/config/name", "GARKO")
-                App.store.incoming("/bus/2/config/name", "PALMITO")
+                App.store.incoming("/bus/1/config/name", "MON 1")
+                App.store.incoming("/bus/2/config/name", "MON 2")
                 App.store.incoming("/bus/1/config/color", 4)
                 App.store.incoming("/bus/2/config/color", 3)
                 start.lastBus = 1
@@ -765,6 +768,7 @@ class MainActivity : Activity() {
                 start.hide()
                 bigTimer.visibility = View.GONE
                 hideSends()
+                routingOpen = false
                 tab = Tab.SCENES
                 detail = null
                 render()
@@ -800,7 +804,7 @@ class MainActivity : Activity() {
                 guide.cancel()
                 bigTimer.visibility = View.GONE
                 hideSends()
-                App.store.incoming("/bus/1/config/name", "GARKO")
+                App.store.incoming("/bus/1/config/name", "MON 1")
                 App.store.incoming("/bus/1/config/color", 4)
                 tab = Tab.MIX
                 layerIdx = 0
@@ -857,6 +861,39 @@ class MainActivity : Activity() {
                 bigTimer.visibility = View.GONE
                 if (!Demo.on) startDemo()
                 showSends(Strip(Kind.CH, 1))
+            }
+            // 0.7.0: RUTEO (XR12 y XR18 de demo), demo de X32, capa DCA y CONFIG del MAIN.
+            "ruteo", "ruteo-xr18" -> {
+                start.hide()
+                guide.cancel()
+                bigTimer.visibility = View.GONE
+                hideSends()
+                if (name == "ruteo-xr18") startDemo("XR18")
+                tab = Tab.SCENES
+                detail = null
+                routingOpen = true
+                render()
+            }
+            "demo-x32" -> {
+                start.hide()
+                guide.cancel()
+                bigTimer.visibility = View.GONE
+                hideSends()
+                routingOpen = false
+                startDemo("X32")
+            }
+            "dca" -> {
+                tab = Tab.MIX
+                detail = null
+                routingOpen = false
+                layerIdx = layers.indexOfFirst { it.kind == Kind.DCA }.coerceAtLeast(0)
+                render()
+            }
+            "main-config" -> {
+                tab = Tab.MIX
+                routingOpen = false
+                section = Section.CONFIG
+                openDetail(Strip(Kind.LR))
             }
             "corte" -> {
                 bigTimer.visibility = View.GONE
@@ -1026,6 +1063,9 @@ class MainActivity : Activity() {
         App.store.set("/-stat/solo", 0)
     }
 
+    /** ESCENAS → ⇄ RUTEO abierto (se cierra con VOLVER o al cambiar de pestaña). */
+    private var routingOpen = false
+
     private fun render() {
         if (::overlay.isInitialized && overlay.visibility == View.VISIBLE) hideSends()
         content.removeAllViews()
@@ -1039,7 +1079,7 @@ class MainActivity : Activity() {
             Tab.FX -> Rack.build(this)
             Tab.METERS -> buildMeters()
             Tab.ROOM -> RoomScreen.build(this)
-            Tab.SCENES -> buildScenes()
+            Tab.SCENES -> if (routingOpen) Routing.build(this) { routingOpen = false; render() } else buildScenes()
         }
         content.addView(v, FrameLayout.LayoutParams(MATCH, MATCH))
         // Primera vez en una pantalla grande: su recorrido corto (cuando ya está dibujada).
@@ -1051,7 +1091,7 @@ class MainActivity : Activity() {
             Tab.MIX -> null
         }
         val cur = tab
-        if (tour != null && ::guide.isInitialized && Guide.pending(prefs(), tour)) content.post { if (tab == cur && detail == null) maybeScreenTour(tour) }
+        if (tour != null && !routingOpen && ::guide.isInitialized && Guide.pending(prefs(), tour)) content.post { if (tab == cur && detail == null) maybeScreenTour(tour) }
     }
 
     /** LINE CHECK: fichas verdes/grises por entrada en vez de las barras. */
@@ -1431,7 +1471,7 @@ class MainActivity : Activity() {
     private fun saveStripPreset(s: Strip) {
         val edit = EditText(this)
         edit.setTextColor(Color.WHITE)
-        edit.hint = "Ej.: VOZ GARKO EN BAR"
+        edit.hint = "Ej.: VOZ 1 EN BAR"
         edit.setSingleLine()
         edit.filters = arrayOf(android.text.InputFilter.LengthFilter(32))
         val box = FrameLayout(this)
@@ -1941,7 +1981,11 @@ class MainActivity : Activity() {
         about.setTextColor(C.TEXT_DIM)
         about.setOnClickListener { showAbout() }
         val bottom = row()
-        bottom.addView(about, lp(dp(140), dp(38)))
+        bottom.addView(about, lp(dp(sz(140, 110)), dp(38)))
+        // RUTEO (como en MX-Mix): entradas, salidas, AUX OUT, USB y Ultranet.
+        val routing = Btn(this, "⇄ RUTEO", BtnStyle.OUTLINE, 13f)
+        routing.setOnClickListener { routingOpen = true; render() }
+        bottom.addView(routing, lp(dp(sz(130, 100)), dp(38)).m(l = dp(8)))
         left.addView(bottom, lp(MATCH, WRAP).m(t = dp(10)))
         Scenes.onStatus = { msg -> status.text = msg }
         Scenes.onSaveReady = { n, text -> onSceneRead(n, text) }
@@ -2022,7 +2066,7 @@ class MainActivity : Activity() {
     private fun confirmStartDemo() {
         AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
             .setTitle("Modo demo")
-            .setMessage("Simula una XR12 para probar la app sin consola: nombres, faders, mutes, envíos, EQ, efectos y medidores que se mueven.\n\nMientras está prendido no sale nada por la red. Para salir, tocá \"MODO DEMO ✕\" arriba a la derecha.")
+            .setMessage("Simula la consola que elijas (XR12, XR16, XR18 o X32) para probar la app sin consola: nombres, faders, mutes, envíos, EQ, efectos y medidores que se mueven.\n\nMientras está prendido no sale nada por la red. Para salir, tocá \"MODO DEMO ✕\" arriba a la derecha.")
             .setPositiveButton("Entrar") { _, _ -> startDemo() }
             .setNegativeButton("Cancelar", null)
             .setOnDismissListener { hideBars() }
@@ -2038,10 +2082,26 @@ class MainActivity : Activity() {
             .show()
     }
 
-    private fun startDemo() {
+    /** DEMO: elegir qué consola simular (XR12, XR16, XR18 o X32), para que la prueba sea a medida. */
+    private fun pickDemoModel(then: (String) -> Unit) {
+        val labels = arrayOf(
+            "XR12  ·  12 canales, 2 buses",
+            "XR16  ·  16 canales, 4 buses",
+            "XR18  ·  16 canales, 6 buses",
+            "X32 / M32  ·  32 canales, 16 buses, DCA"
+        )
+        AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+            .setTitle("¿Qué consola querés probar?")
+            .setItems(labels) { _, i -> then(Demo.MODELS[i]) }
+            .setNegativeButton("Cancelar", null)
+            .setOnDismissListener { hideBars() }
+            .show()
+    }
+
+    private fun startDemo(model: String = Demo.model) {
         everConnected = false
         showLostBanner(false)
-        Demo.start()
+        Demo.start(model)
         Mode.musicianBus = 0
         sends = SendTarget.MAIN
         detail = null
