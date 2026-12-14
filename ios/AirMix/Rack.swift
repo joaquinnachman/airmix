@@ -139,7 +139,7 @@ struct RackKnob: View {
         let pos = self.pos
         let text = spec.steps > 1 ? spec.fmt((pos * Float(spec.steps - 1)).rounded()) : spec.fmt(pos)
         VStack(spacing: 2) {
-            Text(spec.label).font(bf(10)).foregroundColor(look?.label ?? C.dim).lineLimit(1).minimumScaleFactor(0.6)
+            Text(L(spec.label)).font(bf(10)).foregroundColor(look?.label ?? C.dim).lineLimit(1).minimumScaleFactor(0.6)
             Canvas { ctx, size in
                 let c = CGPoint(x: size.width / 2, y: size.height / 2)
                 let r = min(size.width, size.height) / 2 - 2
@@ -200,7 +200,7 @@ struct RackView: View {
                 ForEach(1...max(Core.shared.console.fxUnits, 1), id: \.self) { n in
                     RackUnit(n: n, small: small).frame(height: small ? 128 : 150).tourAnchor(n == 1 ? "fx.unit1" : "")
                 }
-                Text("Tocá el display para cambiar el efecto. Arrastrá una perilla hacia arriba o abajo; doble toque = valor inicial.")
+                Text(L("Tocá el display para cambiar el efecto. Arrastrá una perilla hacia arriba o abajo; doble toque = valor inicial."))
                     .font(bf(small ? 11 : 13)).foregroundColor(C.dim).frame(maxWidth: .infinity, alignment: .leading)
             }
             .padding(10)
@@ -231,7 +231,7 @@ struct RackUnit: View {
         let lk = FxLook.of(abbr)
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 4) {
-                Text("FX \(n)  ·  \(lk.tag)").font(bf(small ? 11 : 13)).foregroundColor(lk.accent).lineLimit(1).minimumScaleFactor(0.6)
+                Text(L("FX \(n)  ·  \(lk.tag)")).font(bf(small ? 11 : 13)).foregroundColor(lk.accent).lineLimit(1).minimumScaleFactor(0.6)
                 Menu {
                     ForEach(Array(Fx.typeOptions(n).enumerated()), id: \.offset) { i, name in
                         Button(name) { setType(i) }
@@ -248,34 +248,34 @@ struct RackUnit: View {
                 }
                 // PRESETS de efecto: guardar el efecto tal como está y recuperarlo sin cargar la escena.
                 Menu {
-                    Button("★ Guardar FX \(n) como preset…") { naming = true }
+                    Button(L("★ Guardar FX \(n) como preset…")) { naming = true }
                     let list = Presets.fxPresets().filter { $0.type >= 0 && $0.type < Fx.typeOptions(n).count }
                     ForEach(list) { p in
-                        Button("Cargar: \(p.name)  ·  \(p.kind)") { loadPreset(p) }
+                        Button(L("Cargar: \(p.name)  ·  \(p.kind)")) { loadPreset(p) }
                     }
                     if !list.isEmpty {
-                        Menu("Borrar un preset…") {
+                        Menu(L("Borrar un preset…")) {
                             ForEach(list) { p in Button(p.name, role: .destructive) { Presets.deleteFx(p) } }
                         }
                     }
                 } label: {
-                    Text("★ PRESETS").font(bf(small ? 10 : 12)).foregroundColor(lk.label).lineLimit(1)
+                    Text(L("★ PRESETS")).font(bf(small ? 10 : 12)).foregroundColor(lk.label).lineLimit(1)
                         .frame(maxWidth: .infinity).frame(height: small ? 24 : 30)
                         .overlay(RoundedRectangle(cornerRadius: 8).stroke(C.line))
                 }
                 .tourAnchor(n == 1 ? "fx.presets" : "")
             }
             .frame(width: small ? 150 : 200)
-            .alert("Guardar FX \(n) como preset", isPresented: $naming) {
-                TextField("Ej.: REVERB VOZ", text: $presetName)
-                Button("Guardar") {
+            .alert(L("Guardar FX \(n) como preset"), isPresented: $naming) {
+                TextField(L("Ej.: REVERB VOZ"), text: $presetName)
+                Button(L("Guardar")) {
                     let name = presetName.trimmingCharacters(in: .whitespaces).isEmpty ? "FX \(n)" : presetName.trimmingCharacters(in: .whitespaces)
                     Presets.saveFx(n, name: String(name.prefix(32))) { k in
                         msg = k > 0 ? "★ Preset \"\(name)\" guardado" : "No se pudo leer el efecto: ¿está conectada la consola?"
                     }
                     presetName = ""
                 }
-                Button("Cancelar", role: .cancel) {}
+                Button(L("Cancelar"), role: .cancel) {}
             }
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 0) {
@@ -290,7 +290,7 @@ struct RackUnit: View {
                 ParamToggle("MUTE", addr: "\(r)/mix/on", invert: true, color: C.mute, style: .mute, size: small ? 12 : 15)
                     .frame(width: small ? 64 : 78, height: small ? 38 : 46)
             } else {
-                Text("INSERT").font(bf(14)).foregroundColor(C.dim).frame(width: kw)
+                Text(L("INSERT")).font(bf(14)).foregroundColor(C.dim).frame(width: kw)
             }
         }
         .padding(.vertical, 8)

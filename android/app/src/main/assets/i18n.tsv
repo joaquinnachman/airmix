@@ -1,0 +1,459 @@
+# AirMix: textos de la interfaz. Columnas: es, en, fr, de, pt. Mismo archivo en Android (assets/i18n.tsv) e iOS (AirMix/i18n.tsv).
+MEZCLA	MIX	MIXAGE	MIX	MIX
+EFECTOS	EFFECTS	EFFETS	EFFEKTE	EFEITOS
+MEDIDORES	METERS	VU-MÈTRES	METER	
+SALA	ROOM	SALLE	RAUM	
+ESCENAS	SCENES	SCÈNES	SZENEN	CENAS
+Cancelada: la app pasó a segundo plano. Todo volvió como estaba.	Cancelled: the app went to the background. Everything is back as it was.	Annulée : l'app est passée en arrière-plan. Tout est revenu comme avant.	Abgebrochen: Die App ging in den Hintergrund. Alles ist wieder wie vorher.	Cancelado: o app foi para segundo plano. Tudo voltou como estava.
+No hay delays cargados en los efectos	No delays loaded in the effects	Aucun delay chargé dans les effets	Keine Delays in den Effekten geladen	Não há delays carregados nos efeitos
+▶ MODO DEMO  ✕	▶ DEMO MODE  ✕	▶ MODE DÉMO  ✕	▶ DEMO-MODUS  ✕	
+●  SIN CONEXIÓN	●  OFFLINE	●  HORS LIGNE	●  KEINE VERBINDUNG	●  SEM CONEXÃO
+Mantené apretado para desbloquear	Hold to unlock	Maintenez appuyé pour déverrouiller	Gedrückt halten zum Entsperren	Mantenha pressionado para desbloquear
+Mantené apretado para bloquear la pantalla	Hold to lock the screen	Maintenez appuyé pour verrouiller l'écran	Gedrückt halten, um den Bildschirm zu sperren	Mantenha pressionado para bloquear a tela
+Modo demo: no hay consola.	Demo mode: no console.	Mode démo : pas de console.	Demo-Modus: kein Pult verbunden.	Modo demo: não há mesa.
+Sin datos del wifi: no hay conexión con la consola.	No Wi-Fi data: no connection to the console.	Pas de données wifi : pas de connexion avec la console.	Keine WLAN-Daten: keine Verbindung zum Pult.	Sem dados do wi-fi: não há conexão com a mesa.
+La consola responde en {} ms (verde ≤ {} ms, rojo ≥ {} ms o respuestas perdidas).	The console responds in {} ms (green ≤ {} ms, red ≥ {} ms or lost replies).	La console répond en {} ms (vert ≤ {} ms, rouge ≥ {} ms ou réponses perdues).	Das Pult antwortet in {} ms (grün ≤ {} ms, rot ≥ {} ms oder verlorene Antworten).	A mesa responde em {} ms (verde ≤ {} ms, vermelho ≥ {} ms ou respostas perdidas).
+⚠  SE CORTÓ LA CONEXIÓN CON LA CONSOLA  ·  reconectando…	⚠  CONNECTION TO THE CONSOLE LOST  ·  reconnecting…	⚠  CONNEXION AVEC LA CONSOLE PERDUE  ·  reconnexion…	⚠  VERBINDUNG ZUM PULT UNTERBROCHEN  ·  verbinde neu…	⚠  A CONEXÃO COM A MESA CAIU  ·  reconectando…
+Pantalla bloqueada. Mantené el candado para desbloquear.	Screen locked. Hold the lock to unlock.	Écran verrouillé. Maintenez le cadenas pour déverrouiller.	Bildschirm gesperrt. Schloss gedrückt halten zum Entsperren.	Tela bloqueada. Mantenha o cadeado pressionado para desbloquear.
+Pantalla desbloqueada	Screen unlocked	Écran déverrouillé	Bildschirm entsperrt	Tela desbloqueada
+¿Poner el cronómetro en cero?	Reset the timer to zero?	Remettre le chrono à zéro ?	Stoppuhr auf null setzen?	Zerar o cronômetro?
+Reset				Zerar
+Cancelar	Cancel	Annuler	Abbrechen	
+tocá: ▶ / ❚❚	tap: ▶ / ❚❚	touchez : ▶ / ❚❚	tippe: ▶ / ❚❚	toque: ▶ / ❚❚
+✎ NOTAS	✎ NOTES	✎ NOTES	✎ NOTIZEN	
+FX\nMUTEADOS	FX\nMUTED	FX\nMUTÉS	FX\nGEMUTET	FX\nMUTADOS
+Verde = llega señal · gris = no llega nada · borde rojo = clip	Green = signal present · grey = no signal · red border = clip	Vert = signal présent · gris = rien n'arrive · bord rouge = clip	Grün = Signal kommt an · grau = nichts kommt an · roter Rand = Clip	Verde = chega sinal · cinza = não chega nada · borda vermelha = clip
+MONITOR {}  ·  lo que te llega	MONITOR {}  ·  what you get	MONITOR {}  ·  ce que vous recevez	MONITOR {}  ·  was bei dir ankommt	MONITOR {}  ·  o que chega pra você
+MONITOR {}  ·  {}  ·  lo que te llega	MONITOR {}  ·  {}  ·  what you get	MONITOR {}  ·  {}  ·  ce que vous recevez	MONITOR {}  ·  {}  ·  was bei dir ankommt	MONITOR {}  ·  {}  ·  o que chega pra você
+CAMBIAR MONITOR	CHANGE MONITOR	CHANGER MONITOR	MONITOR WECHSELN	TROCAR MONITOR
+CAMBIAR ▾	CHANGE ▾	CHANGER ▾	ÄNDERN ▾	TROCAR ▾
+SALIR ✕	EXIT ✕	QUITTER ✕	BEENDEN ✕	SAIR ✕
+ELEGIR TIRAS	PICK STRIPS	CHOISIR TRANCHES	ZÜGE WÄHLEN	ESCOLHER CANAIS
+Todavía no elegiste favoritos.	You haven't picked any favorites yet.	Aucun favori choisi pour l'instant.	Du hast noch keine Favoriten gewählt.	Você ainda não escolheu favoritos.
+Armá tu propia capa con las tiras que más usás (hasta {}): por ejemplo las voces, las pistas y un bus.	Build your own layer with the strips you use most (up to {}): for example the vocals, the tracks and a bus.	Créez votre propre couche avec les tranches les plus utilisées (jusqu'à {}) : par exemple les voix, les pistes et un bus.	Bau dir einen eigenen Layer mit den Kanalzügen, die du am meisten nutzt (bis zu {}): z. B. die Vocals, die Playbacks und einen Bus.	Monte sua própria camada com os canais que você mais usa (até {}): por exemplo as vozes, as bases e um bus.
+Favoritos (hasta {})	Favorites (up to {})	Favoris (jusqu'à {})	Favoriten (bis zu {})	Favoritos (até {})
+Máximo {} tiras	Max {} strips	Maximum {} tranches	Maximal {} Kanalzüge	Máximo de {} canais
+Listo	Done	OK	Fertig	Pronto
+‹  VOLVER	‹  BACK	‹  RETOUR	‹  ZURÜCK	‹  VOLTAR
+⚠ cambia también lo que suena en la sala	⚠ also changes what plays in the room	⚠ modifie aussi le son dans la salle	⚠ ändert auch, was im Raum zu hören ist	⚠ muda também o que soa no PA
+📋 COPIAR	📋 COPY	📋 COPIER	📋 KOPIEREN	
+Copiado: {}	Copied: {}	Copié : {}	Kopiert: {}	
+Abrí otra tira del mismo tipo y tocá 📋 → Pegar. También podés pegarlo en varias de una vez.	Open another strip of the same type and tap 📋 → Paste. You can also paste it into several at once.	Ouvrez une autre tranche du même type et touchez 📋 → Coller. Vous pouvez aussi coller sur plusieurs à la fois.	Öffne einen anderen Kanalzug desselben Typs und tippe 📋 → Einfügen. Du kannst es auch in mehrere auf einmal einfügen.	Abra outro canal do mesmo tipo e toque 📋 → Colar. Também dá para colar em vários de uma vez.
+Pegar en varios…	Paste into several…	Coller sur plusieurs…	In mehrere einfügen…	Colar em vários…
+Borrar lo copiado	Clear copied	Effacer la copie	Kopiertes löschen	Apagar o copiado
+Cerrar	Close	Fermer	Schließen	Fechar
+CANAL ENTERO	WHOLE CHANNEL	CANAL ENTIER	GANZER KANAL	CANAL INTEIRO
+{} ENTERO	WHOLE {}	{} ENTIER	{} KOMPLETT	{} INTEIRO
+Copiar {}	Copy {}	Copier {}	{} kopieren	
+Pegar {} acá	Paste {} here	Coller {} ici	{} hier einfügen	Colar {} aqui
+Pegar {} en varios…	Paste {} into several…	Coller {} sur plusieurs…	{} in mehrere einfügen…	Colar {} em vários…
+★ Guardar como preset…	★ Save as preset…	★ Enregistrer comme preset…	★ Als Preset speichern…	★ Salvar como preset…
+★ Cargar preset…	★ Load preset…	★ Charger un preset…	★ Preset laden…	★ Carregar preset…
+📋 Copiado: {} ({} valores)	📋 Copied: {} ({} values)	📋 Copié : {} ({} valeurs)	📋 Kopiert: {} ({} Werte)	
+No se pudo leer de la consola: ¿está conectada?	Couldn't read from the console: is it connected?	Lecture de la console impossible : est-elle connectée ?	Konnte nicht vom Pult lesen: Ist es verbunden?	Não foi possível ler da mesa: ela está conectada?
+Ej.: VOZ 1 EN BAR	E.g.: VOX 1 AT BAR	Ex. : VOIX 1 BAR	Z. B.: GESANG 1 IN BAR	Ex.: VOZ 1 NO BAR
+Guardar {} como preset	Save {} as preset	Enregistrer {} comme preset	{} als Preset speichern	Salvar {} como preset
+Guarda EQ, compresor, gate y filtro (no nombre, entrada, GAIN, 48V ni envíos).	Saves EQ, compressor, gate and filter (not name, input, GAIN, 48V or sends).	Enregistre EQ, compresseur, gate et filtre (pas le nom, l'entrée, le GAIN, le 48V ni les envois).	Speichert EQ, Kompressor, Gate und Filter (nicht Name, Eingang, GAIN, 48V oder Sends).	Salva EQ, compressor, gate e filtro (não nome, entrada, GAIN, 48V nem sends).
+Guardar	Save	Enregistrer	Speichern	Salvar
+★ Preset "{}" guardado	★ Preset "{}" saved	★ Preset "{}" enregistré	★ Preset "{}" gespeichert	★ Preset "{}" salvo
+Cargar preset en {}	Load preset into {}	Charger un preset sur {}	Preset in {} laden	Carregar preset em {}
+Reemplaza la configuración de {} (no toca nombre, entrada, GAIN, 48V ni envíos).	Replaces the settings of {} (doesn't touch name, input, GAIN, 48V or sends).	Remplace la configuration de {} (ne touche pas au nom, à l'entrée, au GAIN, au 48V ni aux envois).	Ersetzt die Einstellungen von {} (Name, Eingang, GAIN, 48V und Sends bleiben).	Substitui a configuração de {} (não mexe em nome, entrada, GAIN, 48V nem sends).
+Cargar	Load	Charger	Laden	Carregar
+✓ Cargado en {}	✓ Loaded into {}	✓ Chargé sur {}	✓ Geladen in {}	✓ Carregado em {}
+Borrar preset	Delete preset	Supprimer le preset	Preset löschen	Apagar preset
+Pegar {} en…	Paste {} into…	Coller {} sur…	{} einfügen in…	Colar {} em…
+Siguiente	Next	Suivant	Weiter	Próximo
+Pegar {}	Paste {}	Coller {}	{} einfügen	Colar {}
+En: {}.\n\nReemplaza lo que tienen ahora (no se tocan nombre, entrada, GAIN ni 48V).	Into: {}.\n\nReplaces what they have now (name, input, GAIN and 48V are not touched).	Sur : {}.\n\nRemplace leurs réglages actuels (le nom, l'entrée, le GAIN et le 48V ne sont pas touchés).	In: {}.\n\nErsetzt die aktuellen Einstellungen (Name, Eingang, GAIN und 48V bleiben).	Em: {}.\n\nSubstitui o que eles têm agora (não mexe em nome, entrada, GAIN nem 48V).
+Pegar	Paste	Coller	Einfügen	Colar
+✓ Pegado en {} {}	✓ Pasted into {} {}	✓ Collé sur {} {}	✓ Eingefügt in {} {}	✓ Colado em {} {}
+Consolas encontradas en la red:	Consoles found on the network:	Consoles trouvées sur le réseau :	Gefundene Pulte im Netzwerk:	Mesas encontradas na rede:
+Buscando…	Searching…	Recherche…	Suche…	Procurando…
+O escribí la IP de la consola (XR12 / XR16 / XR18 / X32):	Or type the console's IP (XR12 / XR16 / XR18 / X32):	Ou saisissez l'IP de la console (XR12 / XR16 / XR18 / X32) :	Oder gib die IP des Pults ein (XR12 / XR16 / XR18 / X32):	Ou digite o IP da mesa (XR12 / XR16 / XR18 / X32):
+Conectar a la consola	Connect to the console	Se connecter à la console	Mit Pult verbinden	Conectar à mesa
+Conectar	Connect	Connecter	Verbinden	
+Conectando a {}…	Connecting to {}…	Connexion à {}…	Verbinde mit {}…	
+IP inválida	Invalid IP	IP invalide	Ungültige IP	IP inválido
+NOTAS	NOTES	NOTES	NOTIZEN	
+TEMAS	SONGS	TITRES	SONGS	MÚSICAS
++ MARCA	+ MARK	+ REPÈRE	+ MARKE	
+BORRAR	DELETE	EFFACER	LÖSCHEN	APAGAR
+¿Borrar todas las notas?	Delete all notes?	Effacer toutes les notes ?	Alle Notizen löschen?	Apagar todas as notas?
+Borrar	Delete	Effacer	Löschen	Apagar
+Anotá lo que necesites: cambios de set, problemas de monitor, pedidos…	Write down whatever you need: set changes, monitor issues, requests…	Notez ce dont vous avez besoin : changements de set, problèmes de retour, demandes…	Notiere, was du brauchst: Setänderungen, Monitorprobleme, Wünsche…	Anote o que precisar: mudanças no set, problemas de monitor, pedidos…
+CARGAR ARCHIVO…	LOAD FILE…	CHARGER FICHIER…	DATEI LADEN…	CARREGAR ARQUIVO…
++ TEMA	+ SONG	+ TITRE	+ SONG	+ MÚSICA
+VACIAR	CLEAR	VIDER	LEEREN	LIMPAR
+¿Vaciar la lista de temas?	Clear the song list?	Vider la liste des titres ?	Songliste leeren?	Limpar a lista de músicas?
+Vaciar	Clear	Vider	Leeren	Limpar
+◀  ANTERIOR	◀  PREVIOUS	◀  PRÉCÉDENT	◀  ZURÜCK	
+SIGUIENTE  ▶	NEXT  ▶	SUIVANT  ▶	WEITER  ▶	PRÓXIMA  ▶
+Sin temas. Cargá un .txt / .doc / .docx (un tema por línea) o agregalos a mano.	No songs. Load a .txt / .doc / .docx (one song per line) or add them by hand.	Aucun titre. Chargez un .txt / .doc / .docx (un titre par ligne) ou ajoutez-les à la main.	Keine Songs. Lade eine .txt / .doc / .docx (ein Song pro Zeile) oder füge sie von Hand hinzu.	Sem músicas. Carregue um .txt / .doc / .docx (uma música por linha) ou adicione à mão.
+{} temas · {}	{} songs · {}	{} titres · {}	{} Songs · {}	{} músicas · {}
+{} temas	{} songs	{} titres	{} Songs	{} músicas
+Tema	Song	Titre	Song	Música
+Nota (tono, quién arranca, cambios…)	Note (key, who starts, changes…)	Note (tonalité, qui démarre, changements…)	Notiz (Tonart, wer anfängt, Änderungen…)	Nota (tom, quem começa, mudanças…)
+Agregar tema	Add song	Ajouter un titre	Song hinzufügen	Adicionar música
+Editar tema	Edit song	Modifier le titre	Song bearbeiten	Editar música
+No encontré temas en ese archivo. Probá con un .txt o .docx, un tema por línea.	No songs found in that file. Try a .txt or .docx, one song per line.	Aucun titre trouvé dans ce fichier. Essayez un .txt ou .docx, un titre par ligne.	Keine Songs in dieser Datei gefunden. Versuch es mit einer .txt oder .docx, ein Song pro Zeile.	Não encontrei músicas nesse arquivo. Tente um .txt ou .docx, uma música por linha.
+{} temas cargados	{} songs loaded	{} titres chargés	{} Songs geladen	{} músicas carregadas
+¿Reemplazar la lista actual ({} temas) por los {} de "{}"?	Replace the current list ({} songs) with the {} from "{}"?	Remplacer la liste actuelle ({} titres) par les {} de "{}" ?	Aktuelle Liste ({} Songs) durch die {} aus "{}" ersetzen?	Substituir a lista atual ({} músicas) pelas {} de "{}"?
+Reemplazar	Replace	Remplacer	Ersetzen	Substituir
+GUARDAR LA MEZCLA ACTUAL	SAVE THE CURRENT MIX	ENREGISTRER LE MIX ACTUEL	AKTUELLEN MIX SPEICHERN	SALVAR A MIXAGEM ATUAL
+Nombre de la escena	Scene name	Nom de la scène	Name der Szene	Nome da cena
+Nota (opcional): lugar, fecha…	Note (optional): venue, date…	Note (facultatif) : lieu, date…	Notiz (optional): Ort, Datum…	Nota (opcional): local, data…
+LEER CONSOLA Y GUARDAR	READ CONSOLE AND SAVE	LIRE LA CONSOLE ET ENREGISTRER	PULT LESEN & SPEICHERN	LER MESA E SALVAR
+Se guarda en la tablet, sin internet: en la app y en Descargas/AirMix (se ve en Mis archivos). Se abre en X-Air Edit / X32-Edit.	Saved on the tablet, no internet needed: in the app and in Downloads/AirMix (visible in My Files). Opens in X-Air Edit / X32-Edit.	Enregistré sur la tablette, sans internet : dans l'app et dans Téléchargements/AirMix (visible dans Mes fichiers). S'ouvre dans X-Air Edit / X32-Edit.	Wird auf dem Tablet gespeichert, ohne Internet: in der App und unter Download/AirMix (sichtbar in Eigene Dateien). Lässt sich in X-Air Edit / X32-Edit öffnen.	Fica salvo no tablet, sem internet: no app e em Downloads/AirMix (aparece em Meus arquivos). Abre no X-Air Edit / X32-Edit.
+ESTADO	STATUS	ÉTAT	STATUS	STATUS
+Listo.	Ready.	Prêt.	Bereit.	Pronto.
+ACERCA DE	ABOUT	À PROPOS	INFO	SOBRE
+⇄ RUTEO	⇄ ROUTING	⇄ ROUTAGE	⇄ ROUTING	⇄ ROTAS
+ESCENAS EN LA TABLET	SCENES ON THE TABLET	SCÈNES SUR LA TABLETTE	SZENEN AUF DEM TABLET	CENAS NO TABLET
+ABRIR .scn…	OPEN .scn…	OUVRIR .scn…	.scn ÖFFNEN…	
+? TUTORIAL		? TUTORIEL		
+?  VER TUTORIAL	?  VIEW TUTORIAL	?  VOIR TUTORIEL	?  TUTORIAL	
+Todavía no hay escenas guardadas.	No saved scenes yet.	Aucune scène enregistrée pour l'instant.	Noch keine Szenen gespeichert.	Ainda não há cenas salvas.
+RECUPERAR ESCENAS DE DESCARGAS/AIRMIX	RECOVER SCENES FROM DOWNLOADS/AIRMIX	RÉCUPÉRER LES SCÈNES DE TÉLÉCHARGEMENTS/AIRMIX	SZENEN AUS DOWNLOAD/AIRMIX WIEDERHERSTELLEN	RECUPERAR CENAS DE DOWNLOADS/AIRMIX
+Abre Descargas/AirMix: seleccioná todas las escenas (mantené apretada una y tocá las demás) y quedan otra vez en la app.	Opens Downloads/AirMix: select all the scenes (hold one and tap the others) and they're back in the app.	Ouvre Téléchargements/AirMix : sélectionnez toutes les scènes (maintenez-en une et touchez les autres) et elles reviennent dans l'app.	Öffnet Download/AirMix: Wähle alle Szenen aus (eine gedrückt halten und die anderen antippen), dann sind sie wieder in der App.	Abre Downloads/AirMix: selecione todas as cenas (mantenha uma pressionada e toque nas outras) e elas voltam para o app.
+CARGAR	LOAD	CHARGER	LADEN	CARREGAR
+EXPORTAR	EXPORT	EXPORTER	EXPORT	
+¿Borrar "{}" de la tablet?	Delete "{}" from the tablet?	Supprimer "{}" de la tablette ?	"{}" vom Tablet löschen?	Apagar "{}" do tablet?
+Modo demo	Demo mode	Mode démo	Demo-Modus	
+Simula la consola que elijas (XR12, XR16, XR18 o X32) para probar la app sin consola: nombres, faders, mutes, envíos, EQ, efectos y medidores que se mueven.\n\nMientras está prendido no sale nada por la red. Para salir, tocá "MODO DEMO ✕" arriba a la derecha.	Simulates the console of your choice (XR12, XR16, XR18 or X32) so you can try the app without a console: names, faders, mutes, sends, EQ, effects and moving meters.\n\nWhile it's on, nothing goes out to the network. To exit, tap "DEMO MODE ✕" at the top right.	Simule la console de votre choix (XR12, XR16, XR18 ou X32) pour tester l'app sans console : noms, faders, mutes, envois, EQ, effets et vu-mètres qui bougent.\n\nTant qu'il est actif, rien ne sort sur le réseau. Pour quitter, touchez "MODE DÉMO ✕" en haut à droite.	Simuliert das Pult deiner Wahl (XR12, XR16, XR18 oder X32), um die App ohne Pult auszuprobieren: Namen, Fader, Mutes, Sends, EQ, Effekte und Meter, die sich bewegen.\n\nSolange er aktiv ist, geht nichts ins Netzwerk. Zum Beenden oben rechts auf "DEMO-MODUS ✕" tippen.	Simula a mesa que você escolher (XR12, XR16, XR18 ou X32) para testar o app sem mesa: nomes, faders, mutes, sends, EQ, efeitos e medidores que se mexem.\n\nEnquanto estiver ligado, nada sai pela rede. Para sair, toque em "MODO DEMO ✕" no canto superior direito.
+Entrar	Enter	Entrer	Starten	
+¿Salir del modo demo? Se vuelve a la consola real (si está en la red).	Exit demo mode? Goes back to the real console (if it's on the network).	Quitter le mode démo ? Retour à la console réelle (si elle est sur le réseau).	Demo-Modus beenden? Zurück zum echten Pult (falls im Netzwerk).	Sair do modo demo? Volta para a mesa real (se estiver na rede).
+Salir del demo	Exit demo	Quitter la démo	Demo beenden	Sair do demo
+Idioma	Language	Langue	Sprache	
+XR12  ·  12 canales, 2 buses	XR12  ·  12 channels, 2 buses	XR12  ·  12 canaux, 2 bus	XR12  ·  12 Kanäle, 2 Busse	XR12  ·  12 canais, 2 buses
+XR16  ·  16 canales, 4 buses	XR16  ·  16 channels, 4 buses	XR16  ·  16 canaux, 4 bus	XR16  ·  16 Kanäle, 4 Busse	XR16  ·  16 canais, 4 buses
+XR18  ·  16 canales, 6 buses	XR18  ·  16 channels, 6 buses	XR18  ·  16 canaux, 6 bus	XR18  ·  16 Kanäle, 6 Busse	XR18  ·  16 canais, 6 buses
+X32 / M32  ·  32 canales, 16 buses, DCA	X32 / M32  ·  32 channels, 16 buses, DCA	X32 / M32  ·  32 canaux, 16 bus, DCA	X32 / M32  ·  32 Kanäle, 16 Busse, DCA	X32 / M32  ·  32 canais, 16 buses, DCA
+¿Qué consola querés probar?	Which console do you want to try?	Quelle console voulez-vous tester ?	Welches Pult willst du ausprobieren?	Qual mesa você quer testar?
+Creada por Joaquín Nachman · 2026\n	Created by Joaquín Nachman · 2026\n	Créée par Joaquín Nachman · 2026\n	Erstellt von Joaquín Nachman · 2026\n	Criado por Joaquín Nachman · 2026\n
+Errores y sugerencias: joaquinnachman@gmail.com\n\n	Bugs and suggestions: joaquinnachman@gmail.com\n\n	Bugs et suggestions : joaquinnachman@gmail.com\n\n	Fehler und Vorschläge: joaquinnachman@gmail.com\n\n	Erros e sugestões: joaquinnachman@gmail.com\n\n
+App independiente, compatible con consolas Behringer X Air y X32. No está afiliada a Behringer ni a Music Tribe.\n\n	Independent app, compatible with Behringer X Air and X32 consoles. Not affiliated with Behringer or Music Tribe.\n\n	App indépendante, compatible avec les consoles Behringer X Air et X32. Non affiliée à Behringer ni à Music Tribe.\n\n	Unabhängige App, kompatibel mit Behringer X Air und X32 Pulten. Nicht mit Behringer oder Music Tribe verbunden.\n\n	App independente, compatível com mesas Behringer X Air e X32. Não é afiliado à Behringer nem à Music Tribe.\n\n
+Tablas de efectos y formato de escenas basados en el trabajo de Patrick-Gilles Maillot. Tipografía del logo: Unbounded (SIL OFL).	Effect tables and scene format based on the work of Patrick-Gilles Maillot. Logo typeface: Unbounded (SIL OFL).	Tables d'effets et format des scènes basés sur le travail de Patrick-Gilles Maillot. Police du logo : Unbounded (SIL OFL).	Effekttabellen und Szenenformat basieren auf der Arbeit von Patrick-Gilles Maillot. Logo-Schrift: Unbounded (SIL OFL).	Tabelas de efeitos e formato de cenas baseados no trabalho de Patrick-Gilles Maillot. Fonte do logo: Unbounded (SIL OFL).
+▶  VER TUTORIAL	▶  VIEW TUTORIAL	▶  VOIR TUTORIEL	▶  TUTORIAL	
+★  VER NOVEDADES	★  WHAT'S NEW	★  NOUVEAUTÉS	★  NEUIGKEITEN	★  VER NOVIDADES
+Acerca de	About	À propos	Info	Sobre
+Buscar actualización	Check for updates	Rechercher une mise à jour	Nach Update suchen	Buscar atualização
+Reportar error	Report a bug	Signaler un bug	Fehler melden	Reportar erro
+AirMix {}: error / sugerencia	AirMix {}: bug / suggestion	AirMix {} : bug / suggestion	AirMix {}: Fehler / Vorschlag	AirMix {}: erro / sugestão
+✓ Guardada en la tablet: "{}" (en la app y en {}).	✓ Saved on the tablet: "{}" (in the app and in {}).	✓ Enregistrée sur la tablette : "{}" (dans l'app et dans {}).	✓ Auf dem Tablet gespeichert: "{}" (in der App und in {}).	✓ Salva no tablet: "{}" (no app e em {}).
+✓ Guardada en la app como "{}". No se pudo copiar a Descargas: usá EXPORTAR.	✓ Saved in the app as "{}". Couldn't copy to Downloads: use EXPORT.	✓ Enregistrée dans l'app sous "{}". Copie vers Téléchargements impossible : utilisez EXPORTER.	✓ In der App als "{}" gespeichert. Kopie nach Download fehlgeschlagen: nutze EXPORT.	✓ Salva no app como "{}". Não foi possível copiar para Downloads: use EXPORTAR.
+Guardar en Descargas/AirMix (tablet)	Save to Downloads/AirMix (tablet)	Enregistrer dans Téléchargements/AirMix (tablette)	In Download/AirMix speichern (Tablet)	Salvar em Downloads/AirMix (tablet)
+Elegir carpeta o app…	Choose folder or app…	Choisir un dossier ou une app…	Ordner oder App wählen…	Escolher pasta ou app…
+Guardada en {}	Saved to {}	Enregistrée dans {}	Gespeichert in {}	Salva em {}
+No se pudo guardar en Descargas	Couldn't save to Downloads	Impossible d'enregistrer dans Téléchargements	Speichern in Download fehlgeschlagen	Não foi possível salvar em Downloads
+\n\n48V: apagado en todas las entradas.	\n\n48V: off on all inputs.	\n\n48V : coupé sur toutes les entrées.	\n\n48V: an allen Eingängen aus.	\n\n48V: desligado em todas as entradas.
+\n\n⚠ ESTA ESCENA PRENDE 48V EN: entrada {}. El resto queda apagado.	\n\n⚠ THIS SCENE TURNS ON 48V ON: input {}. The rest stays off.	\n\n⚠ CETTE SCÈNE ACTIVE LE 48V SUR : entrée {}. Le reste reste coupé.	\n\n⚠ DIESE SZENE SCHALTET 48V EIN AN: Eingang {}. Der Rest bleibt aus.	\n\n⚠ ESTA CENA LIGA 48V NA: entrada {}. O resto fica desligado.
+Cargar "{}"	Load "{}"	Charger "{}"	"{}" laden	Carregar "{}"
+Esto reemplaza la mezcla actual de la consola ({} bloques). Los links stereo y el 48V quedan como dice la escena; lo que no trae, apagado.{}\n\nAntes de cargar se verifica el formato con la consola; lo que no se pueda verificar queda como está.	This replaces the console's current mix ({} blocks). Stereo links and 48V are set as the scene says; anything it doesn't include is turned off.{}\n\nBefore loading, the format is checked with the console; anything that can't be checked stays as it is.	Ceci remplace le mix actuel de la console ({} blocs). Les links stéréo et le 48V suivent la scène ; ce qu'elle ne contient pas est coupé.{}\n\nAvant de charger, le format est vérifié avec la console ; ce qui ne peut pas être vérifié reste tel quel.	Das ersetzt den aktuellen Mix des Pults ({} Blöcke). Stereo-Links und 48V werden wie in der Szene gesetzt; was fehlt, bleibt aus.{}\n\nVor dem Laden wird das Format mit dem Pult geprüft; was nicht geprüft werden kann, bleibt unverändert.	Isto substitui a mixagem atual da mesa ({} blocos). Os links stereo e o 48V ficam como diz a cena; o que ela não trouxer, desligado.{}\n\nAntes de carregar, o formato é verificado com a mesa; o que não puder ser verificado fica como está.
+{} escenas recuperadas	{} scenes recovered	{} scènes récupérées	{} Szenen wiederhergestellt	{} cenas recuperadas
+No se encontraron escenas .scn	No .scn scenes found	Aucune scène .scn trouvée	Keine .scn-Szenen gefunden	Nenhuma cena .scn encontrada
+Escena exportada	Scene exported	Scène exportée	Szene exportiert	Cena exportada
+Ese archivo no parece una escena .scn	That file doesn't look like a .scn scene	Ce fichier ne ressemble pas à une scène .scn	Diese Datei scheint keine .scn-Szene zu sein	Esse arquivo não parece uma cena .scn
+No se pudo leer/escribir el archivo: {}	Couldn't read/write the file: {}	Impossible de lire/écrire le fichier : {}	Datei konnte nicht gelesen/geschrieben werden: {}	Não foi possível ler/gravar o arquivo: {}
+MANTENÉ…	HOLD…	MAINTENEZ…	HALTEN…	SEGURE…
+SALIDA FÍSICA  ·  AUX OUT {}	PHYSICAL OUTPUT  ·  AUX OUT {}	SORTIE PHYSIQUE  ·  AUX OUT {}	AUSGANG  ·  AUX OUT {}	SAÍDA FÍSICA  ·  AUX OUT {}
+SALE	OUT	SOURCE	QUELLE	SAI
+DESDE	FROM	DEPUIS	AB	DE
+Lo que manda la consola por el conector AUX OUT {} de atrás. Para un monitor: el BUS {}, desde POST FADER.	What the console sends out the AUX OUT {} jack on the back. For a monitor: BUS {}, from POST FADER.	Ce que la console envoie sur le connecteur AUX OUT {} à l'arrière. Pour un retour : le BUS {}, en POST FADER.	Was das Pult über die AUX-OUT-{}-Buchse hinten ausgibt. Für einen Monitor: BUS {}, ab POST FADER.	O que a mesa manda pelo conector AUX OUT {} de trás. Para um monitor: o BUS {}, em POST FADER.
+IDENTIDAD	IDENTITY	IDENTITÉ	IDENTITÄT	IDENTIDADE
+Nombre	Name	Nom	Name	Nome
+LINK STEREO  {}-{}	STEREO LINK  {}-{}	LINK STÉRÉO  {}-{}		
+Une los dos canales: fader, mute y EQ van juntos y en MEZCLA se ven como una sola tira.	Links the two channels: fader, mute and EQ move together and show as a single strip in MIX.	Lie les deux canaux : fader, mute et EQ vont ensemble et dans MIXAGE ils apparaissent en une seule tranche.	Verbindet beide Kanäle: Fader, Mute und EQ laufen gemeinsam und im MIX erscheinen sie als ein Kanalzug.	Une os dois canais: fader, mute e EQ andam juntos e no MIX aparecem como um só canal.
+COLOR		COULEUR	FARBE	COR
+ENTRADA	INPUT	ENTRÉE	EINGANG	
+⚠ La misma entrada la usa también: 	⚠ The same input is also used by: 	⚠ Cette entrée est aussi utilisée par : 	⚠ Denselben Eingang nutzt auch: 	⚠ A mesma entrada também é usada por:
+SIN PREAMP\n(fuente sin ganancia)	NO PREAMP\n(source without gain)	SANS PREAMP\n(source sans gain)	KEIN PREAMP\n(Quelle ohne Gain)	SEM PREAMP\n(fonte sem ganho)
+Preamp: {}		Preamp : {}		
+Preamp: {} · la consola no responde		Preamp : {} · la console ne répond pas	Preamp: {} · Pult antwortet nicht	Preamp: {} · a mesa não responde
+GRUPOS	GROUPS	GROUPES	GRUPPEN	
+TIPO	TYPE	TYPE	TYP	
+FILTRO	FILTER	FILTRE	FILTER	
+DINÁMICA	DYNAMICS	DYNAMIQUE	DYNAMIK	DINÂMICA
+ORDEN	ORDER	ORDRE	REIHENFOLGE	ORDEM
+Si el compresor trabaja antes o después del EQ.	Whether the compressor works before or after the EQ.	Si le compresseur agit avant ou après l'EQ.	Ob der Kompressor vor oder nach dem EQ arbeitet.	Se o compressor atua antes ou depois do EQ.
+En las X Air el orden de la tira lo fija la consola: no se puede cambiar desde ninguna app.	On X Air consoles the strip order is fixed by the console: no app can change it.	Sur les X Air, l'ordre de la tranche est fixé par la console : aucune app ne peut le changer.	Bei den X Air legt das Pult die Reihenfolge im Kanalzug fest: Keine App kann sie ändern.	Nas X Air a ordem do canal é fixada pela mesa: não dá para mudar em nenhum app.
+✂ CORTAR {}	✂ CUT {}	✂ COUPER {}	✂ CUT {}	
+No hay una banda libre para el corte: liberá una (ganancia en 0 dB).	No free band for the cut: free one up (gain at 0 dB).	Pas de bande libre pour la coupure : libérez-en une (gain à 0 dB).	Kein freies Band für den Cut: Gib eines frei (Gain auf 0 dB).	Não há banda livre para o corte: libere uma (ganho em 0 dB).
+Corte en {} (banda {}). Si sigue, tocá de nuevo para cortar más.	Cut at {} (band {}). If it persists, tap again to cut more.	Coupure à {} (bande {}). Si ça persiste, touchez à nouveau pour couper plus.	Cut bei {} (Band {}). Falls es weiter koppelt, tippe nochmal für mehr Absenkung.	Corte em {} (banda {}). Se continuar, toque de novo para cortar mais.
+¿Poner el EQ plano? Todas las bandas vuelven a 0 dB con su tipo, frecuencia y Q de fábrica.	Flatten the EQ? All bands go back to 0 dB with their factory type, frequency and Q.	Remettre l'EQ à plat ? Toutes les bandes reviennent à 0 dB avec leur type, fréquence et Q d'usine.	EQ auf linear setzen? Alle Bänder gehen auf 0 dB mit Werks-Typ, -Frequenz und -Q zurück.	Deixar o EQ flat? Todas as bandas voltam a 0 dB com tipo, frequência e Q de fábrica.
+Resetear	Reset	Réinitialiser	Zurücksetzen	Resetar
+EFECTO  ▾\n	EFFECT  ▾\n	EFFET  ▾\n	EFFEKT  ▾\n	EFEITO  ▾\n
+RETORNO	RETURN	RETOUR	RETURN	
+PARÁMETROS	PARAMETERS	PARAMÈTRES	PARAMETER	PARÂMETROS
+Doble toque en una perilla = valor inicial. Los cambios van directo a la consola.	Double-tap a knob = default value. Changes go straight to the console.	Double-tap sur un bouton = valeur initiale. Les changements vont directement à la console.	Doppeltippen auf einen Regler = Startwert. Änderungen gehen direkt ans Pult.	Toque duplo num knob = valor inicial. As mudanças vão direto para a mesa.
+{} — próxima versión	{} — next version	{} — prochaine version	{} — nächste Version	{} — próxima versão
+La consola no confirmó el nombre. Revisá la conexión y tocá OK de nuevo.	The console didn't confirm the name. Check the connection and tap OK again.	La console n'a pas confirmé le nom. Vérifiez la connexion et touchez OK à nouveau.	Das Pult hat den Namen nicht bestätigt. Prüfe die Verbindung und tippe nochmal auf OK.	A mesa não confirmou o nome. Verifique a conexão e toque OK de novo.
+ENVÍOS · {}	SENDS · {}	ENVOIS · {}	SENDS · {}	SENDS · {}
+ENVÍOS · {} · {}	SENDS · {} · {}	ENVOIS · {} · {}	SENDS · {} · {}	SENDS · {} · {}
+Tocá afuera para cerrar	Tap outside to close	Touchez à l'extérieur pour fermer	Außerhalb tippen zum Schließen	Toque fora para fechar
+ENTRADA ANALÓG.	ANALOG INPUT	ENTRÉE ANALOG.	ANALOG-EINGANG	
+ENTR. ANALÓG. + MUTE	ANALOG IN + MUTE	ENTR. ANALOG. + MUTE	ANALOG-EING. + MUTE	
+ENTRADA + MUTE	INPUT + MUTE	ENTRÉE + MUTE	EINGANG + MUTE	
+SEÑAL	SIGNAL	SIGNAL	SIGNAL	SINAL
+SIN SEÑAL	NO SIGNAL	PAS DE SIGNAL	KEIN SIGNAL	SEM SINAL
+Apagado	Off	Éteint	Aus	Desligado
+Rojo	Red	Rouge	Rot	Vermelho
+Verde	Green	Vert	Grün	
+Amarillo	Yellow	Jaune	Gelb	Amarelo
+Azul	Blue	Bleu	Blau	
+Cian	Cyan	Cyan	Cyan	Ciano
+Blanco	White	Blanc	Weiß	Branco
+Apagado inv.	Off inv.	Éteint inv.	Aus inv.	Desligado inv.
+Rojo inv.	Red inv.	Rouge inv.	Rot inv.	Vermelho inv.
+Verde inv.	Green inv.	Vert inv.	Grün inv.	
+Amarillo inv.	Yellow inv.	Jaune inv.	Gelb inv.	Amarelo inv.
+Azul inv.	Blue inv.	Bleu inv.	Blau inv.	
+Cian inv.	Cyan inv.	Cyan inv.	Cyan inv.	Ciano inv.
+Blanco inv.	White inv.	Blanc inv.	Weiß inv.	Branco inv.
+★ Guardar FX {} como preset…	★ Save FX {} as preset…	★ Enregistrer FX {} comme preset…	★ FX {} als Preset speichern…	★ Salvar FX {} como preset…
+Cargar: {}  ·  {}	Load: {}  ·  {}	Charger : {}  ·  {}	Laden: {}  ·  {}	Carregar: {}  ·  {}
+Borrar un preset…	Delete a preset…	Supprimer un preset…	Ein Preset löschen…	Apagar um preset…
+Ej.: REVERB VOZ	E.g.: VOCAL REVERB	Ex. : REVERB VOIX	Z. B.: REVERB GESANG	Ex.: REVERB VOZ
+Guardar FX {} como preset	Save FX {} as preset	Enregistrer FX {} comme preset	FX {} als Preset speichern	Salvar FX {} como preset
+No se pudo leer el efecto: ¿está conectada la consola?	Couldn't read the effect: is the console connected?	Lecture de l'effet impossible : la console est-elle connectée ?	Effekt konnte nicht gelesen werden: Ist das Pult verbunden?	Não foi possível ler o efeito: a mesa está conectada?
+Tocá el display para cambiar el efecto. Arrastrá una perilla hacia arriba o abajo; doble toque = valor inicial.	Tap the display to change the effect. Drag a knob up or down; double-tap = default value.	Touchez l'écran pour changer d'effet. Glissez un bouton vers le haut ou le bas ; double-tap = valeur initiale.	Tippe aufs Display, um den Effekt zu wechseln. Regler nach oben oder unten ziehen; Doppeltippen = Startwert.	Toque no display para trocar o efeito. Arraste um knob para cima ou para baixo; toque duplo = valor inicial.
+Usalo a volumen moderado, con los micrófonos en su lugar de show. No hace falta conectar nada. 	Use it at moderate volume, with the mics in their show positions. No need to connect anything. 	À utiliser à volume modéré, avec les micros à leur place de concert. Rien à brancher. 	Bei moderater Lautstärke nutzen, mit den Mikros an ihrer Show-Position. Nichts muss angeschlossen werden. 	Use em volume moderado, com os microfones na posição do show. Não precisa conectar nada.
+Al terminar, todo vuelve como estaba.	When done, everything goes back to how it was.	À la fin, tout revient comme avant.	Danach ist alles wieder wie vorher.	Ao terminar, tudo volta como estava.
+1 · MICRÓFONOS	1 · MICS	1 · MICROS	1 · MIKROFONE	1 · MICROFONES
+2 · SALIDA A PROBAR	2 · OUTPUT TO TEST	2 · SORTIE À TESTER	2 · AUSGANG ZUM TESTEN	2 · SAÍDA A TESTAR
+3 · RUIDO ROSA	3 · PINK NOISE	3 · BRUIT ROSE	3 · ROSA RAUSCHEN	3 · RUÍDO ROSA
+Sale por el parlante de la tablet: apoyala cerca de los micrófonos y subí el volumen de la tablet 	It plays from the tablet's speaker: place it near the mics and turn up the tablet volume 	Sort par le haut-parleur de la tablette : posez-la près des micros et montez le volume de la tablette 	Kommt aus dem Tablet-Lautsprecher: Leg es nah an die Mikros und dreh die Tablet-Lautstärke auf, 	Sai pelo alto-falante do tablet: apoie-o perto dos microfones e aumente o volume do tablet
+hasta que se escuche claro, sin exagerar.	until it's clearly audible, without overdoing it.	jusqu'à l'entendre clairement, sans exagérer.	bis es klar zu hören ist, ohne zu übertreiben.	até ouvir com clareza, sem exagerar.
+PROBAR RUIDO	TEST NOISE	TESTER BRUIT	RAUSCHEN TESTEN	TESTAR RUÍDO
+MEDIR	MEASURE	MESURER	MESSEN	
+GUARDAR SALA	SAVE ROOM	ENREG. SALLE	RAUM SPEICHERN	SALVAR SALA
+SALAS GUARDADAS	SAVED ROOMS	SALLES ENREGISTRÉES	GESPEICHERTE RÄUME	SALAS SALVAS
+Primero medí (o abrí una sala guardada).	Measure first (or open a saved room).	Mesurez d'abord (ou ouvrez une salle enregistrée).	Erst messen (oder einen gespeicherten Raum öffnen).	Primeiro meça (ou abra uma sala salva).
+CANCELAR	CANCEL	ANNULER	ABBRECHEN	
+Elegí micrófonos y salida, poné el ruido rosa y tocá MEDIR (tarda ~5 s por micrófono).	Choose mics and output, play the pink noise and tap MEASURE (takes ~5 s per mic).	Choisissez micros et sortie, lancez le bruit rose et touchez MESURER (~5 s par micro).	Wähle Mikros und Ausgang, starte das rosa Rauschen und tippe MESSEN (dauert ~5 s pro Mikro).	Escolha microfones e saída, ligue o ruído rosa e toque em MEDIR (leva ~5 s por microfone).
+✓ Sin riesgos marcados en {}.	✓ No risks flagged in {}.	✓ Aucun risque détecté sur {}.	✓ Keine Risiken markiert auf {}.	✓ Sem riscos marcados em {}.
+✂ CORTAR	✂ CUT	✂ COUPER	✂ CUT	
+Cancelada: todo volvió como estaba.	Cancelled: everything is back as it was.	Annulée : tout est revenu comme avant.	Abgebrochen: Alles ist wieder wie vorher.	Cancelado: tudo voltou como estava.
+Cancelada al salir de SALA: todo volvió como estaba.	Cancelled on leaving ROOM: everything is back as it was.	Annulée en quittant SALLE : tout est revenu comme avant.	Beim Verlassen von RAUM abgebrochen: Alles ist wieder wie vorher.	Cancelado ao sair de SALA: tudo voltou como estava.
+Nombre de la sala (ej.: Teatro, bar, fiesta…)	Room name (e.g.: Theater, bar, party…)	Nom de la salle (ex. : théâtre, bar, fête…)	Name des Raums (z. B.: Theater, Bar, Party…)	Nome da sala (ex.: Teatro, bar, festa…)
+Guardar sala	Save room	Enregistrer la salle	Raum speichern	Salvar sala
+Se guarda en el dispositivo el resultado que está en pantalla. Si ya hay una sala con ese nombre, se reemplaza.	Saves the result on screen to the device. If a room with that name already exists, it's replaced.	Le résultat affiché est enregistré sur l'appareil. Si une salle porte déjà ce nom, elle est remplacée.	Das Ergebnis auf dem Bildschirm wird auf dem Gerät gespeichert. Gibt es schon einen Raum mit diesem Namen, wird er ersetzt.	O resultado que está na tela fica salvo no dispositivo. Se já houver uma sala com esse nome, ela é substituída.
+✓ Sala guardada	✓ Room saved	✓ Salle enregistrée	✓ Raum gespeichert	✓ Sala salva
+Poné un nombre para la sala	Enter a name for the room	Donnez un nom à la salle	Gib dem Raum einen Namen	Dê um nome para a sala
+Todavía no hay salas guardadas: medí y tocá GUARDAR SALA.	No saved rooms yet: measure and tap SAVE ROOM.	Aucune salle enregistrée pour l'instant : mesurez et touchez ENREG. SALLE.	Noch keine Räume gespeichert: Miss und tippe RAUM SPEICHERN.	Ainda não há salas salvas: meça e toque em SALVAR SALA.
+Salas guardadas	Saved rooms	Salles enregistrées	Gespeicherte Räume	Salas salvas
+Ver	View	Voir	Ansehen	
+¿Borrar la sala "{}"?	Delete the room "{}"?	Supprimer la salle "{}" ?	Raum "{}" löschen?	Apagar a sala "{}"?
+¿Cortar {} en el EQ de {}?\nPEQ -6 dB, Q 8 en una banda libre (si ya hay un corte cerca, lo baja 3 dB más).	Cut {} in the EQ of {}?\nPEQ -6 dB, Q 8 on a free band (if there's already a cut nearby, it lowers it 3 dB more).	Couper {} dans l'EQ de {} ?\nPEQ -6 dB, Q 8 sur une bande libre (s'il y a déjà une coupure proche, elle baisse de 3 dB de plus).	{} im EQ von {} absenken?\nPEQ -6 dB, Q 8 in einem freien Band (gibt es schon einen Cut in der Nähe, wird er um weitere 3 dB abgesenkt).	Cortar {} no EQ de {}?\nPEQ -6 dB, Q 8 numa banda livre (se já houver um corte perto, abaixa mais 3 dB).
+No hay una banda libre en el EQ de {}: liberá una (ganancia en 0 dB).	No free band in the EQ of {}: free one up (gain at 0 dB).	Pas de bande libre dans l'EQ de {} : libérez-en une (gain à 0 dB).	Kein freies Band im EQ von {}: Gib eines frei (Gain auf 0 dB).	Não há banda livre no EQ de {}: libere uma (ganho em 0 dB).
+Corte en {} en {} (banda {}).	Cut at {} on {} (band {}).	Coupure à {} sur {} (bande {}).	Cut bei {} auf {} (Band {}).	Corte em {} em {} (banda {}).
+Midiendo…	Measuring…	Mesure…	Messe…	Medindo…
+Todavía no mediste esta sala	You haven't measured this room yet	Cette salle n'a pas encore été mesurée	Dieser Raum wurde noch nicht gemessen	Você ainda não mediu esta sala
+No responde. ¿La tablet está en el wifi de la consola?	No response. Is the tablet on the console's Wi-Fi?	Pas de réponse. La tablette est-elle sur le wifi de la console ?	Keine Antwort. Ist das Tablet im WLAN des Pults?	Não responde. O tablet está no wi-fi da mesa?
+BUSCANDO CONSOLAS EN LA RED…	SEARCHING FOR CONSOLES ON THE NETWORK…	RECHERCHE DE CONSOLES SUR LE RÉSEAU…	SUCHE PULTE IM NETZWERK…	PROCURANDO MESAS NA REDE…
+Conectá la tablet al wifi de la consola\no al mismo router que la consola.	Connect the tablet to the console's Wi-Fi\nor to the same router as the console.	Connectez la tablette au wifi de la console\nou au même routeur que la console.	Verbinde das Tablet mit dem WLAN des Pults\noder mit demselben Router wie das Pult.	Conecte o tablet ao wi-fi da mesa\nou ao mesmo roteador da mesa.
+CONSOLAS ENCONTRADAS	CONSOLES FOUND	CONSOLES TROUVÉES	GEFUNDENE PULTE	MESAS ENCONTRADAS
+Última vez: {}  ·  {}  ·  	Last time: {}  ·  {}  ·  	Dernière fois : {}  ·  {}  ·  	Zuletzt: {}  ·  {}  ·  	Última vez: {}  ·  {}  ·
+¿NO APARECE? CONECTÁ A MANO	NOT SHOWING UP? CONNECT MANUALLY	ABSENTE ? CONNEXION MANUELLE	NICHT DABEI? MANUELL VERBINDEN	NÃO APARECE? CONECTE À MÃO
+Escribí la IP de la consola (en la XR12, de fábrica es 192.168.1.1).	Type the console's IP (on the XR12, the factory default is 192.168.1.1).	Saisissez l'IP de la console (sur la XR12, par défaut 192.168.1.1).	Gib die IP des Pults ein (beim XR12 ab Werk 192.168.1.1).	Digite o IP da mesa (na XR12, o de fábrica é 192.168.1.1).
+CONECTAR	CONNECT	CONNECTER	VERBINDEN	
+↻  BUSCAR DE NUEVO	↻  SEARCH AGAIN	↻  RECHERCHER À NOUVEAU	↻  NEU SUCHEN	↻  PROCURAR DE NOVO
+▶  PROBAR SIN CONSOLA (DEMO)	▶  TRY WITHOUT A CONSOLE (DEMO)	▶  TESTER SANS CONSOLE (DÉMO)	▶  OHNE PULT TESTEN (DEMO)	▶  TESTAR SEM MESA (DEMO)
+{}  ·  última usada	{}  ·  last used	{}  ·  dernière utilisée	{}  ·  zuletzt genutzt	
+▶ MODO DEMO · {}	▶ DEMO MODE · {}	▶ MODE DÉMO · {}	▶ DEMO-MODUS · {}	
+SALIR DEL DEMO	EXIT DEMO	QUITTER LA DÉMO	DEMO BEENDEN	SAIR DO DEMO
+CAMBIAR CONSOLA	CHANGE CONSOLE	CHANGER DE CONSOLE	PULT WECHSELN	TROCAR MESA
+¿CÓMO VAS A USAR AIRMIX HOY?	HOW WILL YOU USE AIRMIX TODAY?	COMMENT ALLEZ-VOUS UTILISER AIRMIX AUJOURD'HUI ?	WIE NUTZT DU AIRMIX HEUTE?	COMO VOCÊ VAI USAR O AIRMIX HOJE?
+CONTROL TOTAL	FULL CONTROL	CONTRÔLE TOTAL	VOLLE KONTROLLE	CONTROLE TOTAL
+OPERADOR · SONIDISTA · TÉCNICO	OPERATOR · SOUND ENGINEER · TECH	OPÉRATEUR · INGÉ SON · TECHNICIEN	FOH · TONTECHNIKER · TECHNIKER	OPERADOR · TÉCNICO DE SOM · ROADIE
+Toda la consola: la sala, los monitores, efectos, escenas y SALA. La app de siempre.	The whole console: front of house, monitors, effects, scenes and ROOM. The usual app.	Toute la console : la façade, les retours, effets, scènes et SALLE. L'app habituelle.	Das ganze Pult: Saal, Monitore, Effekte, Szenen und RAUM. Die gewohnte App.	A mesa inteira: o PA, os monitores, efeitos, cenas e SALA. O app de sempre.
+ENTRAR  →	ENTER  →	ENTRER  →	STARTEN  →	
+MÚSICO	MUSICIAN	MUSICIEN	MUSIKER	
+MONITORES · ASISTENTE · SOLO MEZCLAS	MONITORS · ASSISTANT · MIXES ONLY	RETOURS · ASSISTANT · MIX SEULEMENT	MONITORE · ASSISTENT · NUR MIXE	MONITORES · ASSISTENTE · SÓ MIXES
+Tocá tu monitor y entrás directo. La sala no se toca.	Tap your monitor and go straight in. Front of house is left alone.	Touchez votre retour et entrez directement. La façade n'est pas touchée.	Tippe auf deinen Monitor und du bist direkt drin. Der Saal bleibt unberührt.	Toque no seu monitor e entre direto. O PA não é alterado.
+Aparecen los envíos que tiene la consola conectada, con el nombre y el color que tienen en la consola.	The console's sends show up, with the name and color they have on the console.	Les envois de la console connectée s'affichent, avec le nom et la couleur qu'ils ont sur la console.	Es erscheinen die Sends des verbundenen Pults, mit Namen und Farbe wie am Pult.	Aparecem os sends da mesa conectada, com o nome e a cor que têm na mesa.
+MONITOR {}  ·  ÚLTIMO	MONITOR {}  ·  LAST	MONITOR {}  ·  DERNIER	MONITOR {}  ·  ZULETZT	
+SIN NOMBRE	NO NAME	SANS NOM	OHNE NAMEN	SEM NOME
+MAIN LR CON RECUADRO	MAIN LR WITH OUTLINE	MAIN LR ENCADRÉ	MAIN LR MIT RAHMEN	MAIN LR COM MOLDURA
+El MAIN LR tiene ahora un borde fino blanco y un fondo apenas más claro, para encontrarlo de un vistazo. En SENDS ON FADER y en MÚSICO, la tira de la derecha lleva el color de su bus.	MAIN LR now has a thin white border and a slightly lighter background, so you can spot it at a glance. In SENDS ON FADER and MUSICIAN, the rightmost strip takes its bus color.	Le MAIN LR a maintenant une fine bordure blanche et un fond un peu plus clair, pour le repérer d'un coup d'œil. En SENDS ON FADER et en MUSICIEN, la tranche de droite prend la couleur de son bus.	Der MAIN LR hat jetzt einen dünnen weißen Rand und einen etwas helleren Hintergrund, damit du ihn auf einen Blick findest. In SENDS ON FADER und MUSIKER hat der rechte Kanalzug die Farbe seines Busses.	O MAIN LR agora tem uma borda fina branca e um fundo um pouco mais claro, para achá-lo num relance. Em SENDS ON FADER e em MÚSICO, o canal da direita leva a cor do seu bus.
+CAPAS	LAYERS	COUCHES	LAYER	CAMADAS
+Elegí qué tiras ves: canales, AUX, retornos de efectos, buses o tus FAVS ★. La que está pintada es la que estás viendo.	Choose which strips you see: channels, AUX, effect returns, buses or your FAVS ★. The highlighted one is the one you're viewing.	Choisissez les tranches affichées : canaux, AUX, retours d'effets, bus ou vos FAVS ★. Celle en couleur est celle affichée.	Wähle, welche Kanalzüge du siehst: Kanäle, AUX, Effekt-Returns, Busse oder deine FAVS ★. Der markierte ist der, den du gerade siehst.	Escolha quais canais você vê: canais, AUX, retornos de efeitos, buses ou seus FAVS ★. A que está pintada é a que você está vendo.
+NOMBRE DEL CANAL	CHANNEL NAME	NOM DU CANAL	KANALNAME	NOME DO CANAL
+Tocalo para abrir el detalle (EQ, compresor, gate, config). Mantenelo apretado para ver los envíos de ese canal a cada monitor.	Tap it to open the details (EQ, compressor, gate, config). Hold it to see that channel's sends to each monitor.	Touchez-le pour ouvrir le détail (EQ, compresseur, gate, config). Maintenez-le pour voir les envois de ce canal vers chaque retour.	Antippen öffnet die Details (EQ, Kompressor, Gate, Config). Gedrückt halten zeigt die Sends dieses Kanals auf jeden Monitor.	Toque para abrir o detalhe (EQ, compressor, gate, config). Mantenha pressionado para ver os sends desse canal para cada monitor.
+FADER, S Y MUTE	FADER, S AND MUTE	FADER, S ET MUTE	FADER, S UND MUTE	FADER, S E MUTE
+Arrastrá el fader para subir o bajar. S es el solo para escuchar ese canal; MUTE lo corta. Las marcas rojas avisan que clipeó.	Drag the fader up or down. S is solo, to hear that channel; MUTE cuts it. Red marks warn that it clipped.	Glissez le fader pour monter ou baisser. S est le solo pour écouter ce canal ; MUTE le coupe. Les marques rouges signalent un clip.	Zieh den Fader nach oben oder unten. S ist Solo zum Abhören des Kanals; MUTE schaltet ihn stumm. Rote Markierungen zeigen, dass er geclippt hat.	Arraste o fader para subir ou baixar. S é o solo para ouvir esse canal; MUTE corta. As marcas vermelhas avisam que clipou.
+El volumen general. El fader está protegido: mantenelo apretado medio segundo y recién ahí se mueve. Para mutearlo hay que mantener MUTE 2 segundos.	The master volume. The fader is protected: hold it for half a second and only then does it move. To mute it, hold MUTE for 2 seconds.	Le volume général. Le fader est protégé : maintenez-le une demi-seconde avant qu'il bouge. Pour le muter, maintenez MUTE 2 secondes.	Die Gesamtlautstärke. Der Fader ist geschützt: Halte ihn eine halbe Sekunde gedrückt, erst dann bewegt er sich. Zum Muten MUTE 2 Sekunden halten.	O volume geral. O fader é protegido: mantenha pressionado meio segundo e só então ele se move. Para mutar, é preciso segurar MUTE por 2 segundos.
+PANTALLAS	SCREENS	ÉCRANS	SEITEN	TELAS
+MEZCLA es esta. EFECTOS es el rack; MEDIDORES, todos los niveles y el LINE CHECK; SALA mide dónde puede acoplar; ESCENAS guarda y carga.	MIX is this one. EFFECTS is the rack; METERS, all levels and LINE CHECK; ROOM measures where it may feed back; SCENES saves and loads.	MIXAGE, c'est celui-ci. EFFETS est le rack ; VU-MÈTRES, tous les niveaux et le LINE CHECK ; SALLE mesure où ça peut accrocher ; SCÈNES enregistre et charge.	MIX ist diese hier. EFFEKTE ist das Rack; METER zeigt alle Pegel und den LINE CHECK; RAUM misst, wo es koppeln kann; SZENEN speichert und lädt.	MIX é esta. EFEITOS é o rack; MEDIDORES, todos os níveis e o LINE CHECK; SALA mede onde pode microfonar; CENAS salva e carrega.
+CANDADO, WIFI Y CONEXIÓN	LOCK, WI-FI AND CONNECTION	CADENAS, WIFI ET CONNEXION	SCHLOSS, WLAN UND VERBINDUNG	CADEADO, WI-FI E CONEXÃO
+Candado: mantenelo apretado y la pantalla no responde a toques (sigue mostrando todo). La luz del wifi va de verde a rojo según la conexión.	Lock: hold it and the screen ignores touches (still showing everything). The Wi-Fi light goes from green to red depending on the connection.	Cadenas : maintenez-le et l'écran ne réagit plus au toucher (il affiche toujours tout). Le voyant wifi passe du vert au rouge selon la connexion.	Schloss: Gedrückt halten und der Bildschirm reagiert nicht auf Berührung (zeigt aber weiter alles). Das WLAN-Licht geht je nach Verbindung von grün bis rot.	Cadeado: mantenha pressionado e a tela não responde a toques (continua mostrando tudo). A luz do wi-fi vai de verde a vermelho conforme a conexão.
+RELOJ DEL SHOW	SHOW CLOCK	CHRONO DU SHOW	SHOW-UHR	RELÓGIO DO SHOW
+Tocalo para arrancar o pausar. Mantenelo apretado para verlo gigante y mostrárselo al dúo desde lejos.	Tap it to start or pause. Hold it to see it huge and show it to the duo from afar.	Touchez-le pour démarrer ou mettre en pause. Maintenez-le pour l'afficher en grand et le montrer au duo de loin.	Antippen zum Starten oder Pausieren. Gedrückt halten, um sie riesig anzuzeigen und dem Duo von weitem zu zeigen.	Toque para iniciar ou pausar. Mantenha pressionado para vê-lo gigante e mostrar para a dupla de longe.
+TAP, SENDS Y MUTE FX	TAP, SENDS AND MUTE FX	TAP, SENDS ET MUTE FX	TAP, SENDS UND MUTE FX	TAP, SENDS E MUTE FX
+TAP marca el tempo de los delays. SENDS ON FADER convierte los faders en la mezcla de un monitor. MUTE FX (abajo a la izquierda) corta todos los efectos entre temas.	TAP sets the delay tempo. SENDS ON FADER turns the faders into a monitor mix. MUTE FX (bottom left) cuts all effects between songs.	TAP marque le tempo des delays. SENDS ON FADER transforme les faders en mix d'un retour. MUTE FX (en bas à gauche) coupe tous les effets entre les titres.	TAP gibt das Tempo der Delays vor. SENDS ON FADER macht die Fader zum Mix eines Monitors. MUTE FX (unten links) schaltet zwischen den Songs alle Effekte stumm.	TAP marca o tempo dos delays. SENDS ON FADER transforma os faders na mix de um monitor. MUTE FX (embaixo à esquerda) corta todos os efeitos entre as músicas.
+EL RACK DE EFECTOS	THE EFFECTS RACK	LE RACK D'EFFETS	DAS EFFEKT-RACK	O RACK DE EFEITOS
+Cada efecto de la consola es un equipo del rack. Tocá el display ámbar para cambiar el efecto; las perillas se mueven arrastrando para arriba o abajo.	Each effect on the console is a unit in the rack. Tap the amber display to change the effect; drag the knobs up or down to turn them.	Chaque effet de la console est un appareil du rack. Touchez l'écran ambre pour changer d'effet ; les boutons se tournent en glissant vers le haut ou le bas.	Jeder Effekt des Pults ist ein Gerät im Rack. Tippe aufs orange Display, um den Effekt zu wechseln; die Regler bewegst du durch Ziehen nach oben oder unten.	Cada efeito da mesa é um equipamento do rack. Toque no display âmbar para trocar o efeito; os knobs se movem arrastando para cima ou para baixo.
+PRESETS Y RETORNO	PRESETS AND RETURN	PRESETS ET RETOUR	PRESETS UND RETURN	PRESETS E RETORNO
+★ PRESETS guarda un efecto tal como está para cargarlo en otro FX. A la derecha de cada equipo, el RETORNO y el MUTE del efecto.	★ PRESETS saves an effect as it is so you can load it into another FX. To the right of each unit, the effect's RETURN and MUTE.	★ PRESETS enregistre un effet tel quel pour le charger dans un autre FX. À droite de chaque appareil, le RETOUR et le MUTE de l'effet.	★ PRESETS speichert einen Effekt so, wie er ist, um ihn in einem anderen FX zu laden. Rechts an jedem Gerät: RETURN und MUTE des Effekts.	★ PRESETS salva um efeito do jeito que está para carregá-lo em outro FX. À direita de cada equipamento, o RETORNO e o MUTE do efeito.
+TODOS LOS NIVELES	ALL LEVELS	TOUS LES NIVEAUX	ALLE PEGEL	TODOS OS NÍVEIS
+Canales, buses y main de un vistazo. Si algo clipea, queda una marca roja 3 segundos.	Channels, buses and main at a glance. If something clips, a red mark stays for 3 seconds.	Canaux, bus et main d'un coup d'œil. Si quelque chose clippe, une marque rouge reste 3 secondes.	Kanäle, Busse und Main auf einen Blick. Wenn etwas clippt, bleibt 3 Sekunden eine rote Markierung.	Canais, buses e main num relance. Se algo clipar, fica uma marca vermelha por 3 segundos.
+Para la prueba de línea: cada entrada se pinta verde si llega señal y gris si no llega nada.	For the line check: each input lights green if there's signal and grey if nothing's coming in.	Pour le line check : chaque entrée devient verte si le signal arrive et grise si rien n'arrive.	Für den Line Check: Jeder Eingang wird grün, wenn Signal ankommt, und grau, wenn nichts ankommt.	Para o teste de linha: cada entrada fica verde se chega sinal e cinza se não chega nada.
+Apaga todos los solos de una. Si quedó alguno prendido, también lo avisa el ● SOLO de arriba.	Turns off all solos at once. If one is left on, the ● SOLO at the top also warns you.	Coupe tous les solos d'un coup. S'il en reste un actif, le ● SOLO du haut le signale aussi.	Schaltet alle Solos auf einmal aus. Ist noch eins an, zeigt das auch das ● SOLO oben.	Desliga todos os solos de uma vez. Se ficou algum ligado, o ● SOLO lá em cima também avisa.
+PREPARAR LA MEDICIÓN	SET UP THE MEASUREMENT	PRÉPARER LA MESURE	MESSUNG VORBEREITEN	PREPARAR A MEDIÇÃO
+Elegí los micrófonos y la salida (MAIN o un monitor), poné el ruido rosa y tocá MEDIR. Usalo a volumen moderado.	Choose the mics and the output (MAIN or a monitor), play the pink noise and tap MEASURE. Use it at moderate volume.	Choisissez les micros et la sortie (MAIN ou un retour), lancez le bruit rose et touchez MESURER. À utiliser à volume modéré.	Wähle die Mikros und den Ausgang (MAIN oder einen Monitor), starte das rosa Rauschen und tippe MESSEN. Bei moderater Lautstärke nutzen.	Escolha os microfones e a saída (MAIN ou um monitor), ligue o ruído rosa e toque em MEDIR. Use em volume moderado.
+DÓNDE PUEDE ACOPLAR	WHERE IT MAY FEED BACK	OÙ ÇA PEUT ACCROCHER	WO ES KOPPELN KANN	ONDE PODE MICROFONAR
+Por cada micrófono aparecen las frecuencias con riesgo. ✂ CORTAR baja esa banda en el EQ de la salida (te pide OK). Al terminar, todo vuelve como estaba.	For each mic, the risky frequencies show up. ✂ CUT lowers that band in the output's EQ (asks for OK). When done, everything goes back to how it was.	Pour chaque micro, les fréquences à risque s'affichent. ✂ COUPER baisse cette bande dans l'EQ de la sortie (avec confirmation). À la fin, tout revient comme avant.	Für jedes Mikro erscheinen die riskanten Frequenzen. ✂ CUT senkt dieses Band im EQ des Ausgangs ab (fragt nach OK). Danach ist alles wieder wie vorher.	Para cada microfone aparecem as frequências com risco. ✂ CORTAR abaixa essa banda no EQ da saída (pede OK). Ao terminar, tudo volta como estava.
+GUARDAR LA MEZCLA	SAVE THE MIX	ENREGISTRER LE MIX	MIX SPEICHERN	SALVAR A MIXAGEM
+LEER CONSOLA Y GUARDAR copia toda la mezcla en el dispositivo, sin internet. Se abre también en X-Air Edit.	READ CONSOLE AND SAVE copies the whole mix to the device, no internet needed. It also opens in X-Air Edit.	LIRE LA CONSOLE ET ENREGISTRER copie tout le mix sur l'appareil, sans internet. S'ouvre aussi dans X-Air Edit.	PULT LESEN & SPEICHERN kopiert den ganzen Mix aufs Gerät, ohne Internet. Lässt sich auch in X-Air Edit öffnen.	LER MESA E SALVAR copia toda a mixagem no dispositivo, sem internet. Também abre no X-Air Edit.
+CARGAR UNA ESCENA	LOAD A SCENE	CHARGER UNE SCÈNE	SZENE LADEN	CARREGAR UMA CENA
+Tocá CARGAR para mandarla a la consola. Antes te avisa qué entradas quedan con 48V.	Tap LOAD to send it to the console. First it tells you which inputs will have 48V.	Touchez CHARGER pour l'envoyer à la console. Avant, l'app indique quelles entrées restent en 48V.	Tippe LADEN, um sie ans Pult zu schicken. Vorher wirst du gewarnt, an welchen Eingängen 48V an ist.	Toque em CARREGAR para mandá-la para a mesa. Antes, avisa quais entradas ficam com 48V.
+VOLVER A VER EL TUTORIAL	WATCH THE TUTORIAL AGAIN	REVOIR LE TUTORIEL	TUTORIAL NOCHMAL ANSEHEN	VER O TUTORIAL DE NOVO
+Con ? VER TUTORIAL (o desde ACERCA DE) repasás todo cuando quieras.	With ? VIEW TUTORIAL (or from ABOUT) you can go over everything anytime.	Avec ? VOIR TUTORIEL (ou depuis À PROPOS) revoyez tout quand vous voulez.	Mit ? TUTORIAL (oder über INFO) gehst du alles nochmal durch, wann du willst.	Com ? VER TUTORIAL (ou em SOBRE) você revê tudo quando quiser.
+TU MONITOR	YOUR MONITOR	VOTRE RETOUR	DEIN MONITOR	SEU MONITOR
+Los faders son lo que te llega a vos: subí o bajá cada canal en tu monitor. La sala no se toca. CAMBIAR MONITOR te lleva a elegir otro.	The faders are what you get: raise or lower each channel in your monitor. Front of house is left alone. CHANGE MONITOR lets you pick another.	Les faders, c'est ce que vous recevez : montez ou baissez chaque canal dans votre retour. La façade n'est pas touchée. CHANGER MONITOR permet d'en choisir un autre.	Die Fader sind das, was bei dir ankommt: Zieh jeden Kanal in deinem Monitor hoch oder runter. Der Saal bleibt unberührt. MONITOR WECHSELN führt dich zur Auswahl.	Os faders são o que chega pra você: suba ou baixe cada canal no seu monitor. O PA não é alterado. TROCAR MONITOR leva você a escolher outro.
+VOLUMEN DE TU MONITOR	YOUR MONITOR VOLUME	VOLUME DE VOTRE RETOUR	LAUTSTÄRKE DEINES MONITORS	VOLUME DO SEU MONITOR
+A la derecha, el volumen general de tu monitor y su MUTE.	On the right, your monitor's master volume and its MUTE.	À droite, le volume général de votre retour et son MUTE.	Rechts die Gesamtlautstärke deines Monitors und sein MUTE.	À direita, o volume geral do seu monitor e o MUTE dele.
+EQ DEL CANAL	CHANNEL EQ	EQ DU CANAL	KANAL-EQ	EQ DO CANAL
+Tocá el nombre de un canal para su EQ y compresor. Ojo: eso cambia también lo que suena en la sala.	Tap a channel name for its EQ and compressor. Careful: that also changes what plays in the room.	Touchez le nom d'un canal pour son EQ et son compresseur. Attention : cela change aussi le son dans la salle.	Tippe auf einen Kanalnamen für EQ und Kompressor. Achtung: Das ändert auch, was im Saal zu hören ist.	Toque no nome de um canal para o EQ e compressor dele. Atenção: isso muda também o que soa no PA.
+BIENVENIDO A AIRMIX	WELCOME TO AIRMIX	BIENVENUE DANS AIRMIX	WILLKOMMEN BEI AIRMIX	BEM-VINDO AO AIRMIX
+Te mostramos en un minuto todo lo que hay en pantalla.\nLo podés saltear y volver a verlo cuando quieras desde ESCENAS → ACERCA DE.	We'll show you everything on screen in a minute.\nYou can skip it and watch it again anytime from SCENES → ABOUT.	On vous montre en une minute tout ce qu'il y a à l'écran.\nVous pouvez passer et le revoir quand vous voulez depuis SCÈNES → À PROPOS.	Wir zeigen dir in einer Minute alles auf dem Bildschirm.\nDu kannst es überspringen und jederzeit unter SZENEN → INFO wieder ansehen.	Mostramos em um minuto tudo o que há na tela.\nVocê pode pular e ver de novo quando quiser em CENAS → SOBRE.
+EMPEZAR  →	START  →	COMMENCER  →	LOS  →	COMEÇAR  →
+OMITIR TUTORIAL	SKIP TUTORIAL	PASSER LE TUTORIEL	TUTORIAL ÜBERSPRINGEN	PULAR TUTORIAL
+PASO {} DE {}	STEP {} OF {}	ÉTAPE {} SUR {}	SCHRITT {} VON {}	PASSO {} DE {}
+{}  ·  {} DE {}	{}  ·  {} OF {}	{}  ·  {} SUR {}	{}  ·  {} VON {}	
+OMITIR TODO	SKIP ALL	TOUT PASSER	ALLES ÜBERSPRINGEN	PULAR TUDO
+ANTERIOR	PREVIOUS	PRÉCÉDENT	ZURÜCK	
+LISTO ✓	DONE ✓	TERMINÉ ✓	FERTIG ✓	PRONTO ✓
+SIGUIENTE  →	NEXT  →	SUIVANT  →	WEITER  →	PRÓXIMO  →
+NOVEDADES	WHAT'S NEW	NOUVEAUTÉS	NEUIGKEITEN	NOVIDADES
+{} DE {}	{} OF {}	{} SUR {}	{} VON {}	
+OMITIR	SKIP	PASSER	ÜBERSPRINGEN	PULAR
+⇄  RUTEO  ·  {}	⇄  ROUTING  ·  {}	⇄  ROUTAGE  ·  {}	⇄  ROUTING  ·  {}	⇄  ROTAS  ·  {}
+Cambiar un ruteo en pleno show puede dejar algo sin sonido: revisalo antes de tocar.	Changing routing mid-show can leave something silent: check before you touch it.	Changer un routage en plein show peut couper un son : vérifiez avant de toucher.	Routing mitten in der Show zu ändern kann etwas stumm machen: Prüf es, bevor du etwas anfasst.	Mudar uma rota em pleno show pode deixar algo sem som: confira antes de mexer.
+ENTRADAS	INPUTS	ENTRÉES	EINGÄNGE	
+Qué entra a cada canal: la entrada física (con su preamp) o un retorno USB de la compu.	What feeds each channel: the physical input (with its preamp) or a USB return from the computer.	Ce qui entre dans chaque canal : l'entrée physique (avec son preamp) ou un retour USB de l'ordi.	Was in jeden Kanal kommt: der physische Eingang (mit Preamp) oder ein USB-Return vom Computer.	O que entra em cada canal: a entrada física (com seu preamp) ou um retorno USB do computador.
+Qué entrada física entra a cada canal (GAIN y 48V siguen a la entrada).	Which physical input feeds each channel (GAIN and 48V follow the input).	Quelle entrée physique entre dans chaque canal (GAIN et 48V suivent l'entrée).	Welcher physische Eingang in jeden Kanal geht (GAIN und 48V folgen dem Eingang).	Qual entrada física entra em cada canal (GAIN e 48V seguem a entrada).
+RETORNO USB	USB RETURN	RETOUR USB	USB-RETURN	
+SALIDAS	OUTPUTS	SORTIES	AUSGÄNGE	SAÍDAS
+MAIN = los conectores MAIN OUT de atrás. AURICULARES = la salida PHONES.	MAIN = the MAIN OUT jacks on the back. PHONES = the PHONES output.	MAIN = les connecteurs MAIN OUT à l'arrière. CASQUE = la sortie PHONES.	MAIN = die MAIN-OUT-Buchsen hinten. KOPFHÖRER = der PHONES-Ausgang.	MAIN = os conectores MAIN OUT de trás. FONES = a saída PHONES.
+AURICULARES	PHONES	CASQUE	KOPFHÖRER	FONES
+Lo que sale por cada AUX OUT de atrás. Para un monitor: el BUS del mismo número, desde POST FADER.	What goes out each AUX OUT on the back. For a monitor: the BUS with the same number, from POST FADER.	Ce qui sort par chaque AUX OUT à l'arrière. Pour un retour : le BUS du même numéro, en POST FADER.	Was an jedem AUX OUT hinten rauskommt. Für einen Monitor: der BUS mit derselben Nummer, ab POST FADER.	O que sai por cada AUX OUT de trás. Para um monitor: o BUS do mesmo número, em POST FADER.
+USB A LA COMPU	USB TO COMPUTER	USB VERS L'ORDI	USB ZUM COMPUTER	USB PARA O PC
+Qué graba la compu en cada canal USB.	What the computer records on each USB channel.	Ce que l'ordi enregistre sur chaque canal USB.	Was der Computer auf jedem USB-Kanal aufnimmt.	O que o computador grava em cada canal USB.
+Los 16 canales del conector ULTRANET (monitoreo personal P16).	The 16 channels of the ULTRANET jack (P16 personal monitoring).	Les 16 canaux du connecteur ULTRANET (retours individuels P16).	Die 16 Kanäle der ULTRANET-Buchse (P16 Personal Monitoring).	Os 16 canais do conector ULTRANET (monitoração pessoal P16).
+BLOQUES DE ENTRADA	INPUT BLOCKS	BLOCS D'ENTRÉE	EINGANGSBLÖCKE	BLOCOS DE ENTRADA
+De dónde llegan las entradas 1-32 de a 8: AN = locales, A/B = AES50 (stagebox), CARD = tarjeta.	Where inputs 1-32 come from, in groups of 8: AN = local, A/B = AES50 (stagebox), CARD = card.	Provenance des entrées 1-32 par 8 : AN = locales, A/B = AES50 (stagebox), CARD = carte.	Woher die Eingänge 1-32 in 8er-Blöcken kommen: AN = lokal, A/B = AES50 (Stagebox), CARD = Karte.	De onde chegam as entradas 1-32, de 8 em 8: AN = locais, A/B = AES50 (stagebox), CARD = placa.
+FUENTE DE CADA CANAL	SOURCE OF EACH CHANNEL	SOURCE DE CHAQUE CANAL	QUELLE JEDES KANALS	FONTE DE CADA CANAL
+FUENTE	SOURCE	SOURCE	QUELLE	FONTE
+ACOPLE 	FEEDBACK 	LARSEN 	FEEDBACK 	MICROFONIA
+No se pudo buscar: ¿hay internet?	Couldn't check: is there internet?	Recherche impossible : y a-t-il internet ?	Suche fehlgeschlagen: Gibt es Internet?	Não foi possível buscar: tem internet?
+Estás al día (build {})	You're up to date (build {})	Vous êtes à jour (build {})	Du bist aktuell (Build {})	Você está atualizado (build {})
+build {}			Build {}	
+Hay una versión nueva de AirMix ({})	A new version of AirMix is available ({})	Nouvelle version d'AirMix disponible ({})	Es gibt eine neue AirMix-Version ({})	Há uma versão nova do AirMix ({})
+Se baja de GitHub y se instala encima: no se pierde nada.	Downloads from GitHub and installs over the current one: nothing is lost.	Téléchargée depuis GitHub et installée par-dessus : rien n'est perdu.	Wird von GitHub geladen und drüber installiert: Nichts geht verloren.	Baixa do GitHub e instala por cima: não se perde nada.
+ACTUALIZAR	UPDATE	METTRE À JOUR	UPDATE	ATUALIZAR
+Más tarde	Later	Plus tard	Später	Mais tarde
+Bajando AirMix…	Downloading AirMix…	Téléchargement d'AirMix…	Lade AirMix…	Baixando AirMix…
+No se pudo bajar la actualización. Probá de nuevo con internet.	Couldn't download the update. Try again with internet.	Échec du téléchargement de la mise à jour. Réessayez avec internet.	Update konnte nicht geladen werden. Versuch es nochmal mit Internet.	Não foi possível baixar a atualização. Tente de novo com internet.
+Habilitá "Permitir de esta fuente" para AirMix y tocá ACTUALIZAR de nuevo.	Enable "Allow from this source" for AirMix and tap UPDATE again.	Activez "Autoriser cette source" pour AirMix et touchez METTRE À JOUR à nouveau.	Aktiviere "Aus dieser Quelle zulassen" für AirMix und tippe nochmal auf UPDATE.	Ative "Permitir desta fonte" para o AirMix e toque em ATUALIZAR de novo.
+No se pudo abrir el instalador.	Couldn't open the installer.	Impossible d'ouvrir l'installateur.	Installer konnte nicht geöffnet werden.	Não foi possível abrir o instalador.
+Riesgo ALTO	HIGH risk	Risque ÉLEVÉ	Risiko HOCH	Risco ALTO
+Riesgo medio	Medium risk	Risque moyen	Risiko mittel	Risco médio
+ en {}	 on {}	 sur {}	 bei {}	 em {}
+ (sobre todo en {})	 (mostly on {})	 (surtout sur {})	 (vor allem auf {})	 (principalmente em {})
+Conectate a la consola primero.	Connect to the console first.	Connectez-vous d'abord à la console.	Verbinde dich zuerst mit dem Pult.	Conecte-se à mesa primeiro.
+SALA por ahora es solo para X Air (XR12 / XR16 / XR18): en X32 la fuente del RTA no está verificada.	ROOM is X Air only for now (XR12 / XR16 / XR18): on X32 the RTA source isn't verified.	SALLE n'est pour l'instant disponible que sur X Air (XR12 / XR16 / XR18) : sur X32 la source du RTA n'est pas vérifiée.	RAUM gibt es vorerst nur für X Air (XR12 / XR16 / XR18): Beim X32 ist die RTA-Quelle nicht geprüft.	Por enquanto SALA é só para X Air (XR12 / XR16 / XR18): na X32 a fonte do RTA não está verificada.
+Elegí al menos un micrófono.	Choose at least one mic.	Choisissez au moins un micro.	Wähle mindestens ein Mikro.	Escolha pelo menos um microfone.
+Todavía no llegó el nivel de {}: probá de nuevo en un segundo.	The level of {} hasn't arrived yet: try again in a second.	Le niveau de {} n'est pas encore arrivé : réessayez dans une seconde.	Pegel von {} ist noch nicht angekommen: Versuch es in einer Sekunde nochmal.	O nível de {} ainda não chegou: tente de novo em um segundo.
+{} está en -∞: subilo a su nivel de show.	{} is at -∞: bring it up to show level.	{} est à -∞ : montez-le à son niveau de show.	{} steht auf -∞: Zieh ihn auf Show-Pegel hoch.	{} está em -∞: suba até o nível do show.
+{} está muteado: desmutealo a volumen moderado.	{} is muted: unmute it at moderate volume.	{} est muté : démutez-le à volume modéré.	{} ist gemutet: Unmute ihn bei moderater Lautstärke.	{} está mutado: desmute em volume moderado.
+{} está casi al máximo: no hay lugar para la prueba de +3 dB.	{} is almost at max: no room for the +3 dB test.	{} est presque au maximum : pas de marge pour le test à +3 dB.	{} ist fast am Maximum: kein Platz für den +3-dB-Test.	{} está quase no máximo: não há espaço para o teste de +3 dB.
+Midiendo al nivel actual	Measuring at current level	Mesure au niveau actuel	Messe bei aktuellem Pegel	Medindo no nível atual
+Midiendo con {} +3 dB	Measuring with {} +3 dB	Mesure avec {} +3 dB	Messe mit {} +3 dB	Medindo com {} +3 dB
+Se cortó la conexión: la medición se canceló y quedó todo como estaba.	Connection lost: the measurement was cancelled and everything stayed as it was.	Connexion perdue : la mesure a été annulée et tout est resté comme avant.	Verbindung unterbrochen: Messung abgebrochen, alles ist wie vorher.	A conexão caiu: a medição foi cancelada e ficou tudo como estava.
+Listo. Todo volvió como estaba.	Done. Everything is back as it was.	Terminé. Tout est revenu comme avant.	Fertig. Alles ist wieder wie vorher.	Pronto. Tudo voltou como estava.
+Medición cortada: con +3 dB casi acopla en {}. Todo volvió como estaba.	Measurement stopped: at +3 dB it nearly fed back at {}. Everything is back as it was.	Mesure interrompue : à +3 dB ça accroche presque à {}. Tout est revenu comme avant.	Messung abgebrochen: Mit +3 dB fast Feedback bei {}. Alles ist wieder wie vorher.	Medição interrompida: com +3 dB quase microfonou em {}. Tudo voltou como estava.
+casi acopla con +3 dB	nearly feeds back at +3 dB	accroche presque à +3 dB	fast Feedback mit +3 dB	quase microfona com +3 dB
+pico en la sala	peak in the room	pic dans la salle	Raumresonanz	pico na sala
+Guardada como "{}".	Saved as "{}".	Enregistrée sous "{}".	Gespeichert als "{}".	Salva como "{}".
+Sala guardada: {} · {} · {}	Room saved: {} · {} · {}	Salle enregistrée : {} · {} · {}	Raum gespeichert: {} · {} · {}	Sala salva: {} · {} · {}
+VOZ 1	VOX 1	VOIX 1	GESANG 1	
+VOZ 2	VOX 2	VOIX 2	GESANG 2	
+SALA DE PRUEBA	TEST ROOM	SALLE DE TEST	TESTRAUM	SALA DE TESTE
+Sala guardada: SALA DE PRUEBA · MAIN LR	Room saved: TEST ROOM · MAIN LR	Salle enregistrée : SALLE DE TEST · MAIN LR	Raum gespeichert: TESTRAUM · MAIN LR	Sala salva: SALA DE TESTE · MAIN LR
+COMPRESOR	COMPRESSOR	COMPRESSEUR	KOMPRESSOR	COMPRESSOR
+ENVÍOS	SENDS	ENVOIS	SENDS	SENDS
+TODO	ALL	TOUT	ALLES	TUDO
+ENVÍOS AL BUS	SENDS TO BUS	ENVOIS AU BUS	SENDS ZUM BUS	SENDS PARA O BUS
+{} de {}	{} of {}		{} von {}	
+Efecto #{}	Effect #{}	Effet #{}	Effekt #{}	Efeito #{}
+PARÁM. {}	PARAM. {}	PARAM. {}	PARAM. {}	PARÂM. {}
+En iPhone/iPad se baja desde la página del Release.	On iPhone/iPad, download it from the Release page.	Sur iPhone/iPad, le téléchargement se fait depuis la page du Release.	Auf iPhone/iPad wird es über die Release-Seite geladen.	No iPhone/iPad, baixe pela página do Release.
+¿Salir del modo demo?	Exit demo mode?	Quitter le mode démo ?	Demo-Modus beenden?	Sair do modo demo?
+Se vuelve a la consola real (si está en la red).	Goes back to the real console (if it's on the network).	Retour à la console réelle (si elle est sur le réseau).	Zurück zum echten Pult (falls im Netzwerk).	Volta para a mesa real (se estiver na rede).
+Mantené apretado el candado para desbloquear	Hold the lock to unlock	Maintenez le cadenas appuyé pour déverrouiller	Schloss gedrückt halten zum Entsperren	Mantenha o cadeado pressionado para desbloquear
+Mantené apretado el candado para bloquear la pantalla	Hold the lock to lock the screen	Maintenez le cadenas appuyé pour verrouiller l'écran	Schloss gedrückt halten, um den Bildschirm zu sperren	Mantenha o cadeado pressionado para bloquear a tela
+lo que te llega	what you get	ce que vous recevez	was bei dir ankommt	o que chega pra você
+SENDS ON FADER  →  				SENDS ON FADER  →
+GUITARRA	GUITAR	GUITARE	GITARRE	
+BAJO	BASS	BASSE	BASS	BAIXO
+TECLADO L	KEYS L	CLAVIER L	KEYS L	
+TECLADO R	KEYS R	CLAVIER R	KEYS R	
+PISTA L	TRACK L	PISTE L	PLAYBACK L	BASE L
+PISTA R	TRACK R	PISTE R	PLAYBACK R	BASE R
+No se pudo leer el archivo.	Couldn't read the file.	Impossible de lire le fichier.	Datei konnte nicht gelesen werden.	Não foi possível ler o arquivo.
+O escribí la IP (XR12 / XR16 / XR18 / X32):	Or type the IP (XR12 / XR16 / XR18 / X32):	Ou saisissez l'IP (XR12 / XR16 / XR18 / X32) :	Oder gib die IP ein (XR12 / XR16 / XR18 / X32):	Ou digite o IP (XR12 / XR16 / XR18 / X32):
+BUSCAR DE NUEVO	SEARCH AGAIN	RECHERCHER À NOUVEAU	NEU SUCHEN	PROCURAR DE NOVO
+Se guarda en el dispositivo, sin internet: app Archivos → En mi iPad/iPhone → AirMix → Escenas. EXPORTAR la copia a otra carpeta. Se abre en X-Air Edit / X32-Edit.	Saved on the device, no internet needed: Files app → On My iPad/iPhone → AirMix → Escenas. EXPORT copies it to another folder. Opens in X-Air Edit / X32-Edit.	Enregistré sur l'appareil, sans internet : app Fichiers → Sur mon iPad/iPhone → AirMix → Escenas. EXPORTER en fait une copie ailleurs. S'ouvre dans X-Air Edit / X32-Edit.	Wird auf dem Gerät gespeichert, ohne Internet: App Dateien → Auf meinem iPad/iPhone → AirMix → Szenen. EXPORT kopiert sie in einen anderen Ordner. Lässt sich in X-Air Edit / X32-Edit öffnen.	Fica salvo no dispositivo, sem internet: app Arquivos → No meu iPad/iPhone → AirMix → Escenas. EXPORTAR copia para outra pasta. Abre no X-Air Edit / X32-Edit.
+ESCENAS EN EL DISPOSITIVO	SCENES ON THE DEVICE	SCÈNES SUR L'APPAREIL	SZENEN AUF DEM GERÄT	CENAS NO DISPOSITIVO
+Cargar en la consola	Load into the console	Charger dans la console	Ins Pult laden	Carregar na mesa
+Esto reemplaza la mezcla actual ({} bloques). Los links stereo y el 48V quedan como dice la escena; lo que no trae, apagado.{}\n\nAntes se verifica el formato con la consola; lo que no se pueda verificar queda como está.	This replaces the current mix ({} blocks). Stereo links and 48V are set as the scene says; anything it doesn't include is turned off.{}\n\nThe format is checked with the console first; anything that can't be checked stays as it is.	Ceci remplace le mix actuel ({} blocs). Les links stéréo et le 48V suivent la scène ; ce qu'elle ne contient pas est coupé.{}\n\nAvant, le format est vérifié avec la console ; ce qui ne peut pas être vérifié reste tel quel.	Das ersetzt den aktuellen Mix ({} Blöcke). Stereo-Links und 48V werden wie in der Szene gesetzt; was fehlt, bleibt aus.{}\n\nVorher wird das Format mit dem Pult geprüft; was nicht geprüft werden kann, bleibt unverändert.	Isto substitui a mixagem atual ({} blocos). Os links stereo e o 48V ficam como diz a cena; o que ela não trouxer, desligado.{}\n\nAntes, o formato é verificado com a mesa; o que não puder ser verificado fica como está.
+¿Borrar {}?	Delete {}?	Supprimer {} ?	{} löschen?	Apagar {}?
+Creada por Joaquín Nachman · 2026	Created by Joaquín Nachman · 2026	Créée par Joaquín Nachman · 2026	Erstellt von Joaquín Nachman · 2026	Criado por Joaquín Nachman · 2026
+Errores y sugerencias: joaquinnachman@gmail.com	Bugs and suggestions: joaquinnachman@gmail.com	Bugs et suggestions : joaquinnachman@gmail.com	Fehler und Vorschläge: joaquinnachman@gmail.com	Erros e sugestões: joaquinnachman@gmail.com
+App independiente, compatible con consolas Behringer X Air y X32. No está afiliada a Behringer ni a Music Tribe.	Independent app, compatible with Behringer X Air and X32 consoles. Not affiliated with Behringer or Music Tribe.	App indépendante, compatible avec les consoles Behringer X Air et X32. Non affiliée à Behringer ni à Music Tribe.	Unabhängige App, kompatibel mit Behringer X Air und X32 Pulten. Nicht mit Behringer oder Music Tribe verbunden.	App independente, compatível com mesas Behringer X Air e X32. Não é afiliado à Behringer nem à Music Tribe.
+▶ VER TUTORIAL	▶ VIEW TUTORIAL	▶ VOIR TUTORIEL	▶ TUTORIAL	
+todas las funciones, paso a paso	every feature, step by step	toutes les fonctions, pas à pas	alle Funktionen, Schritt für Schritt	todas as funções, passo a passo
+★ VER NOVEDADES	★ WHAT'S NEW	★ NOUVEAUTÉS	★ NEUIGKEITEN	★ VER NOVIDADES
+lo nuevo de la {}	what's new in {}	les nouveautés de la {}	Neu in {}	as novidades da {}
+VER VERSIÓN NUEVA ({})	SEE NEW VERSION ({})	VOIR NOUVELLE VERSION ({})	NEUE VERSION ({})	VER VERSÃO NOVA ({})
+SIN DELAY	NO DELAY	SANS DELAY	KEIN DELAY	SEM DELAY
+LISTO	DONE	OK	FERTIG	PRONTO
+Abrí otra tira del mismo tipo y tocá 📋 → Pegar.	Open another strip of the same type and tap 📋 → Paste.	Ouvrez une autre tranche du même type et touchez 📋 → Coller.	Öffne einen anderen Kanalzug desselben Typs und tippe 📋 → Einfügen.	Abra outro canal do mesmo tipo e toque 📋 → Colar.
+Copiar 	Copy 	Copier 	Kopieren 	Copiar
+Pegar {} en {}	Paste {} into {}	Coller {} sur {}	{} in {} einfügen	Colar {} em {}
+✓ Pegado en {}	✓ Pasted into {}	✓ Collé sur {}	✓ Eingefügt in {}	✓ Colado em {}
+Reemplaza lo que tiene ahora (no se tocan nombre, entrada, GAIN ni 48V).	Replaces what it has now (name, input, GAIN and 48V are not touched).	Remplace ses réglages actuels (le nom, l'entrée, le GAIN et le 48V ne sont pas touchés).	Ersetzt die aktuellen Einstellungen (Name, Eingang, GAIN und 48V bleiben).	Substitui o que ele tem agora (não mexe em nome, entrada, GAIN nem 48V).
+Cargar en {}	Load into {}	Charger sur {}	In {} laden	Carregar em {}
+PEGAR	PASTE	COLLER	EINFÜGEN	COLAR
+Pegar en {} tiras	Paste into {} strips	Coller sur {} tranches	In {} Kanalzüge einfügen	Colar em {} canais
+Reemplaza lo que tienen ahora (no se tocan nombre, entrada, GAIN ni 48V).	Replaces what they have now (name, input, GAIN and 48V are not touched).	Remplace leurs réglages actuels (le nom, l'entrée, le GAIN et le 48V ne sont pas touchés).	Ersetzt die aktuellen Einstellungen (Name, Eingang, GAIN und 48V bleiben).	Substitui o que eles têm agora (não mexe em nome, entrada, GAIN nem 48V).
+La consola no confirmó el nombre	The console didn't confirm the name	La console n'a pas confirmé le nom	Das Pult hat den Namen nicht bestätigt	A mesa não confirmou o nome
+Revisá la conexión y tocá OK de nuevo.	Check the connection and tap OK again.	Vérifiez la connexion et touchez OK à nouveau.	Prüfe die Verbindung und tippe nochmal auf OK.	Verifique a conexão e toque OK de novo.
+Fuente: {}	Source: {}	Source : {}	Quelle: {}	Fonte: {}
+¿Poner el EQ plano?	Flatten the EQ?	Remettre l'EQ à plat ?	EQ auf linear setzen?	Deixar o EQ flat?
+Todas las bandas vuelven a 0 dB con su tipo, frecuencia y Q de fábrica.	All bands go back to 0 dB with their factory type, frequency and Q.	Toutes les bandes reviennent à 0 dB avec leur type, fréquence et Q d'usine.	Alle Bänder gehen auf 0 dB mit Werks-Typ, -Frequenz und -Q zurück.	Todas as bandas voltam a 0 dB com tipo, frequência e Q de fábrica.
+EFECTO  ▾	EFFECT  ▾	EFFET  ▾	EFFEKT  ▾	EFEITO  ▾
+ACOPLE %.1fk	FEEDBACK %.1fk	LARSEN %.1fk	FEEDBACK %.1fk	MICROFONIA %.1fk
+ACOPLE %.0f	FEEDBACK %.0f	LARSEN %.0f	FEEDBACK %.0f	MICROFONIA %.0f
+Usalo a volumen moderado, con los micrófonos en su lugar de show. No hace falta conectar nada. Al terminar, todo vuelve como estaba.	Use it at moderate volume, with the mics in their show positions. No need to connect anything. When done, everything goes back to how it was.	À utiliser à volume modéré, avec les micros à leur place de concert. Rien à brancher. À la fin, tout revient comme avant.	Bei moderater Lautstärke nutzen, mit den Mikros an ihrer Show-Position. Nichts muss angeschlossen werden. Danach ist alles wieder wie vorher.	Use em volume moderado, com os microfones na posição do show. Não precisa conectar nada. Ao terminar, tudo volta como estava.
+Sale por el parlante del iPad/iPhone: apoyalo cerca de los micrófonos y subí el volumen hasta que se escuche claro, sin exagerar.	It plays from the iPad/iPhone speaker: place it near the mics and turn up the volume until it's clearly audible, without overdoing it.	Sort par le haut-parleur de l'iPad/iPhone : posez-le près des micros et montez le volume jusqu'à l'entendre clairement, sans exagérer.	Kommt aus dem Lautsprecher des iPad/iPhone: Leg es nah an die Mikros und dreh die Lautstärke auf, bis es klar zu hören ist, ohne zu übertreiben.	Sai pelo alto-falante do iPad/iPhone: apoie-o perto dos microfones e aumente o volume até ouvir com clareza, sem exagerar.
+¿Cortar {} en el EQ de {}?	Cut {} in the EQ of {}?	Couper {} dans l'EQ de {} ?	{} im EQ von {} absenken?	Cortar {} no EQ de {}?
+PEQ -6 dB, Q 8 en una banda libre (si ya hay un corte cerca, lo baja 3 dB más).	PEQ -6 dB, Q 8 on a free band (if there's already a cut nearby, it lowers it 3 dB more).	PEQ -6 dB, Q 8 sur une bande libre (s'il y a déjà une coupure proche, elle baisse de 3 dB de plus).	PEQ -6 dB, Q 8 in einem freien Band (gibt es schon einen Cut in der Nähe, wird er um weitere 3 dB abgesenkt).	PEQ -6 dB, Q 8 numa banda livre (se já houver um corte perto, abaixa mais 3 dB).
+sin riesgos marcados	no risks flagged	aucun risque détecté	keine Risiken markiert	sem riscos marcados
+{} alertas	{} alerts	{} alertes	{} Warnungen	
+Conectando…	Connecting…	Connexion…	Verbinde…	
+Conectá el dispositivo al wifi de la consola\no al mismo router que la consola.	Connect the device to the console's Wi-Fi\nor to the same router as the console.	Connectez l'appareil au wifi de la console\nou au même routeur que la console.	Verbinde das Gerät mit dem WLAN des Pults\noder mit demselben Router wie das Pult.	Conecte o dispositivo ao wi-fi da mesa\nou ao mesmo roteador da mesa.
+No responde. ¿El dispositivo está en el wifi de la consola?	No response. Is the device on the console's Wi-Fi?	Pas de réponse. L'appareil est-il sur le wifi de la console ?	Keine Antwort. Ist das Gerät im WLAN des Pults?	Não responde. O dispositivo está no wi-fi da mesa?
+Sin conexión con la consola.	No connection to the console.	Pas de connexion avec la console.	Keine Verbindung zum Pult.	Sem conexão com a mesa.
+Leyendo consola… {} / {}	Reading console… {} / {}	Lecture de la console… {} / {}	Lese Pult… {} / {}	Lendo mesa… {} / {}
+La consola no respondió. No se guardó nada.	The console didn't respond. Nothing was saved.	La console n'a pas répondu. Rien n'a été enregistré.	Das Pult hat nicht geantwortet. Nichts wurde gespeichert.	A mesa não respondeu. Nada foi salvo.
+Escena leída: {} bloques. Elegí dónde guardarla.	Scene read: {} blocks. Choose where to save it.	Scène lue : {} blocs. Choisissez où l'enregistrer.	Szene gelesen: {} Blöcke. Wähle, wo sie gespeichert wird.	Cena lida: {} blocos. Escolha onde salvá-la.
+Verificando formato con la consola…	Checking format with the console…	Vérification du format avec la console…	Prüfe Format mit dem Pult…	Verificando formato com a mesa…
+No se pudo verificar el formato con esta consola. No se cargó nada.	Couldn't verify the format with this console. Nothing was loaded.	Impossible de vérifier le format avec cette console. Rien n'a été chargé.	Format konnte mit diesem Pult nicht geprüft werden. Nichts wurde geladen.	Não foi possível verificar o formato com esta mesa. Nada foi carregado.
+Cargando… {} / {}	Loading… {} / {}	Chargement… {} / {}	Lade… {} / {}	Carregando… {} / {}
+✓ Escena "{}" cargada: {} parámetros.{}	✓ Scene "{}" loaded: {} parameters.{}	✓ Scène "{}" chargée : {} paramètres.{}	✓ Szene "{}" geladen: {} Parameter.{}	✓ Cena "{}" carregada: {} parâmetros.{}
+✓ Escena leída ({} bloques) y guardada en el dispositivo: Archivos → En mi iPad/iPhone → AirMix → Escenas → "{}".	✓ Scene read ({} blocks) and saved on the device: Files → On My iPad/iPhone → AirMix → Escenas → "{}".	✓ Scène lue ({} blocs) et enregistrée sur l'appareil : Fichiers → Sur mon iPad/iPhone → AirMix → Escenas → "{}".	✓ Szene gelesen ({} Blöcke) und auf dem Gerät gespeichert: Dateien → Auf meinem iPad/iPhone → AirMix → Szenen → "{}".	✓ Cena lida ({} blocos) e salva no dispositivo: Arquivos → No meu iPad/iPhone → AirMix → Escenas → "{}".
+VELOCIDAD	SPEED	VITESSE	SPEED	VELOCIDADE
+SEMITONOS	SEMITONES	DEMI-TONS	HALBTÖNE	SEMITONS
+A SEMITONOS	A SEMITONES	A DEMI-TONS	A HALBTÖNE	A SEMITONS
+B SEMITONOS	B SEMITONES	B DEMI-TONS	B HALBTÖNE	B SEMITONS

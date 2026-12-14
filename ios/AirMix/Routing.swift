@@ -49,7 +49,7 @@ struct RoutingView: View {
         VStack(spacing: 0) {
             HStack(spacing: 12) {
                 Pill(text: "‹  VOLVER", style: .outline, size: 16) { onBack() }.frame(width: 120, height: 42)
-                Text("⇄  RUTEO  ·  \(c.model)").font(bf(22)).foregroundColor(C.text).lineLimit(1).minimumScaleFactor(0.6)
+                Text(L("⇄  RUTEO  ·  \(c.model)")).font(bf(22)).foregroundColor(C.text).lineLimit(1).minimumScaleFactor(0.6)
                 Spacer()
             }
             .padding(.horizontal, 10)
@@ -57,7 +57,7 @@ struct RoutingView: View {
             .background(C.panel)
             ScrollView(small ? [.vertical, .horizontal] : .vertical) {
                 VStack(alignment: .leading, spacing: 14) {
-                    Text("Cambiar un ruteo en pleno show puede dejar algo sin sonido: revisalo antes de tocar.")
+                    Text(L("Cambiar un ruteo en pleno show puede dejar algo sin sonido: revisalo antes de tocar."))
                         .font(bf(small ? 12 : 14)).foregroundColor(C.yellow)
                     if c.isX32 { x32 } else { xair }
                 }

@@ -75,7 +75,7 @@ object Routing {
     private fun Context.stripRow(s: Strip): LinearLayout {
         val r = row()
         val name = label(s.title, 15f, Sector.of(s.kind), Gravity.START or Gravity.CENTER_VERTICAL)
-        name.bind(s.nameAddr) { v -> val n = v.toString(); name.text = if (n.isEmpty()) s.title else "${s.title} · $n" }
+        name.bind(s.nameAddr) { v -> val n = v.toString(); name.text = if (n.isEmpty()) s.title else T("${s.title} · $n") }
         name.fitOneLine(10)
         r.addView(name, lp(dp(sz(210, 170)), dp(52)))
         return r

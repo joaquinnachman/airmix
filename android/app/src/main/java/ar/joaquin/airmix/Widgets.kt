@@ -292,7 +292,7 @@ class KnobView(ctx: Context, private val spec: Spec) : View(ctx) {
         val tx = cx + r + dpf(16f)
         p.textSize = dpf(12f)
         p.color = C.TEXT_DIM
-        c.drawText(spec.label, tx, cy - dpf(6f), p)
+        c.drawText(Lang.t(spec.label), tx, cy - dpf(6f), p)
         p.textSize = dpf(17f)
         p.color = C.TEXT
         c.drawText(valueText(), tx, cy + dpf(15f), p)

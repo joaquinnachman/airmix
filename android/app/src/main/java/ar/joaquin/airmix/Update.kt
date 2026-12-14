@@ -63,8 +63,8 @@ object Updater {
                 if (act.isFinishing) return@post
                 val mine = installed(act)
                 when {
-                    r == null -> if (manual) Toast.makeText(act, "No se pudo buscar: ¿hay internet?", Toast.LENGTH_LONG).show()
-                    r.build <= mine -> if (manual) Toast.makeText(act, "Estás al día (build $mine)", Toast.LENGTH_SHORT).show()
+                    r == null -> if (manual) Toast.makeText(act, T("No se pudo buscar: ¿hay internet?"), Toast.LENGTH_LONG).show()
+                    r.build <= mine -> if (manual) Toast.makeText(act, T("Estás al día (build $mine)"), Toast.LENGTH_SHORT).show()
                     !manual && r.build == offered -> {}
                     // En show (conectado / candado): se vuelve a probar la próxima vez que se abra la app.
                     !manual && !canShow() -> lastCheck = 0
@@ -104,10 +104,10 @@ object Updater {
         val ver = Regex("""AirMix\s+([0-9.]+)""").find(r.title)?.groupValues?.get(1) ?: "build ${r.build}"
         val notes = r.notes.lines().firstOrNull { it.isNotBlank() }?.take(300).orEmpty()
         AlertDialog.Builder(act, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-            .setTitle("Hay una versión nueva de AirMix ($ver)")
-            .setMessage((if (notes.isNotEmpty()) "$notes\n\n" else "") + "Se baja de GitHub y se instala encima: no se pierde nada.")
-            .setPositiveButton("ACTUALIZAR") { _, _ -> if (r.apkUrl != null) download(act, r) else openPage(act, r.page) }
-            .setNegativeButton("Más tarde", null)
+            .setTitle(T("Hay una versión nueva de AirMix ($ver)"))
+            .setMessage((if (notes.isNotEmpty()) T("$notes\n\n") else "") + T("Se baja de GitHub y se instala encima: no se pierde nada."))
+            .setPositiveButton(T("ACTUALIZAR")) { _, _ -> if (r.apkUrl != null) download(act, r) else openPage(act, r.page) }
+            .setNegativeButton(T("Más tarde"), null)
             .show()
     }
 
@@ -119,7 +119,7 @@ object Updater {
 
     private fun download(act: Activity, r: Release) {
         val dlg = AlertDialog.Builder(act, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-            .setTitle("Bajando AirMix…")
+            .setTitle(T("Bajando AirMix…"))
             .setMessage("0 %")
             .setCancelable(false)
             .show()
@@ -149,7 +149,7 @@ object Updater {
                                 val pct = (done * 100 / total).toInt()
                                 if (pct != lastPct) {
                                     lastPct = pct
-                                    main.post { dlg.setMessage("$pct %") }
+                                    main.post { dlg.setMessage(T("$pct %")) }
                                 }
                             }
                         }
@@ -160,7 +160,7 @@ object Updater {
             } catch (_: Exception) {}
             main.post {
                 dlg.dismiss()
-                if (ok) install(act) else Toast.makeText(act, "No se pudo bajar la actualización. Probá de nuevo con internet.", Toast.LENGTH_LONG).show()
+                if (ok) install(act) else Toast.makeText(act, T("No se pudo bajar la actualización. Probá de nuevo con internet."), Toast.LENGTH_LONG).show()
             }
         }.start()
     }
@@ -168,7 +168,7 @@ object Updater {
     private fun install(act: Activity) {
         if (Build.VERSION.SDK_INT >= 26 && !act.packageManager.canRequestPackageInstalls()) {
             // Primera vez: Android pide permitir "instalar apps de esta fuente".
-            Toast.makeText(act, "Habilitá \"Permitir de esta fuente\" para AirMix y tocá ACTUALIZAR de nuevo.", Toast.LENGTH_LONG).show()
+            Toast.makeText(act, T("Habilitá \"Permitir de esta fuente\" para AirMix y tocá ACTUALIZAR de nuevo."), Toast.LENGTH_LONG).show()
             offered = -1
             try {
                 act.startActivity(Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + act.packageName)))
@@ -180,7 +180,7 @@ object Updater {
             .setDataAndType(uri, "application/vnd.android.package-archive")
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
         try { act.startActivity(i) } catch (_: Exception) {
-            Toast.makeText(act, "No se pudo abrir el instalador.", Toast.LENGTH_LONG).show()
+            Toast.makeText(act, T("No se pudo abrir el instalador."), Toast.LENGTH_LONG).show()
         }
     }
 }

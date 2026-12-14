@@ -470,7 +470,7 @@ class GuideOverlay(ctx: Context) : FrameLayout(ctx) {
     // ------------------------------------------------------------------ tarjetas
 
     private fun txt(s: String, sp: Float, color: Int, bold: Boolean = true, lines: Int = 1): TextView = TextView(context).apply {
-        text = s
+        text = Lang.t(s)
         setTextSize(TypedValue.COMPLEX_UNIT_SP, sp)
         setTextColor(color)
         typeface = if (bold) FONT else FONT_MEDIUM

@@ -104,7 +104,7 @@ struct Pill: View {
 
     var body: some View {
         Button(action: action) {
-            Text(text)
+            Text(L(text))
                 .font(bf(size))
                 .multilineTextAlignment(.center)
                 .lineLimit(2)
@@ -192,12 +192,12 @@ struct ListSelector: View {
     var body: some View {
         Menu {
             ForEach(Array(options.enumerated()), id: \.offset) { i, o in
-                Button(o) { Store.shared.set(p.address, .i(Int32(i))) }
+                Button(L(o)) { Store.shared.set(p.address, .i(Int32(i))) }
             }
         } label: {
             VStack(alignment: .leading, spacing: 2) {
-                Text("\(title)  ▾").font(bf(12)).foregroundColor(C.dim)
-                Text(p.int.flatMap { $0 >= 0 && $0 < options.count ? options[$0] : nil } ?? "—").font(bf(16)).foregroundColor(C.text)
+                Text(L("\(L(title))  ▾")).font(bf(12)).foregroundColor(C.dim)
+                Text(p.int.flatMap { $0 >= 0 && $0 < options.count ? L(options[$0]) : nil } ?? "—").font(bf(16)).foregroundColor(C.text)
             }
             .padding(.horizontal, 14)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
@@ -273,7 +273,7 @@ struct Card<Content: View>: View {
     @ViewBuilder let content: () -> Content
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(title).font(bf(12)).kerning(1.4).foregroundColor(C.dim)
+            Text(L(title)).font(bf(12)).kerning(1.4).foregroundColor(C.dim)
             content()
         }
         .padding(16)

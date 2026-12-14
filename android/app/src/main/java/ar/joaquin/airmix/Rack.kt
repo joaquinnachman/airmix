@@ -248,7 +248,7 @@ class RackKnobView(ctx: Context, private val spec: Spec, private val accent: Int
         p.textAlign = Paint.Align.CENTER
         p.textSize = dpf(10.5f)
         p.color = look?.label ?: C.TEXT_DIM
-        var lbl = spec.label
+        var lbl = Lang.t(spec.label)
         while (lbl.length > 3 && p.measureText(lbl) > w - dpf(4f)) lbl = lbl.dropLast(1)
         c.drawText(lbl, w / 2f, dpf(12f), p)
 
@@ -317,35 +317,35 @@ fun Context.rackLcd(text: String, sp: Float): TextView {
 object Rack {
     private fun presetMenu(ctx: Context, anchor: View, n: Int) {
         val pm = PopupMenu(ctx, anchor)
-        pm.menu.add(0, 0, 0, "★ Guardar FX $n como preset…")
+        pm.menu.add(0, 0, 0, T("★ Guardar FX $n como preset…"))
         val list = Presets.fxPresets(ctx).filter { it.type in Fx.typeOptions(n).indices }
-        list.forEachIndexed { i, p -> pm.menu.add(1, 100 + i, 100 + i, "Cargar: ${p.name}  ·  ${p.kind}") }
-        if (list.isNotEmpty()) pm.menu.add(2, 1, 999, "Borrar un preset…")
+        list.forEachIndexed { i, p -> pm.menu.add(1, 100 + i, 100 + i, T("Cargar: ${p.name}  ·  ${p.kind}")) }
+        if (list.isNotEmpty()) pm.menu.add(2, 1, 999, T("Borrar un preset…"))
         pm.setOnMenuItemClickListener { item ->
             when {
                 item.itemId == 0 -> {
                     val edit = android.widget.EditText(ctx)
                     edit.setTextColor(android.graphics.Color.WHITE)
-                    edit.hint = "Ej.: REVERB VOZ"
+                    edit.hint = T("Ej.: REVERB VOZ")
                     edit.setSingleLine()
                     edit.filters = arrayOf(android.text.InputFilter.LengthFilter(32))
                     android.app.AlertDialog.Builder(ctx, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                        .setTitle("Guardar FX $n como preset")
+                        .setTitle(T("Guardar FX $n como preset"))
                         .setView(edit)
-                        .setPositiveButton("Guardar") { _, _ ->
+                        .setPositiveButton(T("Guardar")) { _, _ ->
                             val name = edit.text.toString().trim().ifEmpty { "FX $n" }
                             Presets.saveFx(ctx, n, name) { k ->
-                                android.widget.Toast.makeText(ctx, if (k > 0) "★ Preset \"$name\" guardado" else "No se pudo leer el efecto: ¿está conectada la consola?", android.widget.Toast.LENGTH_SHORT).show()
+                                android.widget.Toast.makeText(ctx, if (k > 0) T("★ Preset \"$name\" guardado") else T("No se pudo leer el efecto: ¿está conectada la consola?"), android.widget.Toast.LENGTH_SHORT).show()
                             }
                         }
-                        .setNegativeButton("Cancelar", null)
+                        .setNegativeButton(T("Cancelar"), null)
                         .show()
                 }
                 item.itemId == 1 -> {
                     android.app.AlertDialog.Builder(ctx, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                        .setTitle("Borrar preset")
+                        .setTitle(T("Borrar preset"))
                         .setItems(list.map { it.name }.toTypedArray()) { _, i -> Presets.deleteFx(ctx, list[i]) }
-                        .setNegativeButton("Cancelar", null)
+                        .setNegativeButton(T("Cancelar"), null)
                         .show()
                 }
                 item.itemId >= 100 -> {
@@ -356,7 +356,7 @@ object Rack {
                         for (k in 1..64) App.store.forget("/fx/$n/par/${Fmt.two(k)}")
                         for (k in 1..16) App.client?.query("/fx/$n/par/${Fmt.two(k)}")
                     }, 900)
-                    android.widget.Toast.makeText(ctx, "✓ FX $n: ${p.name}", android.widget.Toast.LENGTH_SHORT).show()
+                    android.widget.Toast.makeText(ctx, T("✓ FX $n: ${p.name}"), android.widget.Toast.LENGTH_SHORT).show()
                 }
             }
             true
@@ -398,7 +398,7 @@ object Rack {
             face.look = lk
             lcd.setTextColor(lk.lcdText)
             lcd.background = rounded(lk.lcdBg, 6, lk.lcdEdge)
-            head.text = "FX $n  ·  ${lk.tag}"
+            head.text = T("FX $n  ·  ${lk.tag}")
             head.setTextColor(lk.accent)
         }
         lcd.setOnClickListener {

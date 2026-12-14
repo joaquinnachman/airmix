@@ -193,7 +193,7 @@ struct KnobView: View {
             }
             .frame(width: 52, height: 52)
             VStack(alignment: .leading, spacing: 2) {
-                Text(spec.label).font(bf(12)).foregroundColor(C.dim)
+                Text(L(spec.label)).font(bf(12)).foregroundColor(C.dim)
                 Text(text).font(bf(16)).foregroundColor(C.text).lineLimit(1).minimumScaleFactor(0.7)
             }
             Spacer(minLength: 0)
@@ -610,7 +610,7 @@ struct EqGraphView: View {
                 for db in stride(from: -15, through: 15, by: 5) {
                     let y = yDb(Float(db))
                     ctx.fill(Path(CGRect(x: r.minX, y: y, width: r.width, height: 1)), with: .color(C.grid))
-                    ctx.draw(Text("\(db)").font(bf(10)).foregroundColor(C.dim), at: CGPoint(x: r.minX - 5, y: y), anchor: .trailing)
+                    ctx.draw(Text(L("\(db)")).font(bf(10)).foregroundColor(C.dim), at: CGPoint(x: r.minX - 5, y: y), anchor: .trailing)
                 }
                 // curva
                 let eqOn = i("\(p)/eq/on", 0) != 0
@@ -801,7 +801,7 @@ struct GrMeterView: View {
                 let top: CGFloat = 22
                 let bot = size.height - 22
                 let x = size.width / 2
-                ctx.draw(Text("GR").font(bf(12)).foregroundColor(C.dim), at: CGPoint(x: x, y: 9))
+                ctx.draw(Text(L("GR")).font(bf(12)).foregroundColor(C.dim), at: CGPoint(x: x, y: 9))
                 ctx.fill(Path(roundedRect: CGRect(x: x - 9, y: top, width: 18, height: bot - top), cornerRadius: 4), with: .color(C.meterBg))
                 if v > 0.2 {
                     ctx.fill(Path(roundedRect: CGRect(x: x - 9, y: top, width: 18, height: (bot - top) * CGFloat(v / GrMeterView.maxDb)), cornerRadius: 4), with: .color(color))
@@ -810,7 +810,7 @@ struct GrMeterView: View {
                     let y = top + (bot - top) * CGFloat(d) / 24
                     ctx.fill(Path(CGRect(x: x - 13, y: y - 0.5, width: 3, height: 1)), with: .color(C.tick))
                 }
-                ctx.draw(Text("-\(Int(v))").font(bf(12)).foregroundColor(v > 0.2 ? color : C.dim), at: CGPoint(x: x, y: size.height - 9))
+                ctx.draw(Text(L("-\(Int(v))")).font(bf(12)).foregroundColor(v > 0.2 ? color : C.dim), at: CGPoint(x: x, y: size.height - 9))
             }
         }
         .onAppear { Core.shared.client.setGr(true) }

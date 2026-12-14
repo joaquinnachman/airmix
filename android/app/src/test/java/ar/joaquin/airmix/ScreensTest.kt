@@ -115,6 +115,19 @@ class ScreensTest {
         }
         act.debugScreen("sin-guia")
         idle()
+        // 0.7.0: la app en inglés (MEZCLA, ESCENAS, detalle y EFECTOS) y vuelta a castellano.
+        act.debugScreen("ingles")
+        idle()
+        shoot(act, "$prefix-31-ingles-mezcla")
+        for ((i, name) in listOf("escenas", "main-config", "efectos", "ruteo").withIndex()) {
+            act.debugScreen(name)
+            idle()
+            shoot(act, "$prefix-${32 + i}-ingles-$name")
+        }
+        act.debugScreen("castellano")
+        idle()
+        act.debugScreen("sin-guia")
+        idle()
         Mode.musicianBus = 0
         // Deja el modo demo apagado para la próxima prueba (celular / tablet comparten el proceso).
         if (Demo.on) Demo.stop()

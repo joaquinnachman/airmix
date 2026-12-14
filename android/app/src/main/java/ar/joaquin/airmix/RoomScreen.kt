@@ -137,7 +137,7 @@ object RoomScreen {
         left.addView(placeRow, lp(MATCH, WRAP).m(t = dp(sz(8, 6))))
         saveBtn.setOnClickListener {
             if (Room.running) return@setOnClickListener
-            if (Room.result == null) Toast.makeText(ctx, "Primero medí (o abrí una sala guardada).", Toast.LENGTH_SHORT).show()
+            if (Room.result == null) Toast.makeText(ctx, T("Primero medí (o abrí una sala guardada)."), Toast.LENGTH_SHORT).show()
             else askPlace(ctx, prefs)
         }
         listBtn.setOnClickListener { if (!Room.running) showSaved(ctx, prefs) }
@@ -166,13 +166,13 @@ object RoomScreen {
         root.addView(right, lp(0, MATCH, 1f).m(l = dp(sz(14, 8))))
 
         val refresh = {
-            measure.text = if (Room.running) "CANCELAR" else "MEDIR"
+            measure.text = if (Room.running) T("CANCELAR") else T("MEDIR")
             measure.active = !Room.running
             test.active = PinkNoise.isOn
             val res = Room.result
-            status.text = Room.status.ifEmpty {
+            status.text = T(Room.status.ifEmpty {
                 if (res == null) "Elegí micrófonos y salida, poné el ruido rosa y tocá MEDIR (tarda ~5 s por micrófono)." else ""
-            }
+            })
             status.setTextColor(if (Room.running) C.SENDS else C.TEXT)
             graph.invalidate()
             alerts.removeAllViews()
@@ -225,19 +225,19 @@ object RoomScreen {
         val name = android.widget.EditText(ctx)
         name.setTextColor(C.TEXT)
         name.setHintTextColor(C.TICK)
-        name.hint = "Nombre de la sala (ej.: Teatro, bar, fiesta…)"
+        name.hint = T("Nombre de la sala (ej.: Teatro, bar, fiesta…)")
         name.setSingleLine()
         name.setText(Room.result?.place ?: "")
         box.addView(name, lp(MATCH, WRAP))
         AlertDialog.Builder(ctx, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-            .setTitle("Guardar sala")
-            .setMessage("Se guarda en el dispositivo el resultado que está en pantalla. Si ya hay una sala con ese nombre, se reemplaza.")
+            .setTitle(T("Guardar sala"))
+            .setMessage(T("Se guarda en el dispositivo el resultado que está en pantalla. Si ya hay una sala con ese nombre, se reemplaza."))
             .setView(box)
-            .setPositiveButton("Guardar") { _, _ ->
+            .setPositiveButton(T("Guardar")) { _, _ ->
                 val ok = Room.save(prefs, name.text.toString())
-                Toast.makeText(ctx, if (ok) "✓ Sala guardada" else "Poné un nombre para la sala", Toast.LENGTH_SHORT).show()
+                Toast.makeText(ctx, if (ok) T("✓ Sala guardada") else T("Poné un nombre para la sala"), Toast.LENGTH_SHORT).show()
             }
-            .setNegativeButton("Cancelar", null)
+            .setNegativeButton(T("Cancelar"), null)
             .show()
         Unit
     }
@@ -245,38 +245,38 @@ object RoomScreen {
     private fun showSaved(ctx: Context, prefs: android.content.SharedPreferences) {
         val list = Room.saved(prefs)
         if (list.isEmpty()) {
-            Toast.makeText(ctx, "Todavía no hay salas guardadas: medí y tocá GUARDAR SALA.", Toast.LENGTH_LONG).show()
+            Toast.makeText(ctx, T("Todavía no hay salas guardadas: medí y tocá GUARDAR SALA."), Toast.LENGTH_LONG).show()
             return
         }
         val df = java.text.SimpleDateFormat("dd/MM/yyyy", java.util.Locale.US)
         val labels = list.map { "${it.place}  ·  ${df.format(java.util.Date(it.at))}  ·  ${it.outName}" }.toTypedArray()
         AlertDialog.Builder(ctx, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-            .setTitle("Salas guardadas")
+            .setTitle(T("Salas guardadas"))
             .setItems(labels) { _, i ->
                 val r = list[i]
                 AlertDialog.Builder(ctx, android.R.style.Theme_DeviceDefault_Dialog_Alert)
                     .setTitle(r.place)
                     .setMessage("${df.format(java.util.Date(r.at))} · ${r.outName} · ${if (r.alerts.isEmpty()) "sin riesgos marcados" else "${r.alerts.size} alertas"}")
-                    .setPositiveButton("Ver") { _, _ -> Room.show(r) }
-                    .setNeutralButton("Borrar") { _, _ ->
+                    .setPositiveButton(T("Ver")) { _, _ -> Room.show(r) }
+                    .setNeutralButton(T("Borrar")) { _, _ ->
                         AlertDialog.Builder(ctx, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                            .setMessage("¿Borrar la sala \"${r.place}\"?")
-                            .setPositiveButton("Borrar") { _, _ -> Room.delete(prefs, r.place) }
-                            .setNegativeButton("Cancelar", null)
+                            .setMessage(T("¿Borrar la sala \"${r.place}\"?"))
+                            .setPositiveButton(T("Borrar")) { _, _ -> Room.delete(prefs, r.place) }
+                            .setNegativeButton(T("Cancelar"), null)
                             .show()
                     }
-                    .setNegativeButton("Cerrar", null)
+                    .setNegativeButton(T("Cerrar"), null)
                     .show()
             }
-            .setNegativeButton("Cerrar", null)
+            .setNegativeButton(T("Cerrar"), null)
             .show()
     }
 
     private fun confirmCut(ctx: Context, res: Room.Result, a: Room.Alert) {
         val out = Room.outStrip(res.outBus)
         AlertDialog.Builder(ctx, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-            .setMessage("¿Cortar ${Fmt.hz(a.hz)} en el EQ de ${res.outName}?\nPEQ -6 dB, Q 8 en una banda libre (si ya hay un corte cerca, lo baja 3 dB más).")
-            .setPositiveButton("OK") { _, _ ->
+            .setMessage(T("¿Cortar ${Fmt.hz(a.hz)} en el EQ de ${res.outName}?\nPEQ -6 dB, Q 8 en una banda libre (si ya hay un corte cerca, lo baja 3 dB más)."))
+            .setPositiveButton(T("OK")) { _, _ ->
                 val band = Panels.cutFeedback(out.prefix, 6, a.hz)
                 Toast.makeText(
                     ctx,
@@ -285,7 +285,7 @@ object RoomScreen {
                     Toast.LENGTH_LONG
                 ).show()
             }
-            .setNegativeButton("Cancelar", null)
+            .setNegativeButton(T("Cancelar"), null)
             .show()
     }
 }

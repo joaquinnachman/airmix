@@ -51,7 +51,10 @@ class Console(
 
 enum class Kind { CH, AUX, RTN, BUS, MTX, FXSEND, LR, DCA }
 
-enum class Section(val label: String) { CONFIG("CONFIG"), GATE("GATE"), DYN("DYN"), EQ("EQ"), SENDS("ENVÍOS") }
+enum class Section(private val raw: String) {
+    CONFIG("CONFIG"), GATE("GATE"), DYN("DYN"), EQ("EQ"), SENDS("ENVÍOS");
+    val label: String get() = Lang.t(raw)
+}
 
 /** Destino de "sends on fader": Main, un bus o un FX. */
 data class SendTarget(val bus: Int = 0, val fx: Int = 0) {

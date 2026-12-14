@@ -98,7 +98,7 @@ fun LinearLayout.LayoutParams.m(l: Int = 0, t: Int = 0, r: Int = 0, b: Int = 0):
 
 fun Context.label(s: String, sp: Float, color: Int = C.TEXT, gravity: Int = Gravity.CENTER): TextView =
     TextView(this).apply {
-        text = s
+        text = Lang.t(s)
         setTextSize(TypedValue.COMPLEX_UNIT_SP, sp)
         setTextColor(color)
         typeface = FONT
@@ -166,7 +166,7 @@ open class Btn(ctx: Context, label: String, private val style: BtnStyle = BtnSty
     private val strokeW = ctx.dp(1)
 
     init {
-        text = label
+        text = Lang.t(label)
         setTextSize(TypedValue.COMPLEX_UNIT_SP, sp)
         typeface = FONT
         gravity = Gravity.CENTER
@@ -256,7 +256,9 @@ fun Context.choice(addr: String, labels: List<String>): LinearLayout {
 }
 
 /** Selector de lista. */
-fun Context.selector(title: String, addr: String, options: List<String>): Btn {
+fun Context.selector(title0: String, addr: String, options0: List<String>): Btn {
+    val title = Lang.t(title0)
+    val options = options0.map { Lang.t(it) }
     val b = Btn(this, "$title\n—", BtnStyle.LIGHT, 16f)
     b.maxLines = 2
     b.gravity = Gravity.CENTER_VERTICAL or Gravity.START

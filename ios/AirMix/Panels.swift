@@ -218,13 +218,13 @@ struct ConfigPanel: View {
                         ListSelector("DESDE", addr: AuxOut.posAddr(out), options: AuxOut.pos).frame(width: 220, height: 52)
                         Spacer(minLength: 0)
                     }
-                    Text("Lo que manda la consola por el conector AUX OUT \(out) de atrás. Para un monitor: el BUS \(out), desde POST FADER.")
+                    Text(L("Lo que manda la consola por el conector AUX OUT \(out) de atrás. Para un monitor: el BUS \(out), desde POST FADER."))
                         .font(bf(13)).foregroundColor(C.dim).frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
             Card(title: "IDENTIDAD") {
                 HStack(spacing: 12) {
-                    TextField("Nombre", text: $name)
+                    TextField(L("Nombre"), text: $name)
                         .font(bf(20))
                         .foregroundColor(C.text)
                         .focused($editing)
@@ -246,14 +246,14 @@ struct ConfigPanel: View {
                     if odd + 1 <= c.channels {
                         HStack(spacing: 14) {
                             ParamToggle("LINK STEREO  \(odd)-\(odd + 1)", addr: chLinkAddr(odd), color: C.sends, size: 15).frame(width: 230, height: 46)
-                            Text("Une los dos canales: fader, mute y EQ van juntos y en MEZCLA se ven como una sola tira.")
+                            Text(L("Une los dos canales: fader, mute y EQ van juntos y en MEZCLA se ven como una sola tira."))
                                 .font(bf(12)).foregroundColor(C.dim).lineLimit(2).frame(maxWidth: 320, alignment: .leading)
                         }
                         .padding(.top, 4)
                     }
                 }
                 // Paleta de color (la misma de la consola): fila de llenos y fila de contorno.
-                Text("COLOR").font(bf(12)).kerning(1.4).foregroundColor(C.dim).padding(.top, 6)
+                Text(L("COLOR")).font(bf(12)).kerning(1.4).foregroundColor(C.dim).padding(.top, 6)
                 ForEach(0..<2, id: \.self) { rowIdx in
                     HStack(spacing: 8) {
                         ForEach(0..<8, id: \.self) { k in
@@ -282,7 +282,7 @@ struct ConfigPanel: View {
                         if let ha = headamp {
                             KnobView(Spec(label: "GAIN", addr: "\(ha)/gain", def: 12 / 72) { Fmt.db(Fmt.lin(-12, 60, $0)) }).id(ha)
                         } else if srcP.value != nil {
-                            Text("SIN PREAMP\n(fuente sin ganancia)").font(bf(13)).foregroundColor(C.dim).frame(width: 176, height: 70)
+                            Text(L("SIN PREAMP\n(fuente sin ganancia)")).font(bf(13)).foregroundColor(C.dim).frame(width: 176, height: 70)
                         }
                         if c.isX32 {
                             KnobView(Spec(label: "TRIM", addr: "\(p)/preamp/trim", def: 0.5, bipolar: true) { Fmt.db(Fmt.lin(-18, 18, $0)) })
@@ -300,13 +300,13 @@ struct ConfigPanel: View {
                 }
                 Card(title: "GRUPOS") {
                     HStack(spacing: 6) {
-                        Text("DCA").font(bf(14)).foregroundColor(C.dim).frame(width: 50)
+                        Text(L("DCA")).font(bf(14)).foregroundColor(C.dim).frame(width: 50)
                         ForEach(0..<c.dcas, id: \.self) { i in
                             BitToggle("\(i + 1)", addr: "\(p)/grp/dca", bit: i).frame(width: 44, height: 44)
                         }
                     }
                     HStack(spacing: 6) {
-                        Text("MUTE").font(bf(14)).foregroundColor(C.dim).frame(width: 50)
+                        Text(L("MUTE")).font(bf(14)).foregroundColor(C.dim).frame(width: 50)
                         ForEach(0..<c.muteGroups, id: \.self) { i in
                             BitToggle("\(i + 1)", addr: "\(p)/grp/mute", bit: i, color: C.mute).frame(width: 44, height: 44)
                         }
@@ -316,10 +316,10 @@ struct ConfigPanel: View {
         }
         .onAppear { name = nameP.value?.stringValue ?? "" }
         .onChange(of: nameP.value) { v in if !editing, let v = v { name = v.stringValue } }
-        .alert("La consola no confirmó el nombre", isPresented: $nameFailed) {
-            Button("OK", role: .cancel) {}
+        .alert(L("La consola no confirmó el nombre"), isPresented: $nameFailed) {
+            Button(L("OK"), role: .cancel) {}
         } message: {
-            Text("Revisá la conexión y tocá OK de nuevo.")
+            Text(L("Revisá la conexión y tocá OK de nuevo."))
         }
     }
 
@@ -417,7 +417,7 @@ struct SourceLabel: View {
     var body: some View {
         let x = p.int ?? 0
         let t: String = x32 ? (x == 0 ? "OFF" : x <= 32 ? "IN \(Fmt.two(x))" : "#\(x)") : "INP \(Fmt.two(x + 1))"
-        Text("Fuente: \(t)").font(bf(14)).foregroundColor(C.dim)
+        Text(L("Fuente: \(t)")).font(bf(14)).foregroundColor(C.dim)
     }
 }
 
@@ -428,7 +428,7 @@ struct KeySource: View {
     init(addr: String) { _p = ObservedObject(wrappedValue: Store.shared.param(addr)) }
     var body: some View {
         VStack(spacing: 2) {
-            Text("KEY SOURCE").font(bf(12)).foregroundColor(C.dim)
+            Text(L("KEY SOURCE")).font(bf(12)).foregroundColor(C.dim)
             Text(Core.shared.console.keySourceName(p.int ?? 0)).font(bf(15)).foregroundColor(C.text)
         }
         .frame(width: 140, height: 54)
@@ -525,9 +525,9 @@ struct DynPanel: View {
                 HStack(spacing: 14) {
                     if Core.shared.console.isX32 && !prefix.hasPrefix("/mtx") {
                         Choice(addr: "\(b)/pos", labels: ["COMP → EQ", "EQ → COMP"])
-                        Text("Si el compresor trabaja antes o después del EQ.").font(bf(13)).foregroundColor(C.dim).lineLimit(2)
+                        Text(L("Si el compresor trabaja antes o después del EQ.")).font(bf(13)).foregroundColor(C.dim).lineLimit(2)
                     } else {
-                        Text("En las X Air el orden de la tira lo fija la consola: no se puede cambiar desde ninguna app.").font(bf(13)).foregroundColor(C.dim).lineLimit(2)
+                        Text(L("En las X Air el orden de la tira lo fija la consola: no se puede cambiar desde ninguna app.")).font(bf(13)).foregroundColor(C.dim).lineLimit(2)
                     }
                     Spacer(minLength: 0)
                 }
@@ -622,7 +622,7 @@ struct EqPanel: View {
                 }.frame(width: 64, height: 40)
                 // De qué es el espectro (X Air: la app pone la fuente del RTA en esta tira).
                 if rtaSrc != nil {
-                    Text("RTA: \(rtaTitle)").font(bf(13)).foregroundColor(C.sends).lineLimit(1).frame(width: 110)
+                    Text(L("RTA: \(rtaTitle)")).font(bf(13)).foregroundColor(C.sends).lineLimit(1).frame(width: 110)
                 }
                 Pill(text: "RESET", style: .outline, size: 14) { confirmReset = true }.frame(width: 80, height: 40)
             }
@@ -672,10 +672,10 @@ struct EqPanel: View {
             Core.shared.client.setRta(false)
             if let src = rtaSrc, let prev = prevSrc, prev != src { Store.shared.set(rtaSourceAddr, .i(Int32(prev))) }
         }
-        .confirmationDialog("¿Poner el EQ plano?", isPresented: $confirmReset, titleVisibility: .visible) {
-            Button("Resetear", role: .destructive) { EqDefaults.reset(prefix, bands: bands) }
+        .confirmationDialog(L("¿Poner el EQ plano?"), isPresented: $confirmReset, titleVisibility: .visible) {
+            Button(L("Resetear"), role: .destructive) { EqDefaults.reset(prefix, bands: bands) }
         } message: {
-            Text("Todas las bandas vuelven a 0 dB con su tipo, frecuencia y Q de fábrica.")
+            Text(L("Todas las bandas vuelven a 0 dB con su tipo, frecuencia y Q de fábrica."))
         }
     }
 }
@@ -761,7 +761,7 @@ struct EffectsListView: View {
                             fxSelected = n
                         } label: {
                             VStack(alignment: .leading, spacing: 2) {
-                                Text("FX \(n)").font(bf(13)).foregroundColor(sel == n ? C.ink : C.accent)
+                                Text(L("FX \(n)")).font(bf(13)).foregroundColor(sel == n ? C.ink : C.accent)
                                 FxTypeLabel(n: n).colorMultiply(sel == n ? C.ink : .white)
                             }
                             .padding(.horizontal, 14)
@@ -807,7 +807,7 @@ struct FxEditor: View {
                             }
                         } label: {
                             VStack(alignment: .leading, spacing: 2) {
-                                Text("EFECTO  ▾").font(bf(12)).foregroundColor(C.dim)
+                                Text(L("EFECTO  ▾")).font(bf(12)).foregroundColor(C.dim)
                                 Text(type.int.map { Fx.typeName(n, $0) } ?? "—").font(bf(18)).foregroundColor(C.text).lineLimit(1)
                             }
                             .padding(.horizontal, 16)
@@ -822,7 +822,7 @@ struct FxEditor: View {
                             Spacer()
                             ParamToggle("MUTE", addr: "\(r)/mix/on", invert: true, color: C.mute, style: .mute, size: 16).frame(width: 96, height: 50)
                         } else {
-                            Text("insert").font(bf(14)).foregroundColor(C.dim)
+                            Text(L("insert")).font(bf(14)).foregroundColor(C.dim)
                             Spacer()
                         }
                     }
@@ -835,7 +835,7 @@ struct FxEditor: View {
                     }
                     .id(abbr ?? "?")
                 }
-                Text("Doble toque en una perilla = valor inicial. Los cambios van directo a la consola.")
+                Text(L("Doble toque en una perilla = valor inicial. Los cambios van directo a la consola."))
                     .font(bf(12)).foregroundColor(C.dim).frame(maxWidth: .infinity, alignment: .leading)
             }
         }
@@ -890,7 +890,7 @@ struct StripSendsPanel: View {
         VStack(alignment: .leading, spacing: 4) {
             Text("ENVÍOS · \(strip.title)" + (n.isEmpty ? "" : " · \(n)"))
                 .font(bf(small ? 13 : 16)).foregroundColor(Sector.of(strip.kind)).lineLimit(1).minimumScaleFactor(0.6)
-            Text("Tocá afuera para cerrar").font(bf(small ? 10 : 11)).foregroundColor(C.dim)
+            Text(L("Tocá afuera para cerrar")).font(bf(small ? 10 : 11)).foregroundColor(C.dim)
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 4) {
                     ForEach(StripSends.targets(strip), id: \.label) { t in
