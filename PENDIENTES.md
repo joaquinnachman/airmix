@@ -50,6 +50,11 @@ Todo va en Android e iOS a la vez. Lo de "Próxima versión" se implementa en la
    - Hoy todo headamp se muestra con el rango del preamp de micrófono (-12 a +60 dB, `Fmt.lin(-12f, 60f, …)` en Panels.kt / Panels.swift).
    - Joaquín ve "+60" en la PISTA, que entra por CH 11/12: en la XR12 son entradas de **línea**, sin preamp MIDAS. Puede que el número mostrado no sea el real.
    - Hacer: verificar el rango real de las entradas de línea de la XR12 (y de la XR16, CH 09-16) contra X-Air Edit y la documentación OSC, y mostrar el valor correcto. Si no se puede verificar, no inventar: dejarlo anotado en "A confirmar" y pedirle a Joaquín una captura de X-Air Edit con ese canal.
+5. **DINÁMICA (compresor) cortada a la derecha** (Joaquín, 15/12/2026, captura del detalle del MAIN LR en la Tab A8: "se corta la parte de la derecha… que entre todo").
+   - Causa: la fila del medio mide gráfico 220 + GR 52 + margen 20 + **4 perillas × 190 dp** ≈ 1050 dp, más el padding. En el detalle, con la tira del MAIN y el riel a la izquierda, no entra: GAIN y MIX quedan afuera (se ven cortadas).
+   - Hacer: perillas en **3 columnas**: THRESHOLD · RATIO · KNEE / ATTACK · HOLD · RELEASE / GAIN · MIX (≈ 860 dp). Si aun así no entra (celular), que las filas se acomoden solas según el ancho disponible en vez de cortarse.
+   - Panels.kt `dyn()` y Panels.swift (DINÁMICA). Revisar también GATE y la fila de arriba (ON, TIPO, MANUAL/AUTO, LIN/LOG, PEAK/RMS).
+   - Verificar en captura: detalle de un canal y del MAIN LR, en tablet y celular, sin nada cortado. Sumar captura "dyn-main" al CI si no está.
 
 ## Futuro
 - **Ideas de MX-Mix para elegir** (revisado el 14/12/2026; la 2.9 solo trae el diseño para iPhone, que AirMix ya tiene):
