@@ -15,14 +15,11 @@ final class Guide: ObservableObject {
     struct News { let art: String; let title: String; let text: String }
 
     /// Versión de las novedades de abajo (= CFBundleShortVersionString). Se completa en cada update junto con LEEME.md.
-    static let newsVersion = "0.6.3"
+    static let newsVersion = "0.6.4"
     static let news: [News] = [
-        News(art: "capas", title: "DCA DE VUELTA EN LA IZQUIERDA", text: "Los grupos DCA volvieron a su capa en el panel de la izquierda, abajo de los buses."),
-        News(art: "main", title: "MAIN LR COMPLETO", text: "El detalle del MAIN tiene ahora CONFIG como cualquier canal: nombre, color, mute y solo, además del compresor y el EQ de 6 bandas."),
-        News(art: "fader", title: "PICO DE CADA CANAL", text: "Abajo del dB del fader aparece el pico de lo que está sonando (verde; amarillo desde -12, rojo desde -3) y una rayita de pico en el medidor."),
-        News(art: "rack", title: "EFECTOS CON SU CARA", text: "Cada efecto del rack se ve como el equipo que emula: reverbs, placa, delays, modulación, EQ a válvulas, compresores, amps…"),
-        News(art: "escenas", title: "RUTEO E IDIOMA", text: "En ESCENAS: ⇄ RUTEO para cambiar entradas, salidas, AUX OUT, USB y Ultranet; y 🌐 para usar la app en español, inglés, francés, alemán o portugués."),
-        News(art: "inicio", title: "DEMO A MEDIDA", text: "PROBAR SIN CONSOLA ahora te deja elegir XR12, XR16, XR18 o X32, con nombres de canal genéricos (VOZ 1, VOZ 2…)."),
+        News(art: "fader", title: "MEDIDORES CON SU ESCALA", text: "Al lado de cada medidor, sus propias marcas en dBFS (0, -6, -12…), en verde: ya no se confunden con la escala del fader. También en MEDIDORES."),
+        News(art: "main", title: "COMPRESOR ENTERO", text: "El compresor (DINÁMICA) va de a 3 perillas por fila: en el detalle del MAIN ya no se cortan GAIN y MIX."),
+        News(art: "nombre", title: "GAIN DE LAS ENTRADAS DE LÍNEA", text: "En la XR12 (CH 5-12) y la XR16 (CH 9-16) el GAIN de las entradas de línea muestra su rango real, de -12 a +20 dB."),
     ]
 
     static let mix = Tour(id: "mix", name: "", steps: [

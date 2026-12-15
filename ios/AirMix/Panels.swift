@@ -78,10 +78,11 @@ struct StripView: View {
                 // MAIN LR: el fader se protege de roces (hay que mantenerlo apretado ~0,6 s para moverlo).
                 FaderView(addr: faderAddr, fill: send != nil ? sendColor : Sector.of(strip.kind), guarded: strip.kind == .lr && faderAddr == strip.faderAddr)
                 if strip.meterL >= 0 {
-                    MeterView(l: strip.meterL, r: strip.meterR)
-                        .frame(width: strip.meterR >= 0 ? 12 : 8)
+                    // A la derecha de la barra, su propia escala en dBFS (no la del fader).
+                    MeterView(l: strip.meterL, r: strip.meterR, scaleW: k ? 13 : 20, compact: k)
+                        .frame(width: (strip.meterR >= 0 ? 12 : 8) + (k ? 13 : 20))
                         .padding(.vertical, k ? 8 : 16)
-                        .padding(.trailing, k ? 3 : 6)
+                        .padding(.trailing, k ? 2 : 3)
                 }
             }
             Group {
@@ -280,7 +281,9 @@ struct ConfigPanel: View {
                     HStack {
                         // GAIN y 48V dependen de la fuente del canal.
                         if let ha = headamp {
-                            KnobView(Spec(label: "GAIN", addr: "\(ha)/gain", def: 12 / 72) { Fmt.db(Fmt.lin(-12, 60, $0)) }).id(ha)
+                            // Entradas de línea (XR12 CH 5-12, XR16 CH 9-16): -12…+20 dB; preamps de micrófono: -12…+60 dB.
+                            let gMax = c.gainMaxDb(ha)
+                            KnobView(Spec(label: "GAIN", addr: "\(ha)/gain", def: 12 / (gMax + 12)) { Fmt.db(Fmt.lin(-12, gMax, $0)) }).id(ha)
                         } else if srcP.value != nil {
                             Text(L("SIN PREAMP\n(fuente sin ganancia)")).font(bf(13)).foregroundColor(C.dim).frame(width: 176, height: 70)
                         }
@@ -496,16 +499,19 @@ struct DynPanel: View {
                     let ci = GrMeterView.index(prefix, gate: false)
                     if ci >= 0 { GrMeterView(index: ci, color: C.yellow).frame(width: 44, height: 180) }
                     VStack(alignment: .leading) {
+                        // De a 3 por fila: con 4, GAIN y MIX quedaban cortadas en el detalle del MAIN (15/12/2026).
                         HStack {
                             KnobView(Spec(label: "THRESHOLD", addr: "\(b)/thr", def: 1) { Fmt.db(Fmt.lin(-60, 0, $0)) })
                             KnobView(Spec(label: "RATIO", addr: "\(b)/ratio", steps: 12, def: 3.0 / 11.0) { ratios[min(max(Int($0), 0), 11)] + " : 1" })
                             KnobView(Spec(label: "KNEE", addr: "\(b)/knee", def: 0) { Fmt.num(Fmt.lin(0, 5, $0)) })
-                            KnobView(Spec(label: "GAIN", addr: "\(b)/mgain", def: 0) { Fmt.db(Fmt.lin(0, 24, $0)) })
                         }
                         HStack {
                             KnobView(Spec(label: "ATTACK", addr: "\(b)/attack", def: 0.2) { Fmt.ms(Fmt.lin(0, 120, $0)) })
                             KnobView(Spec(label: "HOLD", addr: "\(b)/hold", def: 0.5) { Fmt.ms(Fmt.log(0.02, 2000, $0)) })
                             KnobView(Spec(label: "RELEASE", addr: "\(b)/release", def: 0.5) { Fmt.ms(Fmt.log(5, 4000, $0)) })
+                        }
+                        HStack {
+                            KnobView(Spec(label: "GAIN", addr: "\(b)/mgain", def: 0) { Fmt.db(Fmt.lin(0, 24, $0)) })
                             KnobView(Spec(label: "MIX", addr: "\(b)/mix", def: 1) { Fmt.pct(Fmt.lin(0, 100, $0)) })
                         }
                     }

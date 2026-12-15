@@ -22,6 +22,24 @@ class Console(
     val muteGroups: Int
 ) {
     val isX32: Boolean get() = family == Family.X32
+
+    /**
+     * Preamps MIDAS de micrófono (GAIN -12…+60 dB). El resto de las entradas X Air son de línea: -12…+20 dB
+     * (XR12: CH 5-12, XR16: CH 9-16; X-Air Edit muestra +20 como máximo). XR18/X18/MR18: las 16 son de micrófono.
+     */
+    val micPreamps: Int get() = when {
+        isX32 -> headamps
+        channels == 12 -> 4
+        model.uppercase(Locale.US).contains("16") -> 8
+        else -> 16
+    }
+
+    /** dB máximo del GAIN de un headamp ("/headamp/NN"): +60 en preamps de micrófono, +20 en entradas de línea. */
+    fun gainMaxDb(headamp: String): Float {
+        if (isX32) return 60f
+        val n = headamp.substringAfterLast('/').toIntOrNull() ?: return 60f
+        return if (n > micPreamps) 20f else 60f
+    }
     val port: Int get() = if (isX32) 10023 else 10024
     /** Envíos a FX desde el canal (solo X Air: mix/07..10). En X32 los FX se alimentan desde buses. */
     val fxSends: Int get() = if (isX32) 0 else 4

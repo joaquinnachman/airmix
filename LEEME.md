@@ -1,5 +1,10 @@
 # AirMix — control liviano para Behringer XR12 / XR16 / XR18 / X32
 
+## Novedades 0.6.4
+- **Medidores con su propia escala en dBFS:** al lado de cada medidor, marcas en verde (0, -6, -12, -20, -30, -40; en celular 0, -12, -30). La escala gris del lado del fader es la del fader, no la del medidor. También en MEDIDORES.
+- **Compresor entero:** la DINÁMICA va de a 3 perillas por fila (THRESHOLD · RATIO · KNEE / ATTACK · HOLD · RELEASE / GAIN · MIX). En el detalle del MAIN ya no se cortan GAIN y MIX.
+- **GAIN de las entradas de línea:** en la XR12 (CH 5-12) y la XR16 (CH 9-16) muestra el rango real, de -12 a +20 dB (antes decía hasta +60, como si fueran preamps de micrófono).
+
 ## Novedades 0.6.3
 - **DCA de vuelta en el panel de la izquierda** (capa DCA, abajo de los buses).
 - **MAIN LR con las mismas funciones que un canal:** CONFIG (nombre, color, mute, solo) además del compresor y el EQ de 6 bandas.

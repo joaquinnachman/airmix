@@ -39,28 +39,20 @@ Todo va en Android e iOS a la vez. Lo de "Próxima versión" se implementa en la
    - `android/airmix-debug.keystore` está en el historial público.
    - Moverla a un secreto de GitHub no alcanza: hace falta una clave nueva, lo que obliga a desinstalar una última vez.
    - Joaquín decide cuándo. **La tarea de los lunes no la hace sola.**
-3. **Medidores con su propia escala en dBFS** (Joaquín, 15/12/2026: "corregilo para la próxima versión").
-   - Problema: la barra del medidor va de -60 a 0 dBFS (`MeterDraw.bar`), pero al lado solo está la escala del **fader** (+10, +5, 0, -5…, ley X Air). Se lee mal:
-     - la barra a la altura del "0" del fader son -15 dBFS;
-     - a la altura del "+5", unos -7 dBFS.
-   - En un show Joaquín leyó que el MAIN "picaba en +2.5" cuando estaba en ~-8 dBFS (el +2.4 era el fader).
-   - Hacer: que el medidor tenga sus propias marcas en dBFS (0, -3, -6, -12, -20, -30, -40, -60), chicas y pegadas a la barra, que no se confundan con la escala del fader (otro color o del otro lado).
-   - En todas las tiras (MEZCLA, detalle, SENDS ON FADER, MÚSICO) y en MEDIDORES. Android e iOS juntos; revisar celular (que no se encime con la escala del fader ni con el ▲ pico).
-4. **GAIN de las entradas de línea de la XR12 (CH 05-12)** (15/12/2026).
-   - Hoy todo headamp se muestra con el rango del preamp de micrófono (-12 a +60 dB, `Fmt.lin(-12f, 60f, …)` en Panels.kt / Panels.swift).
-   - Joaquín ve "+60" en la PISTA, que entra por CH 11/12: en la XR12 son entradas de **línea**, sin preamp MIDAS. Puede que el número mostrado no sea el real.
-   - Hacer: verificar el rango real de las entradas de línea de la XR12 (y de la XR16, CH 09-16) contra X-Air Edit y la documentación OSC, y mostrar el valor correcto. Si no se puede verificar, no inventar: dejarlo anotado en "A confirmar" y pedirle a Joaquín una captura de X-Air Edit con ese canal.
-5. **DINÁMICA (compresor) cortada a la derecha** (Joaquín, 15/12/2026, captura del detalle del MAIN LR en la Tab A8: "se corta la parte de la derecha… que entre todo").
-   - Causa: la fila del medio mide gráfico 220 + GR 52 + margen 20 + **4 perillas × 190 dp** ≈ 1050 dp, más el padding. En el detalle, con la tira del MAIN y el riel a la izquierda, no entra: GAIN y MIX quedan afuera (se ven cortadas).
-   - Hacer: perillas en **3 columnas**: THRESHOLD · RATIO · KNEE / ATTACK · HOLD · RELEASE / GAIN · MIX (≈ 860 dp). Si aun así no entra (celular), que las filas se acomoden solas según el ancho disponible en vez de cortarse.
-   - Panels.kt `dyn()` y Panels.swift (DINÁMICA). Revisar también GATE y la fila de arriba (ON, TIPO, MANUAL/AUTO, LIN/LOG, PEAK/RMS).
-   - Verificar en captura: detalle de un canal y del MAIN LR, en tablet y celular, sin nada cortado. Sumar captura "dyn-main" al CI si no está.
 
 ## Futuro
 - **Ideas de MX-Mix para elegir** (revisado el 14/12/2026; la 2.9 solo trae el diseño para iPhone, que AirMix ya tiene):
   - MONITOREO: fuente de auriculares/monitor, DIM y MONO (en X32 también talkback y oscilador).
   - En X32/M32: ruteo de salidas (XLR OUT, AES50, CARD, Ultranet) en ⇄ RUTEO (hoy solo entradas).
   - (Mute groups ya se habían descartado el 31/10/2026.)
+
+## Para probar en la XR12 (0.6.4)
+- **Escala de los medidores:** al lado de cada medidor, números verdes en dBFS (tablet: 0, -6, -12, -20, -30, -40; celular: 0, -12, -30). Con el MAIN sonando, comparar con el ▲ pico: tienen que coincidir. En el celular, que no se encime con la escala del fader ni con el ▲.
+- **MEDIDORES:** escala dBFS a la izquierda con líneas tenues a lo ancho.
+- **Compresor del MAIN:** tocar MAIN LR → DYN: THRESHOLD · RATIO · KNEE / ATTACK · HOLD · RELEASE / GAIN · MIX, todo visible en la Tab A8.
+- **GAIN de la PISTA (CH 11/12):** abrir CONFIG del canal y comparar el GAIN con X-Air Edit: tienen que decir lo mismo (rango -12 a +20 dB). Si X-Air Edit dice +18 como máximo, avisar.
+- **A confirmar:**
+  - las escenas .scn guardan y cargan el GAIN de todas las entradas con el rango de micrófono (-12 a +60). Falta ver qué escribe X-Air Edit para las entradas de línea en una .scn; si usa -12 a +20, hay que ajustar Scenes.kt / Scenes.swift. Pedirle a Joaquín una .scn guardada con X-Air Edit con la pista en un valor conocido.
 
 ## Para probar en la XR12 (0.6.3)
 - **DCA:** abajo de BUSES en el panel de la izquierda está la capa DCA (4 en la XR12). Mover un DCA y ver que baja los canales asignados (asignación: CONFIG del canal → GRUPOS).
@@ -97,6 +89,13 @@ Todo va en Android e iOS a la vez. Lo de "Próxima versión" se implementa en la
 - **GR:** con un compresor trabajando, la barrita amarilla al lado del gráfico tiene que bajar; con el gate, la verde. Dirección usada: X Air `/meters/6` (39 valores: 16 gate, 16 comp, 6 bus, main).
 - **AUX OUT:** en CONFIG de BUS 1 y 2, que "SALE" y "DESDE" muestren lo mismo que X-Air Edit (Routing → Aux Out). Direcciones: `/routing/aux/01..02/src` y `/pos` (Parameters.txt fw 1.14).
 - **Presets:** guardar el EQ/comp de la voz como preset y cargarlo en otro canal; guardar una reverb ajustada y cargarla en otro FX.
+
+## Hecho en 0.6.4 (15/12/2026, "compilá" de Joaquín)
+- **Medidores con escala propia en dBFS** (MeterDraw.scale + MeterView(scaleW) / MeterView(scaleW:compact:)): marcas verdes (C.METER_SCALE / C.meterScale #4F9E78) a la derecha de la barra, alineadas con MeterDraw.bar (-60 abajo, 0 arriba). Tablet 0/-6/-12/-20/-30/-40, celular 0/-12/-30. Textos fijos, sin asignaciones. MEDIDORES (AllMetersView) con escala a la izquierda y líneas tenues.
+  - Motivo: el medidor iba al lado de la escala del fader y Joaquín leyó "+2.5" con el MAIN en ~-8 dBFS.
+- **DINÁMICA de a 3 perillas por fila** (Panels.kt `dyn()` / Panels.swift DynPanel): con 4, GAIN y MIX se cortaban en el detalle del MAIN en la Tab A8 (1280 dp).
+- **GAIN de entradas de línea X Air: -12…+20 dB** (Console.micPreamps / gainMaxDb): XR12 CH 5-12, XR16 CH 9-16. Fuentes: foros Gearspace (Behringer: las Hi-Z 11/12 son de línea, +20 dB máx.; X-Air Edit muestra +20) y thegearpage (X-Air Edit offline: 5-12 de -12 a +18). Se tomó +20.
+- Capturas nuevas en CI: main-dyn y medidores (Android e iOS).
 
 ## Hecho en 0.6.3 (14/12/2026)
 - **DCA de vuelta en el riel** (capa DCA; Model.kt `buildLayers` / Model.swift).

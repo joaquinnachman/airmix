@@ -829,6 +829,11 @@ class MainActivity : Activity() {
                 layerIdx = layers.size - 1
                 render()
             }
+            "medidores" -> {
+                tab = Tab.METERS
+                lineCheck = false
+                render()
+            }
             "linecheck" -> {
                 val now = android.os.SystemClock.uptimeMillis() + 60_000L
                 for (i in listOf(0, 1, 2, 6, 7)) Clip.signalAt[i] = now
@@ -910,6 +915,13 @@ class MainActivity : Activity() {
                 tab = Tab.MIX
                 routingOpen = false
                 section = Section.CONFIG
+                openDetail(Strip(Kind.LR))
+            }
+            // 0.6.4: compresor del MAIN (que no se corte a la derecha) y escala dBFS de los medidores.
+            "main-dyn" -> {
+                tab = Tab.MIX
+                routingOpen = false
+                section = Section.DYN
                 openDetail(Strip(Kind.LR))
             }
             "corte" -> {

@@ -331,6 +331,21 @@ struct PeakView: View {
 }
 
 enum MeterDraw {
+    /// Marcas de la escala dBFS del medidor (tablet / celular). Igual que Android.
+    static let scaleFull: [Float] = [0, -6, -12, -20, -30, -40]
+    static let scaleCompact: [Float] = [0, -12, -30]
+    static func label(_ d: Float) -> String { d == 0 ? "0" : String(Int(d)) }
+
+    /// Escala del medidor: rayita + número en dBFS, alineada con bar (-60 abajo, 0 arriba). Verde apagado,
+    /// distinta de la escala del fader (pedido de Joaquín, 15/12/2026).
+    static func scale(_ ctx: GraphicsContext, x: CGFloat, height h: CGFloat, marks: [Float], font: CGFloat) {
+        for d in marks {
+            let y = h - CGFloat((d + 60) / 60) * h
+            ctx.fill(Path(CGRect(x: x + 1, y: y - 0.5, width: 3, height: 1)), with: .color(C.meterScale))
+            let ty = min(max(y, font * 0.6), h - font * 0.6)
+            ctx.draw(Text(label(d)).font(bf(font)).foregroundColor(C.meterScale), at: CGPoint(x: x + 5, y: ty), anchor: .leading)
+        }
+    }
     /// Rayita del pico sostenido (mismo color que la zona donde cae).
     static func peak(_ ctx: GraphicsContext, _ r: CGRect, _ db: Float) {
         if db <= -60 { return }
@@ -355,10 +370,17 @@ enum MeterDraw {
 struct MeterView: View {
     let l: Int
     let r: Int
+    /// > 0: a la derecha de la barra, su escala propia en dBFS (ancho reservado para los números).
+    var scaleW: CGFloat = 0
+    var compact = false
     var body: some View {
         TimelineView(.periodic(from: .now, by: 1.0 / 30.0)) { _ in
-            Canvas { ctx, size in
+            Canvas { ctx, full in
+                let size = CGSize(width: full.width - scaleW, height: full.height)
                 ctx.fill(Path(CGRect(origin: .zero, size: size)), with: .color(C.meterBg))
+                if scaleW > 0 {
+                    MeterDraw.scale(ctx, x: size.width, height: size.height, marks: compact ? MeterDraw.scaleCompact : MeterDraw.scaleFull, font: compact ? 7.5 : 9)
+                }
                 let m = Core.shared.client.meters
                 guard l >= 0 && l < MixerClient.meterCount else { return }
                 let now = Date().timeIntervalSince1970
@@ -388,13 +410,21 @@ struct AllMetersView: View {
                 let m = Core.shared.client.meters
                 let n = min(labels.count, MixerClient.meterCount)
                 let pad: CGFloat = 16
+                let scaleW: CGFloat = 30
                 let labelH: CGFloat = 26
-                let slot = (size.width - 2 * pad) / CGFloat(n)
+                let slot = (size.width - 2 * pad - scaleW) / CGFloat(n)
                 let bw = slot * 0.6
                 let bottom = size.height - pad - labelH
                 let now = Date().timeIntervalSince1970
+                // Escala dBFS a la izquierda, con líneas tenues a lo ancho (misma escala que las barras).
+                let mh = bottom - pad
+                for d in MeterDraw.scaleFull {
+                    let y = pad + mh - CGFloat((d + 60) / 60) * mh
+                    ctx.fill(Path(CGRect(x: pad + scaleW - 4, y: y - 0.5, width: size.width - 2 * pad - scaleW + 4, height: 1)), with: .color(C.grid))
+                    ctx.draw(Text(MeterDraw.label(d)).font(bf(10)).foregroundColor(C.meterScale), at: CGPoint(x: pad + scaleW - 7, y: y), anchor: .trailing)
+                }
                 for i in 0..<n {
-                    let x = pad + slot * CGFloat(i) + (slot - bw) / 2
+                    let x = pad + scaleW + slot * CGFloat(i) + (slot - bw) / 2
                     let rect = CGRect(x: x, y: pad, width: bw, height: bottom - pad)
                     ctx.fill(Path(rect), with: .color(C.meterBg))
                     MeterDraw.bar(ctx, rect, m[i], clip: Clip.on(i, now))

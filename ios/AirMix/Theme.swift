@@ -30,6 +30,8 @@ enum C {
     static let yellow = Color(hex: 0xF5C542)
     static let red = Color(hex: 0xE5484D)
     static let meterBg = Color(hex: 0x0A0D10)
+    /// Escala dBFS de los medidores: verde apagado, distinta del gris de la escala del fader.
+    static let meterScale = Color(hex: 0x4F9E78)
     static let tick = Color(hex: 0x4A5562)
     static let fill = Color(hex: 0x5B6775)
     static let cap = Color(hex: 0xE8EDF2)

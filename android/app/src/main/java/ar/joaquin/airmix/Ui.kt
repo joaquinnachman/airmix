@@ -39,6 +39,8 @@ object C {
     val YELLOW = Color.parseColor("#F5C542")
     val RED = Color.parseColor("#E5484D")
     val METER_BG = Color.parseColor("#0A0D10")
+    /** Escala dBFS de los medidores: verde apagado, distinta del gris de la escala del fader. */
+    val METER_SCALE = Color.parseColor("#4F9E78")
     val TICK = Color.parseColor("#4A5562")
     val FILL = Color.parseColor("#5B6775")
     val CAP = Color.parseColor("#E8EDF2")

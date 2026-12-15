@@ -31,14 +31,11 @@ object Guide {
     class News(val art: String, val title: String, val text: String)
 
     /** Versión de las novedades de abajo (= versionName). Se completa en cada update junto con LEEME.md. */
-    const val NEWS_VERSION = "0.6.3"
+    const val NEWS_VERSION = "0.6.4"
     val NEWS = listOf(
-        News("capas", "DCA DE VUELTA EN LA IZQUIERDA", "Los grupos DCA volvieron a su capa en el panel de la izquierda, abajo de los buses."),
-        News("main", "MAIN LR COMPLETO", "El detalle del MAIN tiene ahora CONFIG como cualquier canal: nombre, color, mute y solo, además del compresor y el EQ de 6 bandas."),
-        News("fader", "PICO DE CADA CANAL", "Abajo del dB del fader aparece el pico de lo que está sonando (verde; amarillo desde -12, rojo desde -3) y una rayita de pico en el medidor."),
-        News("rack", "EFECTOS CON SU CARA", "Cada efecto del rack se ve como el equipo que emula: reverbs, placa, delays, modulación, EQ a válvulas, compresores, amps…"),
-        News("escenas", "RUTEO E IDIOMA", "En ESCENAS: ⇄ RUTEO para cambiar entradas, salidas, AUX OUT, USB y Ultranet; y 🌐 para usar la app en español, inglés, francés, alemán o portugués."),
-        News("inicio", "DEMO A MEDIDA", "PROBAR SIN CONSOLA ahora te deja elegir XR12, XR16, XR18 o X32, con nombres de canal genéricos (VOZ 1, VOZ 2…)."),
+        News("fader", "MEDIDORES CON SU ESCALA", "Al lado de cada medidor, sus propias marcas en dBFS (0, -6, -12…), en verde: ya no se confunden con la escala del fader. También en MEDIDORES."),
+        News("main", "COMPRESOR ENTERO", "El compresor (DINÁMICA) va de a 3 perillas por fila: en el detalle del MAIN ya no se cortan GAIN y MIX."),
+        News("nombre", "GAIN DE LAS ENTRADAS DE LÍNEA", "En la XR12 (CH 5-12) y la XR16 (CH 9-16) el GAIN de las entradas de línea muestra su rango real, de -12 a +20 dB."),
     )
 
     val MIX = Tour("mix", "", listOf(

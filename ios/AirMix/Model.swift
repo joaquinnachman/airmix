@@ -33,6 +33,22 @@ struct Console: Equatable {
             auxIns == o.auxIns && fxReturns == o.fxReturns && matrices == o.matrices && dcas == o.dcas
     }
 
+    /// Preamps MIDAS de micrófono (GAIN -12…+60 dB). El resto de las entradas X Air son de línea: -12…+20 dB
+    /// (XR12: CH 5-12, XR16: CH 9-16; X-Air Edit muestra +20 como máximo). XR18/X18/MR18: las 16 son de micrófono.
+    var micPreamps: Int {
+        if isX32 { return headamps }
+        if channels == 12 { return 4 }
+        if model.uppercased().contains("16") { return 8 }
+        return 16
+    }
+
+    /// dB máximo del GAIN de un headamp ("/headamp/NN"): +60 en preamps de micrófono, +20 en entradas de línea.
+    func gainMaxDb(_ headamp: String) -> Float {
+        if isX32 { return 60 }
+        guard let n = Int(headamp.split(separator: "/").last ?? "") else { return 60 }
+        return n > micPreamps ? 20 : 60
+    }
+
     static func fromModel(_ m: String) -> Console {
         let u = m.uppercased()
         if u.contains("32") { return Console(family: .x32, model: m, channels: 32, auxIns: 8, fxReturns: 8, buses: 16, matrices: 6, dcas: 8, headamps: 32, fxUnits: 8, muteGroups: 6) }

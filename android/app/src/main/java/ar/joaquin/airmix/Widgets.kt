@@ -456,6 +456,32 @@ class PeakView(ctx: Context, private val l: Int, private val r: Int = -1, privat
 }
 
 object MeterDraw {
+    /** Marcas de la escala dBFS del medidor (tablet / celular). Textos fijos: sin asignaciones al dibujar. */
+    val SCALE_FULL = floatArrayOf(0f, -6f, -12f, -20f, -30f, -40f)
+    val SCALE_COMPACT = floatArrayOf(0f, -12f, -30f)
+    private val SCALE_DB = intArrayOf(0, -6, -12, -20, -30, -40)
+    private val SCALE_TXT = arrayOf("0", "-6", "-12", "-20", "-30", "-40")
+
+    /**
+     * Escala del medidor: rayita + número en dBFS, alineada con MeterDraw.bar (-60 abajo, 0 arriba).
+     * gap = 2 dp ya convertido a píxeles.
+     */
+    fun scale(c: Canvas, tp: Paint, x: Float, h: Float, marks: FloatArray, gap: Float) {
+        for (d in marks) {
+            val y = h - ((d + 60f) / 60f) * h
+            c.drawRect(x + gap * 0.5f, y - 0.5f, x + gap * 2f, y + 0.5f, tp)
+            val ty = (y - (tp.descent() + tp.ascent()) / 2f).coerceIn(-tp.ascent(), h)
+            c.drawText(label(d), x + gap * 2.5f, ty, tp)
+        }
+    }
+
+    /** Texto de una marca de la escala (precalculado). */
+    fun label(d: Float): String {
+        val di = d.toInt()
+        for (i in SCALE_DB.indices) if (SCALE_DB[i] == di) return SCALE_TXT[i]
+        return ""
+    }
+
     /** Rayita del pico sostenido (mismo color que la zona donde cae). */
     fun peak(c: Canvas, p: Paint, l: Float, r: Float, h: Float, db: Float) {
         if (db <= -60f) return
@@ -488,9 +514,21 @@ object MeterDraw {
     }
 }
 
-/** Medidor de canal (mono o L/R). Lo redibuja el tick central de MainActivity. */
-class MeterView(ctx: Context, private val l: Int, private val r: Int = -1) : View(ctx) {
+/**
+ * Medidor de canal (mono o L/R). Lo redibuja el tick central de MainActivity.
+ * scaleW > 0: a la derecha de la barra se dibuja su escala propia en dBFS (0, -6, -12…), en verde apagado,
+ * para que no se confunda con la escala del fader (pedido de Joaquín, 15/12/2026).
+ */
+class MeterView(ctx: Context, private val l: Int, private val r: Int = -1, private val scaleW: Float = 0f) : View(ctx) {
     private val p = Paint()
+    private val tp = Paint(Paint.ANTI_ALIAS_FLAG)
+
+    init {
+        tp.typeface = FONT
+        tp.textAlign = Paint.Align.LEFT
+        tp.textSize = if (Layout.compact) dpf(7.5f) else dpf(9f)
+        tp.color = C.METER_SCALE
+    }
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
@@ -503,10 +541,11 @@ class MeterView(ctx: Context, private val l: Int, private val r: Int = -1) : Vie
     }
 
     override fun onDraw(c: Canvas) {
-        val w = width.toFloat()
+        val w = width.toFloat() - scaleW
         val h = height.toFloat()
         p.color = C.METER_BG
         c.drawRect(0f, 0f, w, h, p)
+        if (scaleW > 0f) MeterDraw.scale(c, tp, w, h, if (Layout.compact) MeterDraw.SCALE_COMPACT else MeterDraw.SCALE_FULL, dpf(2f))
         val m = App.client?.meters ?: return
         if (l !in m.indices) return
         val now = android.os.SystemClock.uptimeMillis()
@@ -543,17 +582,29 @@ class AllMetersView(ctx: Context) : View(ctx) {
         val n = minOf(labels.size, m.size)
         if (n == 0) return
         val pad = dpf(16f)
+        val scaleW = dpf(30f)
         val labelH = dpf(26f)
-        val slot = (width - 2 * pad) / n
+        val slot = (width - 2 * pad - scaleW) / n
         val bw = slot * 0.6f
         val top = pad
         val bottom = height - pad - labelH
-        p.textSize = dpf(if (n > 50) 9f else 11f)
+        // Escala dBFS a la izquierda, con líneas tenues a lo ancho (misma escala que las barras: -60 a 0).
         p.typeface = FONT
+        p.textSize = dpf(10f)
+        p.textAlign = Paint.Align.RIGHT
+        val mh = bottom - top
+        for (d in MeterDraw.SCALE_FULL) {
+            val y = top + mh - ((d + 60f) / 60f) * mh
+            p.color = C.GRID
+            c.drawRect(pad + scaleW - dpf(4f), y - 0.5f, width - pad, y + 0.5f, p)
+            p.color = C.METER_SCALE
+            c.drawText(MeterDraw.label(d), pad + scaleW - dpf(7f), y + dpf(3.5f), p)
+        }
+        p.textSize = dpf(if (n > 50) 9f else 11f)
         p.textAlign = Paint.Align.CENTER
         val now = android.os.SystemClock.uptimeMillis()
         for (i in 0 until n) {
-            val x = pad + slot * i + (slot - bw) / 2f
+            val x = pad + scaleW + slot * i + (slot - bw) / 2f
             p.color = C.METER_BG
             c.drawRect(x, top, x + bw, bottom, p)
             MeterDraw.bar(c, p, x, top, x + bw, bottom, m[i], Clip.on(i, now))

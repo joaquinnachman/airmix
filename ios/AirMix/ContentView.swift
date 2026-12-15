@@ -520,6 +520,8 @@ struct ContentView: View {
         case "demo-x32": core.startDemo("X32")
         case "dca": layerIdx = max(0, buildLayers().firstIndex { $0.strips.first?.kind == .dca } ?? 0)
         case "main-config": section = .config; detail = Strip(kind: .lr)
+        // 0.6.4: compresor del MAIN (que no se corte a la derecha) y escala dBFS de los medidores.
+        case "main-dyn": section = .dyn; detail = Strip(kind: .lr)
         // 0.7.0: la app en inglés (MEZCLA).
         case "ingles": Lang.shared.set("en")
         case "tutorial": DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { guide.startMix() }
@@ -555,6 +557,7 @@ struct ContentView: View {
             Clip.at[2] = now
             tab = .meters
             lineCheck = true
+        case "medidores": tab = .meters; lineCheck = false
         case "reloj": showBigTimer = true
         case "efectos":
             for (n, t) in [0, 10, 13, 21].enumerated() { Store.shared.incoming("/fx/\(n + 1)/type", .i(Int32(t))) }

@@ -2,6 +2,9 @@
 
 | Función | Android | iOS |
 |---|---|---|
+| Medidores con escala propia en dBFS (verde, al lado de la barra; tablet 0/-6/-12/-20/-30/-40, celular 0/-12/-30) y en MEDIDORES — MeterDraw.scale | ✅ | ✅ |
+| DINÁMICA de a 3 perillas por fila (no se corta en el detalle del MAIN) | ✅ | ✅ |
+| GAIN de entradas de línea X Air con su rango real -12…+20 dB (XR12 CH 5-12, XR16 CH 9-16) — Console.gainMaxDb | ✅ | ✅ |
 | MAIN LR con CONFIG como un canal (nombre, color, mute, solo) + compresor y EQ de 6 bandas | ✅ | ✅ |
 | dB de pico de cada tira (abajo del dB del fader; sostiene 2 s) y rayita de pico en el medidor — Clip.peak / PeakView | ✅ | ✅ |
 | RUTEO (ESCENAS → ⇄ RUTEO): entradas de canal, MAIN OUT / auriculares, AUX OUT; XR18: retornos USB, USB a la compu y Ultranet; X32: bloques de entrada y fuente por canal — Routing.kt / Routing.swift | ✅ | ✅ |

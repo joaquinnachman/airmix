@@ -109,9 +109,11 @@ fun Context.stripView(s: Strip, target: SendTarget, framed: Boolean = false, onO
     faderRow.addView(fader, lp(0, MATCH, 1f))
     if (s.meterL >= 0) {
         val stereo = s.meterR >= 0
+        // A la derecha de la barra, su propia escala en dBFS (no la del fader).
+        val scaleDp = sz(20, 13)
         faderRow.addView(
-            MeterView(this, s.meterL, s.meterR),
-            lp(dp(if (stereo) sz(12, 12) else sz(7, 8)), MATCH).m(t = dp(sz(18, 8)), r = dp(sz(10, 4)), b = dp(sz(18, 8)))
+            MeterView(this, s.meterL, s.meterR, dp(scaleDp).toFloat()),
+            lp(dp((if (stereo) sz(12, 12) else sz(7, 8)) + scaleDp), MATCH).m(t = dp(sz(18, 8)), r = dp(sz(4, 2)), b = dp(sz(18, 8)))
         )
     }
     col.addView(faderRow, lp(MATCH, 0, 1f))
@@ -382,7 +384,9 @@ object Panels {
                     gainInfo.text = ""
                     return@refresh
                 }
-                gainSlot.addView(knob(Spec("GAIN", "$ha/gain", def = 12f / 72f) { Fmt.db(Fmt.lin(-12f, 60f, it)) }), FrameLayout.LayoutParams(MATCH, MATCH))
+                // Entradas de línea (XR12 CH 5-12, XR16 CH 9-16): -12…+20 dB; preamps de micrófono: -12…+60 dB.
+                val gMax = App.console.gainMaxDb(ha)
+                gainSlot.addView(knob(Spec("GAIN", "$ha/gain", def = 12f / (gMax + 12f)) { Fmt.db(Fmt.lin(-12f, gMax, it)) }), FrameLayout.LayoutParams(MATCH, MATCH))
                 phantomSlot.addView(toggle("48V", "$ha/phantom", color = C.MUTE, sp = 17f), FrameLayout.LayoutParams(MATCH, MATCH))
                 // Diagnóstico: si la consola no contesta por esa entrada, se avisa (y se ve la dirección usada).
                 gainInfo.text = T("Preamp: $ha")
@@ -488,16 +492,20 @@ object Panels {
         // Cuánto está comprimiendo (X Air).
         GrMeterView.index(p, false).let { if (it >= 0) mid.addView(GrMeterView(ctx, it, C.YELLOW), lp(dp(44), dp(190)).m(l = dp(8))) }
         val knobs = col()
+        // Perillas de a 3 por fila: con 4 por fila, en el detalle del MAIN (riel + tira a la izquierda)
+        // GAIN y MIX quedaban cortadas a la derecha en la Tab A8 (Joaquín, 15/12/2026).
         knobs.addView(knobRow(
             Spec("THRESHOLD", "$b/thr", def = 1f) { Fmt.db(Fmt.lin(-60f, 0f, it)) },
             Spec("RATIO", "$b/ratio", steps = 12, def = 3f / 11f) { RATIOS[it.toInt().coerceIn(0, 11)] + " : 1" },
-            Spec("KNEE", "$b/knee", def = 0f) { Fmt.num(Fmt.lin(0f, 5f, it)) },
-            Spec("GAIN", "$b/mgain", def = 0f) { Fmt.db(Fmt.lin(0f, 24f, it)) }
+            Spec("KNEE", "$b/knee", def = 0f) { Fmt.num(Fmt.lin(0f, 5f, it)) }
         ))
         knobs.addView(knobRow(
             Spec("ATTACK", "$b/attack", def = 0.2f) { Fmt.ms(Fmt.lin(0f, 120f, it)) },
             Spec("HOLD", "$b/hold", def = 0.5f) { Fmt.ms(Fmt.log(0.02f, 2000f, it)) },
-            Spec("RELEASE", "$b/release", def = 0.5f) { Fmt.ms(Fmt.log(5f, 4000f, it)) },
+            Spec("RELEASE", "$b/release", def = 0.5f) { Fmt.ms(Fmt.log(5f, 4000f, it)) }
+        ))
+        knobs.addView(knobRow(
+            Spec("GAIN", "$b/mgain", def = 0f) { Fmt.db(Fmt.lin(0f, 24f, it)) },
             Spec("MIX", "$b/mix", def = 1f) { Fmt.pct(Fmt.lin(0f, 100f, it)) }
         ))
         mid.addView(knobs, lp(WRAP, WRAP).m(l = dp(20)))

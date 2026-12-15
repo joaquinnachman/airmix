@@ -128,6 +128,15 @@ class ScreensTest {
         idle()
         act.debugScreen("sin-guia")
         idle()
+        // 0.6.4: compresor del MAIN entero (3 perillas por fila) y medidores con escala dBFS (MEDIDORES).
+        act.debugScreen("main-dyn")
+        idle()
+        shoot(act, "$prefix-36-main-dyn")
+        act.debugScreen("medidores")
+        idle()
+        shoot(act, "$prefix-37-medidores")
+        act.debugScreen("sin-guia")
+        idle()
         Mode.musicianBus = 0
         // Deja el modo demo apagado para la próxima prueba (celular / tablet comparten el proceso).
         if (Demo.on) Demo.stop()
