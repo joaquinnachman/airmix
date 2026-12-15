@@ -79,8 +79,8 @@ struct StripView: View {
                 FaderView(addr: faderAddr, fill: send != nil ? sendColor : Sector.of(strip.kind), guarded: strip.kind == .lr && faderAddr == strip.faderAddr)
                 if strip.meterL >= 0 {
                     // A la derecha de la barra, su propia escala en dBFS (no la del fader).
-                    MeterView(l: strip.meterL, r: strip.meterR, scaleW: k ? 13 : 20, compact: k)
-                        .frame(width: (strip.meterR >= 0 ? 12 : 8) + (k ? 13 : 20))
+                    MeterView(l: strip.meterL, r: strip.meterR, scaleW: k ? 16 : 20, compact: k)
+                        .frame(width: (strip.meterR >= 0 ? 12 : 8) + (k ? 16 : 20))
                         .padding(.vertical, k ? 8 : 16)
                         .padding(.trailing, k ? 2 : 3)
                 }

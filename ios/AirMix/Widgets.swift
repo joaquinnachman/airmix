@@ -341,9 +341,9 @@ enum MeterDraw {
     static func scale(_ ctx: GraphicsContext, x: CGFloat, height h: CGFloat, marks: [Float], font: CGFloat) {
         for d in marks {
             let y = h - CGFloat((d + 60) / 60) * h
-            ctx.fill(Path(CGRect(x: x + 1, y: y - 0.5, width: 3, height: 1)), with: .color(C.meterScale))
+            // Solo el número (sin rayita: rayita + signo menos se leía "--12").
             let ty = min(max(y, font * 0.6), h - font * 0.6)
-            ctx.draw(Text(label(d)).font(bf(font)).foregroundColor(C.meterScale), at: CGPoint(x: x + 5, y: ty), anchor: .leading)
+            ctx.draw(Text(label(d)).font(bf(font)).foregroundColor(C.meterScale), at: CGPoint(x: x + 2, y: ty), anchor: .leading)
         }
     }
     /// Rayita del pico sostenido (mismo color que la zona donde cae).
@@ -379,7 +379,7 @@ struct MeterView: View {
                 let size = CGSize(width: full.width - scaleW, height: full.height)
                 ctx.fill(Path(CGRect(origin: .zero, size: size)), with: .color(C.meterBg))
                 if scaleW > 0 {
-                    MeterDraw.scale(ctx, x: size.width, height: size.height, marks: compact ? MeterDraw.scaleCompact : MeterDraw.scaleFull, font: compact ? 7.5 : 9)
+                    MeterDraw.scale(ctx, x: size.width, height: size.height, marks: compact ? MeterDraw.scaleCompact : MeterDraw.scaleFull, font: compact ? 7 : 9)
                 }
                 let m = Core.shared.client.meters
                 guard l >= 0 && l < MixerClient.meterCount else { return }

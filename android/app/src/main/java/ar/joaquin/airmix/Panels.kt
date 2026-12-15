@@ -110,7 +110,7 @@ fun Context.stripView(s: Strip, target: SendTarget, framed: Boolean = false, onO
     if (s.meterL >= 0) {
         val stereo = s.meterR >= 0
         // A la derecha de la barra, su propia escala en dBFS (no la del fader).
-        val scaleDp = sz(20, 13)
+        val scaleDp = sz(20, 16)
         faderRow.addView(
             MeterView(this, s.meterL, s.meterR, dp(scaleDp).toFloat()),
             lp(dp((if (stereo) sz(12, 12) else sz(7, 8)) + scaleDp), MATCH).m(t = dp(sz(18, 8)), r = dp(sz(4, 2)), b = dp(sz(18, 8)))

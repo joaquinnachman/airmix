@@ -469,9 +469,9 @@ object MeterDraw {
     fun scale(c: Canvas, tp: Paint, x: Float, h: Float, marks: FloatArray, gap: Float) {
         for (d in marks) {
             val y = h - ((d + 60f) / 60f) * h
-            c.drawRect(x + gap * 0.5f, y - 0.5f, x + gap * 2f, y + 0.5f, tp)
+            // Solo el número (sin rayita: rayita + signo menos se leía "--12").
             val ty = (y - (tp.descent() + tp.ascent()) / 2f).coerceIn(-tp.ascent(), h)
-            c.drawText(label(d), x + gap * 2.5f, ty, tp)
+            c.drawText(label(d), x + gap, ty, tp)
         }
     }
 
@@ -526,7 +526,7 @@ class MeterView(ctx: Context, private val l: Int, private val r: Int = -1, priva
     init {
         tp.typeface = FONT
         tp.textAlign = Paint.Align.LEFT
-        tp.textSize = if (Layout.compact) dpf(7.5f) else dpf(9f)
+        tp.textSize = if (Layout.compact) dpf(7f) else dpf(9f)
         tp.color = C.METER_SCALE
     }
 
