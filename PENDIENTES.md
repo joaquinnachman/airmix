@@ -39,6 +39,17 @@ Todo va en Android e iOS a la vez. Lo de "Próxima versión" se implementa en la
    - `android/airmix-debug.keystore` está en el historial público.
    - Moverla a un secreto de GitHub no alcanza: hace falta una clave nueva, lo que obliga a desinstalar una última vez.
    - Joaquín decide cuándo. **La tarea de los lunes no la hace sola.**
+3. **Medidores con su propia escala en dBFS** (Joaquín, 15/12/2026: "corregilo para la próxima versión").
+   - Problema: la barra del medidor va de -60 a 0 dBFS (`MeterDraw.bar`), pero al lado solo está la escala del **fader** (+10, +5, 0, -5…, ley X Air). Se lee mal:
+     - la barra a la altura del "0" del fader son -15 dBFS;
+     - a la altura del "+5", unos -7 dBFS.
+   - En un show Joaquín leyó que el MAIN "picaba en +2.5" cuando estaba en ~-8 dBFS (el +2.4 era el fader).
+   - Hacer: que el medidor tenga sus propias marcas en dBFS (0, -3, -6, -12, -20, -30, -40, -60), chicas y pegadas a la barra, que no se confundan con la escala del fader (otro color o del otro lado).
+   - En todas las tiras (MEZCLA, detalle, SENDS ON FADER, MÚSICO) y en MEDIDORES. Android e iOS juntos; revisar celular (que no se encime con la escala del fader ni con el ▲ pico).
+4. **GAIN de las entradas de línea de la XR12 (CH 05-12)** (15/12/2026).
+   - Hoy todo headamp se muestra con el rango del preamp de micrófono (-12 a +60 dB, `Fmt.lin(-12f, 60f, …)` en Panels.kt / Panels.swift).
+   - Joaquín ve "+60" en la PISTA, que entra por CH 11/12: en la XR12 son entradas de **línea**, sin preamp MIDAS. Puede que el número mostrado no sea el real.
+   - Hacer: verificar el rango real de las entradas de línea de la XR12 (y de la XR16, CH 09-16) contra X-Air Edit y la documentación OSC, y mostrar el valor correcto. Si no se puede verificar, no inventar: dejarlo anotado en "A confirmar" y pedirle a Joaquín una captura de X-Air Edit con ese canal.
 
 ## Futuro
 - **Ideas de MX-Mix para elegir** (revisado el 14/12/2026; la 2.9 solo trae el diseño para iPhone, que AirMix ya tiene):
