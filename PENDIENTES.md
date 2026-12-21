@@ -27,12 +27,13 @@ Todo va en Android e iOS a la vez. Lo de "Próxima versión" se implementa en la
 
 ## Próxima versión
 
-1. **Clave de firma fuera del repo público** (quedó del pedido del aviso de actualización).
-   - `android/airmix-debug.keystore` está en el historial público.
-   - Moverla a un secreto de GitHub no alcanza: hace falta una clave nueva, lo que obliga a desinstalar una última vez.
-   - Joaquín decide cuándo. **La tarea de los lunes no la hace sola.**
+- (vacío)
 
 ## Futuro
+- **Clave de firma fuera del repo público: antes de publicar en Play Store** o de repartir la app a mucha más gente (Joaquín, 21/12/2026).
+  - `android/airmix-debug.keystore` está en el historial público. Moverla a un secreto de GitHub no alcanza: hace falta una clave nueva.
+  - Obliga a desinstalar una vez en cada Android y se pierde lo guardado en la app (presets, salas).
+  - Lo decide Joaquín. **La tarea de los lunes no la hace ni la menciona.**
 - **Ideas de MX-Mix para elegir** (revisado el 14/12/2026; la 2.9 solo trae el diseño para iPhone, que AirMix ya tiene):
   - MONITOREO: fuente de auriculares/monitor, DIM y MONO (en X32 también talkback y oscilador).
   - En X32/M32: ruteo de salidas (XLR OUT, AES50, CARD, Ultranet) en ⇄ RUTEO (hoy solo entradas).
