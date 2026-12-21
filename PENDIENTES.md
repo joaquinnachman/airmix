@@ -27,15 +27,7 @@ Todo va en Android e iOS a la vez. Lo de "Próxima versión" se implementa en la
 
 ## Próxima versión
 
-1. **SALA: ruido rosa desde la consola al MAIN LR** (Joaquín, 17/11/2026). **Esperando que Joaquín elija una alternativa** (revisado el 14/12/2026).
-   - Joaquín: "la generación de ruido rosa sea desde la app hacia el main LR"; el parlante de la tablet "filtra y es malísimo".
-   - **Resultado de la revisión:** las X Air (XR12/16/18) **no tienen oscilador ni ruido rosa** en ninguna lista OSC conocida (behringer.world X-Air OSC, tablas de escenas de P.-G. Maillot). El de X32/M32 sí existe (`/-stat/osc/on`, `/config/osc/type` SINE/PINK/WHITE, `/config/osc/level`, `/config/osc/dest`). MX-Mix también lo ofrece solo en X32.
-   - **Alternativas (elegir una):**
-     - A) Cable: la tablet genera el ruido rosa por su salida de auriculares → AUX IN de la XR12 (o un canal) → MAIN LR. La app ya lo genera; sumaría "usar AUX IN" en SALA (sube el AUX al MAIN durante la medición y lo baja al terminar).
-     - B) Solo X32/M32: botón RUIDO ROSA → MAIN LR con el oscilador de la consola (nivel bajo, apagado solo a los 60 s, al salir de SALA o al perder conexión).
-     - C) A y B juntas.
-   - No se implementa nada hasta que Joaquín elija.
-2. **Clave de firma fuera del repo público** (quedó del pedido del aviso de actualización).
+1. **Clave de firma fuera del repo público** (quedó del pedido del aviso de actualización).
    - `android/airmix-debug.keystore` está en el historial público.
    - Moverla a un secreto de GitHub no alcanza: hace falta una clave nueva, lo que obliga a desinstalar una última vez.
    - Joaquín decide cuándo. **La tarea de los lunes no la hace sola.**
@@ -45,6 +37,14 @@ Todo va en Android e iOS a la vez. Lo de "Próxima versión" se implementa en la
   - MONITOREO: fuente de auriculares/monitor, DIM y MONO (en X32 también talkback y oscilador).
   - En X32/M32: ruteo de salidas (XLR OUT, AES50, CARD, Ultranet) en ⇄ RUTEO (hoy solo entradas).
   - (Mute groups ya se habían descartado el 31/10/2026.)
+
+## Decidido: ruido rosa de SALA por cable (21/12/2026)
+- Joaquín eligió la A: salida de auriculares de la tablet → entrada plug libre de la XR12 → MAIN LR. La app ya sirve así (el ruido sale por la salida de audio de la tablet), **no hay que programar nada**. B y C quedan descartadas.
+- Para probar:
+  - cable de mini-plug estéreo a dos plugs mono, enchufando uno solo (un plug estéreo directo a una entrada balanceada cancela la señal);
+  - subir a mano ese canal al MAIN, y bajarlo y desenchufar al terminar;
+  - en SALA, destildar ese canal de la lista de micrófonos (se tilda solo si tiene señal);
+  - tablet en no molestar: cualquier sonido suyo sale por las cajas.
 
 ## Para probar en la XR12 (0.6.4)
 - **Escala de los medidores:** al lado de cada medidor, números verdes en dBFS (tablet: 0, -6, -12, -20, -30, -40; celular: 0, -12, -30). Con el MAIN sonando, comparar con el ▲ pico: tienen que coincidir. En el celular, que no se encime con la escala del fader ni con el ▲.
