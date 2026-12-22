@@ -27,14 +27,22 @@ Todo va en Android e iOS a la vez. Lo de "Próxima versión" se implementa en la
 
 ## Próxima versión
 
-- (vacío)
+1. **Canal abierto resaltado y tema claro / oscuro** (Joaquín, 22/12/2026: "5. DALE"; idea vista en Mixing Station 3.3.0 y MX-MIX 3.0).
+   - **Canal resaltado:** la tira del canal cuyo detalle está abierto (y el último abierto, al volver a MEZCLA) se pinta con su propio color de la consola, suave, de fondo. Que no se confunda con el recuadro del MAIN LR ni con el color de SENDS ON FADER, y que se lean la escala, los dB y el nombre.
+   - **Tema:** OSCURO (el de hoy, por defecto) y CLARO, para shows de día al sol. Se elige en ESCENAS, al lado de 🌐, y queda guardado en el dispositivo. Cambia sin cortar la conexión, igual que el idioma.
+   - En claro, revisar contraste de: colores de sector, medidores y su escala verde, faders, EQ/RTA, rack de EFECTOS, tutorial/novedades y pantalla de inicio.
+   - Android e iOS, tablet y celular; capturas en CI del tema claro (mezcla, eq, efectos, inicio).
 
 ## Futuro
 - **Clave de firma fuera del repo público: antes de publicar en Play Store** o de repartir la app a mucha más gente (Joaquín, 21/12/2026).
   - `android/airmix-debug.keystore` está en el historial público. Moverla a un secreto de GitHub no alcanza: hace falta una clave nueva.
   - Obliga a desinstalar una vez en cada Android y se pierde lo guardado en la app (presets, salas).
   - Lo decide Joaquín. **La tarea de los lunes no la hace ni la menciona.**
-- **Ideas de MX-Mix para elegir** (revisado el 14/12/2026; la 2.9 solo trae el diseño para iPhone, que AirMix ya tiene):
+- **GAIN sin tocar monitores** (propuesto el 22/12/2026; Joaquín preguntó cómo sería, falta que confirme): al mover el GAIN de un canal, compensar al revés fader y envíos y correr igual los umbrales de gate y compresor.
+- **Ideas de MX-MIX y Mixing Station para elegir** (revisado el 22/12/2026: MX-MIX 3.0 y Mixing Station 3.3.0; la 2.9 de MX-MIX también sumó, para X32/M32, Gain Assist, Automix, copia de mezclas, delay y buscador de acoples):
+  - RTA detrás del EQ gráfico en EFECTOS, para cazar acoples.
+  - Editar varios canales juntos (nombre, color, ícono).
+  - Delay por canal en X32/M32.
   - MONITOREO: fuente de auriculares/monitor, DIM y MONO (en X32 también talkback y oscilador).
   - En X32/M32: ruteo de salidas (XLR OUT, AES50, CARD, Ultranet) en ⇄ RUTEO (hoy solo entradas).
   - (Mute groups ya se habían descartado el 31/10/2026.)
