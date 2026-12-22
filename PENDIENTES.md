@@ -21,6 +21,7 @@ Todo va en Android e iOS a la vez. Lo de "Próxima versión" se implementa en la
 - Del 12/11/2026, no elegidas: escena por tema, memorias A/B/C/D, aviso grande de envíos, ring out guiado, registro del show, plantilla GyP, modo escenario oscuro, segunda pantalla, prueba de línea paso a paso.
 - Del 01/11/2026, no elegidas: automix, PRE/POST de envíos, safes al cargar escenas, GEQ en buses/main, auriculares/solo.
 - Respaldo antes de cargar escena, mute groups, medidor grande del MAIN: propuestos el 31/10/2026, Joaquín no los eligió.
+- **MANTENER MEZCLA / GAIN sin tocar monitores** (compensar fader, envíos y umbrales al mover el GAIN): Joaquín lo descartó el 22/12/2026. No volver a proponerlo.
 - Beta aparte con vuelta atrás: Joaquín lo descartó el 26/11/2026.
 - Del 22/11/2026, no elegidas: conexión sola a la última consola, aviso de canal con señal muteado, chequeo antes del show, comparar escena contra la consola, escenas en Google Drive, botón MUTE FX (en realidad ya existía en el riel; se queda como está), compatibilidad con Behringer Wing.
 - **Compatibilidad con otras marcas** (Soundcraft, Yamaha, Allen & Heath, etc.) ni un clon "Bis". Joaquín lo descartó el 22/10/2026: es demasiado trabajo. No volver a proponerlo.
@@ -32,15 +33,6 @@ Todo va en Android e iOS a la vez. Lo de "Próxima versión" se implementa en la
    - **Tema:** OSCURO (el de hoy, por defecto) y CLARO, para shows de día al sol. Se elige en ESCENAS, al lado de 🌐, y queda guardado en el dispositivo. Cambia sin cortar la conexión, igual que el idioma.
    - En claro, revisar contraste de: colores de sector, medidores y su escala verde, faders, EQ/RTA, rack de EFECTOS, tutorial/novedades y pantalla de inicio.
    - Android e iOS, tablet y celular; capturas en CI del tema claro (mezcla, eq, efectos, inicio).
-2. **MANTENER MEZCLA: mover el GAIN sin tocar sala ni monitores** (Joaquín, 22/12/2026: "Ok", preguntando si la XR12 y la XR18 lo permiten; sí: lo hace la app con órdenes que ya usa).
-   - Botón MANTENER MEZCLA al lado del GAIN en CONFIG. **Apagado por defecto**, y se apaga al desconectar o cargar una escena.
-   - Prendido, por cada dB que cambia el GAIN **desde AirMix**: fader del canal y envíos **pre fader** al revés; umbrales de gate y compresor en el mismo sentido que el GAIN.
-   - **Envíos post fader: no se tocan** (ya siguen al fader; si no, compensa dos veces). Mirar el punto de toma de cada envío; si no se conoce todavía, pedirlo antes de mover nada.
-   - Calcular siempre desde los valores de cuando se agarró el GAIN, no acumulando pasos (sin errores de redondeo).
-   - Si algo llega a su tope (fader o envío +10 dB, umbrales), frenar el GAIN ahí y avisar. Fader o envío en -∞ queda en -∞.
-   - Si dos canales comparten la misma entrada, compensar los dos. Par con LINK STEREO: no mandar dos veces.
-   - No compensar cambios de GAIN hechos en la consola o en otra app, ni al cargar escenas o presets.
-   - Android e iOS; probar en DEMO y dejar en "Para probar" que la primera vez sea en un ensayo (puede haber un saltito).
 
 ## Futuro
 - **Clave de firma fuera del repo público: antes de publicar en Play Store** o de repartir la app a mucha más gente (Joaquín, 21/12/2026).
