@@ -32,13 +32,21 @@ Todo va en Android e iOS a la vez. Lo de "Próxima versión" se implementa en la
    - **Tema:** OSCURO (el de hoy, por defecto) y CLARO, para shows de día al sol. Se elige en ESCENAS, al lado de 🌐, y queda guardado en el dispositivo. Cambia sin cortar la conexión, igual que el idioma.
    - En claro, revisar contraste de: colores de sector, medidores y su escala verde, faders, EQ/RTA, rack de EFECTOS, tutorial/novedades y pantalla de inicio.
    - Android e iOS, tablet y celular; capturas en CI del tema claro (mezcla, eq, efectos, inicio).
+2. **MANTENER MEZCLA: mover el GAIN sin tocar sala ni monitores** (Joaquín, 22/12/2026: "Ok", preguntando si la XR12 y la XR18 lo permiten; sí: lo hace la app con órdenes que ya usa).
+   - Botón MANTENER MEZCLA al lado del GAIN en CONFIG. **Apagado por defecto**, y se apaga al desconectar o cargar una escena.
+   - Prendido, por cada dB que cambia el GAIN **desde AirMix**: fader del canal y envíos **pre fader** al revés; umbrales de gate y compresor en el mismo sentido que el GAIN.
+   - **Envíos post fader: no se tocan** (ya siguen al fader; si no, compensa dos veces). Mirar el punto de toma de cada envío; si no se conoce todavía, pedirlo antes de mover nada.
+   - Calcular siempre desde los valores de cuando se agarró el GAIN, no acumulando pasos (sin errores de redondeo).
+   - Si algo llega a su tope (fader o envío +10 dB, umbrales), frenar el GAIN ahí y avisar. Fader o envío en -∞ queda en -∞.
+   - Si dos canales comparten la misma entrada, compensar los dos. Par con LINK STEREO: no mandar dos veces.
+   - No compensar cambios de GAIN hechos en la consola o en otra app, ni al cargar escenas o presets.
+   - Android e iOS; probar en DEMO y dejar en "Para probar" que la primera vez sea en un ensayo (puede haber un saltito).
 
 ## Futuro
 - **Clave de firma fuera del repo público: antes de publicar en Play Store** o de repartir la app a mucha más gente (Joaquín, 21/12/2026).
   - `android/airmix-debug.keystore` está en el historial público. Moverla a un secreto de GitHub no alcanza: hace falta una clave nueva.
   - Obliga a desinstalar una vez en cada Android y se pierde lo guardado en la app (presets, salas).
   - Lo decide Joaquín. **La tarea de los lunes no la hace ni la menciona.**
-- **GAIN sin tocar monitores** (propuesto el 22/12/2026; Joaquín preguntó cómo sería, falta que confirme): al mover el GAIN de un canal, compensar al revés fader y envíos y correr igual los umbrales de gate y compresor.
 - **Ideas de MX-MIX y Mixing Station para elegir** (revisado el 22/12/2026: MX-MIX 3.0 y Mixing Station 3.3.0; la 2.9 de MX-MIX también sumó, para X32/M32, Gain Assist, Automix, copia de mezclas, delay y buscador de acoples):
   - RTA detrás del EQ gráfico en EFECTOS, para cazar acoples.
   - Editar varios canales juntos (nombre, color, ícono).
