@@ -715,7 +715,7 @@ private struct SavedRoomsView: View {
         }
         .padding(20)
         .background(C.panel.ignoresSafeArea())
-        .preferredColorScheme(.dark)
+        .preferredColorScheme(C.scheme)
         .confirmationDialog("¿Borrar la sala \"\(toDelete ?? "")\"?", isPresented: Binding(get: { toDelete != nil }, set: { if !$0 { toDelete = nil } }), titleVisibility: .visible) {
             Button(L("Borrar"), role: .destructive) {
                 if let p = toDelete { Room.shared.delete(place: p) }

@@ -22,7 +22,7 @@ struct StartView: View {
 
     private func topBar<R: View>(@ViewBuilder right: () -> R) -> some View {
         HStack(spacing: 8) {
-            Image("Logo").resizable().scaledToFit().frame(height: small ? 22 : 32).accessibilityLabel("AirMix")
+            Image(C.isLight ? "LogoLight" : "Logo").resizable().scaledToFit().frame(height: small ? 22 : 32).accessibilityLabel("AirMix")
             Text(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "")
                 .font(bf(small ? 10 : 13)).foregroundColor(C.dim).padding(.top, small ? 6 : 10)
             Spacer()
@@ -111,6 +111,7 @@ struct StartView: View {
                 Spacer()
                 Button { demoPick = true } label: {
                     Text(L("▶  PROBAR SIN CONSOLA (DEMO)")).font(bf(small ? 12 : 16)).foregroundColor(C.accent).lineLimit(1).minimumScaleFactor(0.7)
+                        .padding(.horizontal, 10)
                         .frame(width: small ? 210 : 320, height: small ? 38 : 52)
                         .overlay(RoundedRectangle(cornerRadius: 10).stroke(C.accent))
                 }
@@ -136,13 +137,13 @@ struct StartView: View {
             HStack(spacing: small ? 10 : 16) {
                 Text(model.uppercased()).font(bf(small ? 14 : 20)).foregroundColor(C.sends)
                     .frame(width: small ? 52 : 74, height: small ? 38 : 54)
-                    .background(RoundedRectangle(cornerRadius: 10).fill(Color(hex: 0x0C2A36)))
+                    .background(RoundedRectangle(cornerRadius: 10).fill(C.badge))
                 VStack(alignment: .leading, spacing: 2) {
                     Text(name.isEmpty ? model : name).font(bf(small ? 16 : 22)).foregroundColor(C.text).lineLimit(1)
                     Text(last ? "\(ip)  ·  última usada" : ip).font(bf(small ? 11 : 14)).foregroundColor(C.dim).lineLimit(1)
                 }
                 Spacer(minLength: 0)
-                Text(L("CONECTAR")).font(bf(small ? 13 : 17)).foregroundColor(C.ink)
+                Text(L("CONECTAR")).font(bf(small ? 13 : 17)).foregroundColor(C.on(C.sends))
                     .frame(width: small ? 100 : 140, height: small ? 40 : 52)
                     .background(RoundedRectangle(cornerRadius: 12).fill(C.sends))
             }
@@ -169,8 +170,8 @@ struct StartView: View {
                     Text(info).font(bf(small ? 12 : 17)).foregroundColor(C.text).lineLimit(1)
                 }
                 .padding(.horizontal, 14).frame(height: small ? 30 : 44)
-                .background(RoundedRectangle(cornerRadius: 12).fill(Color(hex: 0x0F1F17)))
-                .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color(hex: 0x1F5A3D)))
+                .background(RoundedRectangle(cornerRadius: 12).fill(C.okBg))
+                .overlay(RoundedRectangle(cornerRadius: 12).stroke(C.okLine))
                 Pill(text: core.demo ? "SALIR DEL DEMO" : "CAMBIAR CONSOLA", style: .outline, size: small ? 11 : 15) {
                     if core.demo { core.stopDemo() } else { core.startPage = 1 }
                 }
@@ -182,10 +183,10 @@ struct StartView: View {
                 VStack(spacing: small ? 2 : 8) {
                     ConsoleArt().frame(width: small ? 92 : 190, height: small ? 48 : 100)
                     texts("CONTROL TOTAL", "OPERADOR · SONIDISTA · TÉCNICO", "Toda la consola: la sala, los monitores, efectos, escenas y SALA. La app de siempre.",
-                          C.accent, Color(hex: 0xD9B9A6), Color(hex: 0xB9A99D))
+                          C.accent, C.warmSub, C.warmText)
                     Spacer(minLength: 0)
                     Button { core.musicianBus = 0; core.startPage = 0 } label: {
-                        Text(L("ENTRAR  →")).font(bf(small ? 19 : 26)).foregroundColor(Color(hex: 0x2A140A))
+                        Text(L("ENTRAR  →")).font(bf(small ? 19 : 26)).foregroundColor(C.on(C.accent))
                             .frame(maxWidth: .infinity).frame(height: small ? 50 : 76)
                             .background(RoundedRectangle(cornerRadius: 14).fill(C.accent))
                     }
@@ -193,13 +194,13 @@ struct StartView: View {
                 }
                 .padding(.horizontal, small ? 12 : 26).padding(.vertical, small ? 8 : 22)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(RoundedRectangle(cornerRadius: 20).fill(Color(hex: 0x17130F)))
+                .background(RoundedRectangle(cornerRadius: 20).fill(C.warmBg))
                 .overlay(RoundedRectangle(cornerRadius: 20).stroke(C.accent, lineWidth: 2))
                 // MÚSICO
                 VStack(spacing: small ? 2 : 8) {
                     HeadphonesArt().frame(width: small ? 62 : 130, height: small ? 48 : 100)
                     texts("MÚSICO", "MONITORES · ASISTENTE · SOLO MEZCLAS", "Tocá tu monitor y entrás directo. La sala no se toca.",
-                          C.sends, Color(hex: 0xA9D4E6), Color(hex: 0x8FA6B2))
+                          C.sends, C.coolSub, C.coolText)
                     Spacer(minLength: 0)
                     LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: small ? 4 : 8), count: cols), spacing: small ? 4 : 8) {
                         ForEach(1...max(n, 1), id: \.self) { b in
@@ -213,7 +214,7 @@ struct StartView: View {
                 }
                 .padding(.horizontal, small ? 12 : 26).padding(.vertical, small ? 8 : 22)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(RoundedRectangle(cornerRadius: 20).fill(Color(hex: 0x0F171D)))
+                .background(RoundedRectangle(cornerRadius: 20).fill(C.coolBg))
                 .overlay(RoundedRectangle(cornerRadius: 20).stroke(C.sends, lineWidth: 2))
             }
             if !small {
@@ -269,15 +270,15 @@ struct MonitorTile: View {
         let h: CGFloat = total <= 2 ? (small ? 54 : 96) : big ? (small ? 40 : 72) : (small ? 30 : 56)
         Button(action: onTap) {
             VStack(spacing: 2) {
-                Text(last ? "MONITOR \(bus)  ·  ÚLTIMO" : "MONITOR \(bus)")
+                Text(last && big ? "MONITOR \(bus)  ·  ÚLTIMO" : "MONITOR \(bus)")
                     .font(bf(big ? (small ? 10 : 14) : (small ? 9 : 11))).kerning(1.5)
                     .foregroundColor(BusColor.of(color.int ?? 0)).lineLimit(1).minimumScaleFactor(0.7)
                 Text(n.isEmpty ? "SIN NOMBRE" : n.uppercased())
                     .font(bf(nameSize)).foregroundColor(n.isEmpty ? C.tick : C.text).lineLimit(1).minimumScaleFactor(0.5)
             }
             .frame(maxWidth: .infinity).frame(height: h)
-            .background(RoundedRectangle(cornerRadius: 14).fill(last ? Color(hex: 0x12303D) : Color(hex: 0x141C23)))
-            .overlay(RoundedRectangle(cornerRadius: 14).stroke(last ? C.sends : Color(hex: 0x24313A), lineWidth: last ? 2 : 1))
+            .background(RoundedRectangle(cornerRadius: 14).fill(last ? C.tileOn : C.tile))
+            .overlay(RoundedRectangle(cornerRadius: 14).stroke(last ? C.sends : C.tileLine, lineWidth: last ? 2 : 1))
         }
         .buttonStyle(.plain)
     }
@@ -291,15 +292,15 @@ struct RadarView: View {
                 let t = tl.date.timeIntervalSinceReferenceDate
                 let c = CGPoint(x: size.width / 2, y: size.height / 2)
                 let r = min(size.width, size.height) / 2 - 3
-                ctx.fill(Path(ellipseIn: CGRect(x: c.x - r, y: c.y - r, width: 2 * r, height: 2 * r)), with: .color(Color(hex: 0x121519)))
+                ctx.fill(Path(ellipseIn: CGRect(x: c.x - r, y: c.y - r, width: 2 * r, height: 2 * r)), with: .color(C.radarBg))
                 for k in [0.66, 0.33] {
                     let rr = r * k
-                    ctx.stroke(Path(ellipseIn: CGRect(x: c.x - rr, y: c.y - rr, width: 2 * rr, height: 2 * rr)), with: .color(Color(hex: 0x23272F)), lineWidth: 1)
+                    ctx.stroke(Path(ellipseIn: CGRect(x: c.x - rr, y: c.y - rr, width: 2 * rr, height: 2 * rr)), with: .color(C.radarGrid), lineWidth: 1)
                 }
                 var cross = Path()
                 cross.move(to: CGPoint(x: c.x - r, y: c.y)); cross.addLine(to: CGPoint(x: c.x + r, y: c.y))
                 cross.move(to: CGPoint(x: c.x, y: c.y - r)); cross.addLine(to: CGPoint(x: c.x, y: c.y + r))
-                ctx.stroke(cross, with: .color(Color(hex: 0x23272F)), lineWidth: 1)
+                ctx.stroke(cross, with: .color(C.radarGrid), lineWidth: 1)
                 let ang = (t.truncatingRemainder(dividingBy: 3.2) / 3.2) * 360 - 90
                 for k in 0..<12 {
                     var wedge = Path()
@@ -315,7 +316,7 @@ struct RadarView: View {
                 let pr = t.truncatingRemainder(dividingBy: 2.4) / 2.4
                 let wr = r * (0.35 + 0.65 * pr)
                 ctx.stroke(Path(ellipseIn: CGRect(x: c.x - wr, y: c.y - wr, width: 2 * wr, height: 2 * wr)), with: .color(C.accent.opacity(0.8 * (1 - pr))), lineWidth: 2)
-                ctx.stroke(Path(ellipseIn: CGRect(x: c.x - r, y: c.y - r, width: 2 * r, height: 2 * r)), with: .color(Color(hex: 0x2A2F38)), lineWidth: 2)
+                ctx.stroke(Path(ellipseIn: CGRect(x: c.x - r, y: c.y - r, width: 2 * r, height: 2 * r)), with: .color(C.radarEdge), lineWidth: 2)
                 ctx.fill(Path(ellipseIn: CGRect(x: c.x - 5, y: c.y - 5, width: 10, height: 10)), with: .color(C.text))
             }
         }
@@ -340,9 +341,9 @@ struct ConsoleArt: View {
                 rail.move(to: CGPoint(x: x, y: top)); rail.addLine(to: CGPoint(x: x, y: bot))
                 ctx.stroke(rail, with: .color(Color(hex: 0x463D33)), style: StrokeStyle(lineWidth: 3, lineCap: .round))
                 let y = top + (bot - top) * p
-                ctx.fill(Path(roundedRect: CGRect(x: x - capW / 2, y: y, width: capW, height: capH), cornerRadius: 3), with: .color(i == pos.count - 1 ? .white : C.cap))
+                ctx.fill(Path(roundedRect: CGRect(x: x - capW / 2, y: y, width: capW, height: capH), cornerRadius: 3), with: .color(i == pos.count - 1 ? .white : Color(hex: 0xE8EDF2)))
                 if i != pos.count - 1 {
-                    ctx.fill(Path(CGRect(x: x - capW / 2 + 3, y: y + capH / 2 - 1, width: capW - 6, height: 2)), with: .color(C.accent))
+                    ctx.fill(Path(CGRect(x: x - capW / 2 + 3, y: y + capH / 2 - 1, width: capW - 6, height: 2)), with: .color(Color(hex: 0xFF7A45)))
                 }
             }
         }
@@ -360,7 +361,7 @@ struct HeadphonesArt: View {
             ctx.stroke(arc, with: .color(C.text), style: StrokeStyle(lineWidth: 5 * s, lineCap: .round))
             ctx.fill(Path(roundedRect: CGRect(x: ox + 4 * s, y: oy + 40 * s, width: 18 * s, height: 30 * s), cornerRadius: 8 * s), with: .color(C.sends))
             ctx.fill(Path(roundedRect: CGRect(x: ox + 70 * s, y: oy + 40 * s, width: 18 * s, height: 30 * s), cornerRadius: 8 * s), with: .color(C.sends))
-            let note = Color(hex: 0x8FD3EF)
+            let note = C.sends
             ctx.fill(Path(ellipseIn: CGRect(x: ox + 88 * s, y: oy + 30 * s, width: 8 * s, height: 8 * s)), with: .color(note))
             ctx.fill(Path(CGRect(x: ox + 94.5 * s, y: oy + 16 * s, width: 2 * s, height: 18 * s)), with: .color(note))
             ctx.fill(Path(CGRect(x: ox + 94.5 * s, y: oy + 16 * s, width: 8.5 * s, height: 3 * s)), with: .color(note))

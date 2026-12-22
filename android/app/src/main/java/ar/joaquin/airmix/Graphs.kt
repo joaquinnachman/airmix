@@ -307,7 +307,7 @@ class EqGraphView(
         c.clipRect(gl, gt, gl + gw, gt + gh)
         paint.style = Paint.Style.STROKE
         paint.strokeWidth = dpf(2.5f)
-        paint.color = if (App.store.int(onA, 0) != 0) Color.WHITE else C.TICK
+        paint.color = if (App.store.int(onA, 0) != 0) C.TEXT else C.TICK
         c.drawPath(path, paint)
         c.restore()
 
@@ -322,7 +322,7 @@ class EqGraphView(
             if (b == selected) {
                 paint.style = Paint.Style.STROKE
                 paint.strokeWidth = dpf(2f)
-                paint.color = Color.WHITE
+                paint.color = C.TEXT
                 c.drawCircle(dx, dy, dpf(19f), paint)
             }
         }
@@ -442,7 +442,7 @@ class DynGraphView(ctx: Context, p: String, private val gate: Boolean) : View(ct
             if (i == 0) path.moveTo(px, py) else path.lineTo(px, py)
         }
         paint.strokeWidth = dpf(3f)
-        paint.color = if (App.store.int(onA, 0) != 0) Color.WHITE else C.TICK
+        paint.color = if (App.store.int(onA, 0) != 0) C.TEXT else C.TICK
         c.drawPath(path, paint)
     }
 }

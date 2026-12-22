@@ -51,9 +51,13 @@ struct ContentView: View {
 
     /// Al cambiar el idioma se rearma toda la pantalla (sin perder la pestaña ni la conexión).
     @ObservedObject private var lang = Lang.shared
+    /// Lo mismo con el tema (☾ / ☀ en ESCENAS).
+    @ObservedObject private var theme = Theme.shared
+    /// Última tira abierta: queda pintada suave con su color al volver a MEZCLA.
+    @State private var lastOpen: Strip?
 
     var body: some View {
-        mainBody.id(lang.code)
+        mainBody.id(lang.code + (theme.light ? "-claro" : ""))
     }
 
     @ViewBuilder private var mainBody: some View {
@@ -70,7 +74,7 @@ struct ContentView: View {
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
                         if showNotes {
                             NotesPanel { showNotes = false }
-                                .frame(width: 320)
+                                .frame(width: 350)
                                 .padding(6)
                                 .transition(.move(edge: .trailing))
                         }
@@ -93,10 +97,15 @@ struct ContentView: View {
             if core.lost {
                 Text(L("⚠  SE CORTÓ LA CONEXIÓN CON LA CONSOLA  ·  reconectando…"))
                     .font(bf(small ? 14 : 19)).foregroundColor(.white).lineLimit(1).minimumScaleFactor(0.6)
-                    .frame(maxWidth: .infinity).frame(height: small ? 40 : 54)
+                    .padding(.horizontal, 12)
+                    .frame(maxWidth: .infinity).frame(height: small ? 42 : 54)
                     .background(C.red)
-                    .padding(.top, small ? 42 : 58)
-                    .allowsHitTesting(false)
+                    // No tapa el reloj, los nombres ni los faders: en tablet va sobre la fila de arriba de MEZCLA; en celular,
+                    // sobre las pestañas (entre el logo y el candado). Un toque la saca (arriba sigue diciendo SIN CONEXIÓN).
+                    .onTapGesture { if !locked { core.lost = false } }
+                    .padding(.top, small ? 0 : 58)
+                    .padding(.leading, small ? 118 : 120)
+                    .padding(.trailing, small ? 208 : 0)
             }
             // Envíos de una tira (mantener apretado el nombre): panel encima de todo; tocar afuera lo cierra.
             if stripSends.strip != nil {
@@ -122,7 +131,7 @@ struct ContentView: View {
             GuideOverlay(anchors: anchors, small: small)
         }
         .background(C.bg.ignoresSafeArea())
-        .preferredColorScheme(.dark)
+        .preferredColorScheme(C.scheme)
         .confirmationDialog(L("¿Poner el cronómetro en cero?"), isPresented: $confirmReset, titleVisibility: .visible) {
             Button(L("Reset"), role: .destructive) { ShowTimer.reset() }
         }
@@ -202,7 +211,7 @@ struct ContentView: View {
     private var topBar: some View {
         HStack(spacing: small ? 5 : 10) {
             // Logo 8C (curva EQ + "airmix"), mismo vector que el ícono. Generado por tools/logo/gen.py.
-            Image("Logo")
+            Image(C.isLight ? "LogoLight" : "Logo")
                 .resizable()
                 .scaledToFit()
                 .frame(height: small ? 20 : 28)
@@ -275,7 +284,7 @@ struct ContentView: View {
                 VStack(spacing: 0) {
                     if !small { Text(L("SHOW")).font(bf(10)).foregroundColor(C.dim) }
                     Text(ShowTimer.format(t)).font(.system(size: small ? 17 : 22, weight: .bold, design: .monospaced))
-                        .foregroundColor(ShowTimer.running ? C.green : (t > 0 ? C.solo : C.dim))
+                        .foregroundColor(ShowTimer.running ? C.green : (t > 0 ? C.yellow : C.dim))
                     if !small { Text(L("tocá: ▶ / ❚❚")).font(bf(9)).foregroundColor(C.tick) }
                 }
                 .frame(maxWidth: .infinity)
@@ -290,7 +299,8 @@ struct ContentView: View {
             ScrollView(showsIndicators: false) {
                 VStack(spacing: small ? 3 : 6) {
                     ForEach(layers) { l in
-                        Pill(text: l.label, active: tab == .mix && layerIdx == l.id, activeColor: l.fav ? C.yellow : Sector.of(l.kind), style: .nav, size: small ? 11 : 14, idleColor: l.fav ? C.yellow : Sector.of(l.kind)) {
+                        // La estrella de emoji es amarilla: sobre el botón prendido (amarillo) no se veía.
+                        Pill(text: l.fav && tab == .mix && layerIdx == l.id ? "FAVS ★" : l.label, active: tab == .mix && layerIdx == l.id, activeColor: l.fav ? C.yellow : Sector.of(l.kind), style: .nav, size: small ? 11 : 14, idleColor: l.fav ? C.yellow : Sector.of(l.kind)) {
                             layerIdx = l.id
                             tab = .mix
                             detail = nil
@@ -307,13 +317,13 @@ struct ContentView: View {
                     Pill(text: "✎", active: showNotes, style: .outline, size: 14) {
                         withAnimation(.easeOut(duration: 0.2)) { showNotes.toggle() }
                     }
-                    .frame(height: 32)
-                    FxMuteButton(small: true).id(core.layoutVersion).frame(height: 32).layoutPriority(1)
+                    .frame(width: 26, height: 32)
+                    FxMuteButton(small: true).id(core.layoutVersion).frame(height: 32)
                 }
                 .tourAnchor("mix.herramientas")
                 HStack(spacing: 3) {
-                    TapButton(small: true).frame(maxWidth: .infinity)
-                    sendsMenu(label: "SENDS ▾", dark: false, small: true)
+                    TapButton(small: true).frame(width: 32)
+                    sendsMenu(label: "SENDS", dark: false, small: true)
                 }
                 .tourAnchor("mix.herramientas")
             } else {
@@ -375,7 +385,7 @@ struct ContentView: View {
                 if mus {
                     // MÚSICO: el encabezado es su monitor, con el color del bus. Los faders son lo que le llega.
                     BusNameText(bus: core.musicianBus).font(bf(small ? 13 : 20)).lineLimit(1).minimumScaleFactor(0.7)
-                    Text(L("lo que te llega")).font(bf(small ? 11 : 15)).foregroundColor(C.ink.opacity(0.7)).lineLimit(1)
+                    Text(L("lo que te llega")).font(bf(small ? 11 : 15)).foregroundColor(C.on(C.sends)).opacity(0.8).lineLimit(1)
                     Spacer()
                     Button { core.startPage = 2 } label: {
                         Text(L("CAMBIAR MONITOR")).font(bf(small ? 11 : 14)).foregroundColor(C.text).padding(.horizontal, 14).frame(height: small ? 30 : 38)
@@ -418,7 +428,7 @@ struct ContentView: View {
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 4) {
                             ForEach(strips, id: \.self) { s in
-                                StripView(strip: s, target: sends, compact: true, tour: s == strips.first) { openDetail($0) }.frame(width: 104)
+                                StripView(strip: s, target: sends, compact: true, tour: s == strips.first, open: isOpen(s)) { openDetail($0) }.frame(width: 104)
                             }
                         }
                     }
@@ -436,7 +446,7 @@ struct ContentView: View {
                     let slots = (layer?.kind == .ch || layer?.fav == true) ? strips.count : 8
                     ForEach(0..<slots, id: \.self) { i in
                         if i < strips.count {
-                            StripView(strip: strips[i], target: sends, compact: small, tour: i == 0) { openDetail($0) }.frame(maxWidth: .infinity)
+                            StripView(strip: strips[i], target: sends, compact: small, tour: i == 0, open: isOpen(strips[i])) { openDetail($0) }.frame(maxWidth: .infinity)
                         } else {
                             Color.clear.frame(maxWidth: .infinity)
                         }
@@ -465,14 +475,18 @@ struct ContentView: View {
                 }
             }
         } label: {
-            Text(label).font(bf(sm ? 11 : 14)).foregroundColor(dark ? C.ink : C.text).lineLimit(1).minimumScaleFactor(0.6)
+            Text(label).font(bf(sm ? 11 : 14)).foregroundColor(C.text).lineLimit(1).minimumScaleFactor(0.6)
                 .padding(.horizontal, sm ? 4 : 14).frame(maxWidth: sm ? .infinity : nil).frame(height: sm ? 30 : 38)
-                .overlay(RoundedRectangle(cornerRadius: 10).stroke(dark ? C.ink.opacity(0.4) : C.line))
+                .background(RoundedRectangle(cornerRadius: 10).fill(dark ? C.surface2 : Color.clear))
+                .overlay(RoundedRectangle(cornerRadius: 10).stroke(dark ? Color.clear : C.line))
         }
     }
 
+    private func isOpen(_ s: Strip) -> Bool { lastOpen.map { $0.kind == s.kind && $0.idx == s.idx } ?? false }
+
     private func openDetail(_ s: Strip) {
         detail = s
+        lastOpen = s
     }
 
     /// CLR SOLO: apaga todos los solos (vive en MEDIDORES y en el aviso "● SOLO" de arriba).
@@ -484,7 +498,12 @@ struct ContentView: View {
 
     /// Solo para las capturas automáticas de CI: argumento de lanzamiento -debugScreen (mezcla / notas / link / config).
     private func debugSetup() {
-        guard let screen = UserDefaults.standard.string(forKey: "debugScreen") else { return }
+        guard var screen = UserDefaults.standard.string(forKey: "debugScreen") else { return }
+        // "claro-…": la misma captura en el tema claro.
+        let light = screen.hasPrefix("claro-")
+        if light { screen = String(screen.dropFirst(6)) }
+        Theme.shared.set(light)
+        if light || screen == "abierto" { lastOpen = Strip(kind: .ch, idx: 3) }
         // Las capturas van en castellano salvo la de inglés.
         if screen != "ingles" { Lang.shared.set("es") }
         let names = ["VOZ 1", "VOZ 2", "GUITARRA", "BAJO", "TECLADO L", "TECLADO R", "PISTA L", "PISTA R"]
@@ -519,6 +538,7 @@ struct ContentView: View {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { tab = .scenes }
         case "demo-x32": core.startDemo("X32")
         case "dca": layerIdx = max(0, buildLayers().firstIndex { $0.strips.first?.kind == .dca } ?? 0)
+        case "eq": section = .eq; detail = Strip(kind: .ch, idx: 3)
         case "main-config": section = .config; detail = Strip(kind: .lr)
         // 0.6.4: compresor del MAIN (que no se corte a la derecha) y escala dBFS de los medidores.
         case "main-dyn": section = .dyn; detail = Strip(kind: .lr)
@@ -585,28 +605,28 @@ struct ContentView: View {
         let secs = mus ? (filtered.isEmpty ? [Section.eq] : filtered) : all
         let sec = secs.contains(section) ? section : secs[0]
         return VStack(spacing: 0) {
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 6) {
-                    Pill(text: "‹  VOLVER", style: .outline, size: 15) { detail = nil }.frame(width: 110, height: 40)
-                    DetailTitle(strip: s).frame(width: compact ? 150 : 230, alignment: .leading).padding(.leading, 8)
-                    ForEach(secs, id: \.self) { x in
-                        SectionTab(strip: s, section: x, active: x == sec) { section = x }.frame(width: compact ? 84 : 96, height: 40)
-                    }
-                    if mus {
-                        Text(L("⚠ cambia también lo que suena en la sala")).font(bf(small ? 11 : 13)).foregroundColor(C.yellow).lineLimit(1).padding(.leading, 12)
-                    } else {
-                        ClipMenu(strip: s, section: sec, small: small).padding(.leading, 12)
-                    }
-                    Pill(text: "‹", style: .outline, size: 22) { step(s, -1) }.frame(width: 50, height: 40).padding(.leading, 6)
-                    Pill(text: "›", style: .outline, size: 22) { step(s, 1) }.frame(width: 50, height: 40)
+            // Celular: todo más angosto para que entren las pestañas, 📋 y las flechas sin desplazar.
+            HStack(spacing: small ? 3 : 6) {
+                Pill(text: "‹  VOLVER", style: .outline, size: small ? 11 : 15) { detail = nil }.frame(width: small ? 72 : 110, height: small ? 34 : 40)
+                DetailTitle(strip: s).frame(maxWidth: small ? .infinity : 230, alignment: .leading).padding(.leading, small ? 4 : 8)
+                ForEach(secs, id: \.self) { x in
+                    SectionTab(strip: s, section: x, active: x == sec) { section = x }.frame(width: small ? 56 : 96, height: small ? 34 : 40)
                 }
-                .padding(.horizontal, 10)
+                if !small { Spacer(minLength: 0) }
+                if mus {
+                    Text(L("⚠ cambia también lo que suena en la sala")).font(bf(small ? 11 : 13)).foregroundColor(C.yellow).lineLimit(2).minimumScaleFactor(0.7).padding(.leading, small ? 4 : 12)
+                } else {
+                    ClipMenu(strip: s, section: sec, small: small).padding(.leading, small ? 0 : 12)
+                }
+                Pill(text: "‹", style: .outline, size: 20) { step(s, -1) }.frame(width: small ? 36 : 50, height: small ? 34 : 40).padding(.leading, small ? 0 : 6)
+                Pill(text: "›", style: .outline, size: 20) { step(s, 1) }.frame(width: small ? 36 : 50, height: small ? 34 : 40)
             }
-            .frame(height: 56)
+            .padding(.horizontal, small ? 6 : 10)
+            .frame(height: small ? 44 : 56)
             .background(C.panel)
 
             HStack(spacing: 4) {
-                StripView(strip: s, target: eff, compact: small, framed: s.kind == .lr) { _ in }.frame(width: small ? 96 : 130)
+                StripView(strip: s, target: eff, compact: small, framed: s.kind == .lr, open: true) { _ in }.frame(width: small ? 96 : 130)
                 DetailPanel(strip: s, section: sec)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .background(RoundedRectangle(cornerRadius: 14).fill(C.panel))
@@ -619,7 +639,7 @@ struct ContentView: View {
     private func step(_ s: Strip, _ dir: Int) {
         let list = stripsOfKind(s.kind)
         guard let i = list.firstIndex(of: Strip(kind: s.kind, idx: s.idx)), !list.isEmpty else { return }
-        detail = list[(i + dir + list.count) % list.count]
+        openDetail(list[(i + dir + list.count) % list.count])
     }
 }
 
@@ -663,12 +683,15 @@ struct SendTargetName: View {
     let target: SendTarget
     var prefix = ""
     var inkOnColor = false
+    /// FX en dos renglones: "FX1" / "Hall Reverb".
+    var twoLines = false
     @ObservedObject var name: Param
     @ObservedObject var color: Param
-    init(target: SendTarget, prefix: String = "", inkOnColor: Bool = false) {
+    init(target: SendTarget, prefix: String = "", inkOnColor: Bool = false, twoLines: Bool = false) {
         self.target = target
         self.prefix = prefix
         self.inkOnColor = inkOnColor
+        self.twoLines = twoLines
         if target.fx > 0 {
             _name = ObservedObject(wrappedValue: Store.shared.param("/fx/\(target.fx)/type"))
         } else {
@@ -678,8 +701,10 @@ struct SendTargetName: View {
     }
     var body: some View {
         let t = target.fx > 0 ? Fx.label(target.fx, name.int) : target.display(name.value?.stringValue ?? "")
-        if inkOnColor {
-            Text(prefix + t).foregroundColor(target.bus > 0 ? BusColor.ink(color.int ?? 0) : C.ink)
+        if twoLines && target.fx > 0 {
+            Text("FX\(target.fx)\n" + (name.int.map { Fx.typeName(target.fx, $0) } ?? "—"))
+        } else if inkOnColor {
+            Text(prefix + t).foregroundColor(target.bus > 0 ? BusColor.ink(color.int ?? 0) : C.on(C.accent))
         } else {
             Text(prefix + t)
         }
@@ -695,12 +720,13 @@ struct SendTargetBackground: View {
         _color = ObservedObject(wrappedValue: target.bus > 0 ? Store.shared.param(Strip(kind: .bus, idx: target.bus).colorAddr) : Param("-"))
     }
     var body: some View {
-        if target.bus > 0 { BusColor.of(color.int ?? 0) } else if target.fx > 0 { C.accent } else { C.panel }
+        if target.bus > 0 { BusColor.fill(color.int ?? 0) } else if target.fx > 0 { C.accent } else { C.panel }
     }
 }
 
 struct DetailTitle: View {
     let strip: Strip
+    @Environment(\.verticalSizeClass) private var vsc
     @ObservedObject var name: Param
     init(strip: Strip) {
         self.strip = strip
@@ -708,7 +734,7 @@ struct DetailTitle: View {
     }
     var body: some View {
         let n = name.value?.stringValue ?? ""
-        Text(n.isEmpty ? strip.title : "\(strip.title)  ·  \(n)").font(bf(20)).foregroundColor(C.text).lineLimit(1)
+        Text(n.isEmpty ? strip.title : "\(strip.title)  ·  \(n)").font(bf(vsc == .compact ? 14 : 20)).foregroundColor(C.text).lineLimit(1).minimumScaleFactor(0.65)
     }
 }
 
@@ -759,18 +785,21 @@ struct NotesPanel: View {
     @AppStorage("notes") private var notes = ""
     @AppStorage("notesTab") private var tab = 0
     @State private var confirmClear = false
+    /// Celular: botones más angostos (si no, el panel se ensanchaba más que la pantalla).
+    @Environment(\.verticalSizeClass) private var vsc
 
     var body: some View {
+        let small = vsc == .compact
         VStack(spacing: 8) {
-            HStack(spacing: 6) {
-                Pill(text: "NOTAS", active: tab == 0, style: .tab, size: 15) { tab = 0 }.frame(width: 80, height: 38)
-                Pill(text: "TEMAS", active: tab == 1, style: .tab, size: 15) { tab = 1 }.frame(width: 80, height: 38)
-                Spacer()
+            HStack(spacing: small ? 4 : 6) {
+                Pill(text: "NOTAS", active: tab == 0, style: .tab, size: small ? 12 : 15) { tab = 0 }.frame(width: small ? 62 : 80, height: 38)
+                Pill(text: "TEMAS", active: tab == 1, style: .tab, size: small ? 12 : 15) { tab = 1 }.frame(width: small ? 62 : 80, height: 38)
+                Spacer(minLength: 0)
                 if tab == 0 {
-                    Pill(text: "+ MARCA", size: 13) { mark() }.frame(width: 82, height: 38)
-                    Pill(text: "BORRAR", style: .outline, size: 12) { confirmClear = true }.frame(width: 70, height: 38)
+                    Pill(text: "+ MARCA", size: small ? 12 : 13) { mark() }.frame(width: small ? 70 : 82, height: 38)
+                    Pill(text: "BORRAR", style: .outline, size: 12) { confirmClear = true }.frame(width: small ? 62 : 70, height: 38)
                 }
-                Pill(text: "✕", style: .outline, size: 15, action: close).frame(width: 40, height: 38)
+                Pill(text: "✕", style: .outline, size: 15, action: close).frame(width: small ? 34 : 40, height: 38)
             }
             if tab == 0 {
                 TextEditor(text: $notes)
@@ -992,7 +1021,7 @@ struct ConnectSheet: View {
         }
         .padding(24)
         .background(C.panel.ignoresSafeArea())
-        .preferredColorScheme(.dark)
+        .preferredColorScheme(C.scheme)
         .onAppear { core.client.discover() }
     }
 }
@@ -1076,19 +1105,22 @@ struct ScenesView: View {
                     Text(L(scenes.status)).font(bf(15)).foregroundColor(C.text)
                 }
                 Spacer(minLength: 0)
-                HStack {
-                    Pill(text: "ACERCA DE", style: .outline, size: 12) { showAbout = true }.frame(width: 120, height: 36)
+                HStack(spacing: vsc == .compact ? 4 : 8) {
+                    Pill(text: "ACERCA DE", style: .outline, size: 12) { showAbout = true }.frame(width: vsc == .compact ? 76 : 100, height: 36)
                     // RUTEO (como en MX-Mix): entradas, salidas, AUX OUT, USB y Ultranet.
-                    Pill(text: "⇄ RUTEO", style: .outline, size: 12) { routing = true }.frame(width: 110, height: 36)
+                    Pill(text: "⇄ RUTEO", style: .outline, size: 12) { routing = true }.frame(width: vsc == .compact ? 70 : 96, height: 36)
                     // IDIOMA de la app (español, inglés, francés, alemán, portugués).
-                    Pill(text: "🌐 " + Lang.shared.code.uppercased(), style: .outline, size: 12) { pickLang = true }.frame(width: 80, height: 36)
+                    Pill(text: "🌐 " + Lang.shared.code.uppercased(), style: .outline, size: 12) { pickLang = true }.frame(width: vsc == .compact ? 54 : 74, height: 36)
                         .confirmationDialog("🌐  " + L("Idioma"), isPresented: $pickLang, titleVisibility: .visible) {
                             ForEach(0..<Lang.codes.count, id: \.self) { i in
                                 Button((Lang.codes[i] == Lang.shared.code ? "✓ " : "") + Lang.names[i]) { Lang.shared.set(Lang.codes[i]) }
                             }
                             Button(L("Cancelar"), role: .cancel) {}
                         }
-                    Spacer()
+                    // TEMA: oscuro (el de siempre) o claro, para shows de día al sol.
+                    Pill(text: C.isLight ? "☀ CLARO" : "☾ OSCURO", style: .outline, size: 12) { Theme.shared.set(!C.isLight) }
+                        .frame(width: vsc == .compact ? 80 : 104, height: 36)
+                    Spacer(minLength: 0)
                 }
             }
             .frame(minHeight: vsc == .compact ? 0 : 560)
@@ -1098,10 +1130,10 @@ struct ScenesView: View {
             Card(title: "ESCENAS EN EL DISPOSITIVO") {
                 HStack {
                     Spacer()
-                    Pill(text: "ABRIR .scn…", style: .outline, size: 14) { importing = true }.frame(width: 140, height: 40)
+                    Pill(text: "ABRIR .scn…", style: .outline, size: 14) { importing = true }.frame(width: vsc == .compact ? 110 : 140, height: 40)
                     // Tutorial a mano, siempre arriba a la derecha de ESCENAS.
                     Button { Guide.shared.startMix() } label: {
-                        Text(L("?  VER TUTORIAL")).font(bf(14)).foregroundColor(C.accent).lineLimit(1).minimumScaleFactor(0.7)
+                        Text(L(vsc == .compact ? "? TUTORIAL" : "?  VER TUTORIAL")).font(bf(14)).foregroundColor(C.accent).lineLimit(1).minimumScaleFactor(0.7)
                             .padding(.horizontal, 12).frame(height: 40)
                             .overlay(RoundedRectangle(cornerRadius: 10).stroke(C.accent, lineWidth: 2))
                     }
@@ -1198,7 +1230,7 @@ struct AboutView: View {
         let ver = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
-                Image("Logo").resizable().scaledToFit().frame(height: 34)
+                Image(C.isLight ? "LogoLight" : "Logo").resizable().scaledToFit().frame(height: 34)
                 Text(L("AirMix \(ver)")).font(bf(18)).foregroundColor(C.text)
                 Text(L("Creada por Joaquín Nachman · 2026")).font(bf(16)).foregroundColor(C.text)
                 Button { openURL(URL(string: "https://instagram.com/joaquinnachman")!) } label: {
@@ -1250,7 +1282,7 @@ struct AboutView: View {
             .padding(24)
         }
         .background(C.panel.ignoresSafeArea())
-        .preferredColorScheme(.dark)
+        .preferredColorScheme(C.scheme)
     }
 }
 
@@ -1282,7 +1314,7 @@ struct TapButton: View {
     @State private var down = false
     @State private var text = TapTempo.bpm > 0 ? "TAP \(TapTempo.bpm)" : "TAP"
     var body: some View {
-        Text(text).font(bf(small ? 11 : 14)).foregroundColor(flash ? C.ink : C.text).lineLimit(1).minimumScaleFactor(0.6)
+        Text(text).font(bf(small ? 11 : 14)).foregroundColor(flash ? C.on(C.accent) : C.text).lineLimit(1).minimumScaleFactor(0.6)
             .frame(maxWidth: small ? .infinity : 110).frame(height: small ? 30 : 38)
             .background(RoundedRectangle(cornerRadius: 10).fill(flash ? C.accent : Color.clear))
             .overlay(RoundedRectangle(cornerRadius: 10).stroke(C.line))
@@ -1333,7 +1365,7 @@ struct FavoritesEditor: View {
                                 Text(st.title).font(bf(15))
                                 if !n.isEmpty { Text(n).font(bf(12)).lineLimit(1) }
                             }
-                            .foregroundColor(on ? C.ink : C.text)
+                            .foregroundColor(on ? C.on(C.yellow) : C.text)
                             .frame(maxWidth: .infinity).frame(height: 54)
                             .background(RoundedRectangle(cornerRadius: 10).fill(on ? C.yellow : C.surface2))
                         }
@@ -1356,7 +1388,7 @@ struct ClipChip: View {
     @State private var many = false
     var body: some View {
         if let c = cb.clip {
-            Text(small ? "📋" : "📋 \(c.label)").font(bf(small ? 14 : 13)).foregroundColor(C.ink).lineLimit(1)
+            Text(small ? "📋" : "📋 \(c.label)").font(bf(small ? 14 : 13)).foregroundColor(C.on(C.sends)).lineLimit(1)
                 .padding(.horizontal, 10)
                 .frame(maxWidth: small ? 52 : 200).frame(height: small ? 32 : 40)
                 .background(RoundedRectangle(cornerRadius: 10).fill(C.sends))
@@ -1409,7 +1441,7 @@ struct ClipMenu: View {
             }
         } label: {
             Text(small ? "📋" : "📋 COPIAR").font(bf(14)).foregroundColor(C.text).lineLimit(1)
-                .frame(width: small ? 54 : 120, height: 40)
+                .frame(width: small ? 40 : 120, height: small ? 34 : 40)
                 .overlay(RoundedRectangle(cornerRadius: 10).stroke(C.line))
         }
         .confirmationDialog("Pegar \(cb.clip?.label ?? "") en \(strip.title)", isPresented: $confirmHere, titleVisibility: .visible) {
@@ -1468,7 +1500,7 @@ struct PasteManyView: View {
                         Button {
                             if on { chosen.remove(t.idx) } else { chosen.insert(t.idx) }
                         } label: {
-                            Text(t.title).font(bf(15)).foregroundColor(on ? C.ink : C.text)
+                            Text(t.title).font(bf(15)).foregroundColor(on ? C.on(C.sends) : C.text)
                                 .frame(maxWidth: .infinity).frame(height: 50)
                                 .background(RoundedRectangle(cornerRadius: 10).fill(on ? C.sends : C.surface2))
                         }
@@ -1507,7 +1539,7 @@ struct MusicianChip: View {
         let n = (name.value?.stringValue ?? "").trimmingCharacters(in: .whitespaces)
         Button(action: onTap) {
             Text(n.isEmpty ? "🎧 MONITOR \(bus)" : "🎧 MONITOR \(bus) · \(n.uppercased())")
-                .font(bf(small ? 11 : 14)).foregroundColor(C.ink).lineLimit(1).minimumScaleFactor(0.7)
+                .font(bf(small ? 11 : 14)).foregroundColor(C.on(C.sends)).lineLimit(1).minimumScaleFactor(0.7)
                 .padding(.horizontal, 10).frame(height: small ? 32 : 38)
                 .background(RoundedRectangle(cornerRadius: 10).fill(C.sends))
         }

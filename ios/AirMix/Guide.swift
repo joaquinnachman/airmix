@@ -15,11 +15,11 @@ final class Guide: ObservableObject {
     struct News { let art: String; let title: String; let text: String }
 
     /// Versión de las novedades de abajo (= CFBundleShortVersionString). Se completa en cada update junto con LEEME.md.
-    static let newsVersion = "0.6.4"
+    static let newsVersion = "0.6.5"
     static let news: [News] = [
-        News(art: "fader", title: "MEDIDORES CON SU ESCALA", text: "Al lado de cada medidor, sus propias marcas en dBFS (0, -6, -12…), en verde: ya no se confunden con la escala del fader. También en MEDIDORES."),
-        News(art: "main", title: "COMPRESOR ENTERO", text: "El compresor (DINÁMICA) va de a 3 perillas por fila: en el detalle del MAIN ya no se cortan GAIN y MIX."),
-        News(art: "nombre", title: "GAIN DE LAS ENTRADAS DE LÍNEA", text: "En la XR12 (CH 5-12) y la XR16 (CH 9-16) el GAIN de las entradas de línea muestra su rango real, de -12 a +20 dB."),
+        News(art: "nombre", title: "CANAL ABIERTO PINTADO", text: "La tira del canal que tenés abierto (o el último que abriste) queda pintada suave con su color de la consola: al volver a MEZCLA lo encontrás enseguida."),
+        News(art: "fader", title: "TEMA CLARO PARA EL SOL", text: "En ESCENAS, abajo a la izquierda: ☾ OSCURO / ☀ CLARO. Cambia toda la app sin cortar la conexión y queda guardado."),
+        News(art: "capas", title: "TODO MÁS PROLIJO", text: "En el celular entran todas las capas y las pestañas del detalle. El aviso de corte ya no tapa los nombres ni el reloj: un toque lo saca."),
     ]
 
     static let mix = Tour(id: "mix", name: "", steps: [

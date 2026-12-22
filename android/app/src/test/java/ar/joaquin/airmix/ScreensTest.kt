@@ -135,6 +135,25 @@ class ScreensTest {
         act.debugScreen("medidores")
         idle()
         shoot(act, "$prefix-37-medidores")
+        // 0.6.5: tema claro (MEZCLA con el CH 03 recién abierto) y el mismo resaltado en el oscuro.
+        act.debugScreen("oscuro")
+        idle()
+        shoot(act, "$prefix-38-canal-abierto")
+        act.debugScreen("eq")
+        idle()
+        shoot(act, "$prefix-39-eq")
+        act.debugScreen("claro")
+        idle()
+        shoot(act, "$prefix-40-claro-mezcla")
+        for ((i, name) in listOf("eq", "main-dyn", "main-config", "efectos", "medidores", "linecheck", "sala", "escenas", "ruteo", "envios", "sends-bus", "corte", "modo", "inicio-repetida").withIndex()) {
+            act.debugScreen(name)
+            idle()
+            shoot(act, "$prefix-${41 + i}-claro-$name")
+        }
+        act.debugScreen("app")
+        act.debugScreen("sin-corte")
+        act.debugScreen("oscuro")
+        idle()
         act.debugScreen("sin-guia")
         idle()
         Mode.musicianBus = 0

@@ -161,12 +161,18 @@ enum EqDefaults {
 enum BusColor {
     static func of(_ idx: Int) -> Color {
         let c = min(max(idx, 0), 15) % 8
+        return c == 0 ? C.sends : C.scribbleText(c)
+    }
+
+    /// Fondo del color de la consola (encabezados); el texto encima, con ink().
+    static func fill(_ idx: Int) -> Color {
+        let c = min(max(idx, 0), 15) % 8
         return c == 0 ? C.sends : C.scribble[c]
     }
 
     static func ink(_ idx: Int) -> Color {
         let c = min(max(idx, 0), 15) % 8
-        return [1, 4, 5].contains(c) ? .white : C.ink
+        return c == 0 ? C.on(C.sends) : [1, 4, 5].contains(c) ? .white : C.ink
     }
 }
 

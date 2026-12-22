@@ -1,5 +1,16 @@
 # AirMix — control liviano para Behringer XR12 / XR16 / XR18 / X32
 
+## Novedades 0.6.5
+- **Canal abierto pintado:** la tira del canal cuyo detalle está abierto (o el último que abriste) queda con un fondo suave de su color de la consola, para encontrarlo enseguida al volver a MEZCLA.
+- **Tema claro, para shows de día al sol:** en ESCENAS, abajo a la izquierda, "☾ OSCURO" / "☀ CLARO". Cambia toda la app sin cortar la conexión y queda guardado. El oscuro sigue siendo el de siempre.
+- **Repaso del aspecto:**
+  - la franja de "SE CORTÓ LA CONEXIÓN" ya no tapa el reloj, los nombres ni los faders, y se saca con un toque;
+  - celular: entran todas las capas (también FAVS) y todas las pestañas del detalle con 📋 y las flechas; MUTE y SOLO a la vista en CONFIG;
+  - iPhone: volvió el botón de NOTAS (✎), que había quedado sin lugar, y las NOTAS ocupan todo el panel;
+  - MEDIDORES: los rótulos de abajo ya no se enciman; los faders de los DCA quedan a la misma altura que el MAIN;
+  - los números de la escala del fader se leen mejor; los envíos a FX dicen el nombre del efecto en dos renglones;
+  - RUTEO en tablet va en dos columnas.
+
 ## Novedades 0.6.4
 - **Medidores con su propia escala en dBFS:** al lado de cada medidor, marcas en verde (0, -6, -12, -20, -30, -40; en celular 0, -12, -30). La escala gris del lado del fader es la del fader, no la del medidor. También en MEDIDORES.
 - **Compresor entero:** la DINÁMICA va de a 3 perillas por fila (THRESHOLD · RATIO · KNEE / ATTACK · HOLD · RELEASE / GAIN · MIX). En el detalle del MAIN ya no se cortan GAIN y MIX.

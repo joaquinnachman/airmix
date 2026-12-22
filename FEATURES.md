@@ -2,6 +2,10 @@
 
 | Función | Android | iOS |
 |---|---|---|
+| Tema OSCURO / CLARO (ESCENAS → ☾ / ☀; guardado, sin cortar la conexión) — C.light / Theme.shared | ✅ | ✅ |
+| Canal abierto (o último abierto) con fondo suave de su color de la consola — stripView(open) / StripView(open:) | ✅ | ✅ |
+| Franja de corte de conexión sin tapar reloj, nombres ni faders; un toque la saca | ✅ | ✅ |
+| Rótulos de MEDIDORES que no se enciman (se saltean los que no entran) | ✅ | ✅ |
 | Medidores con escala propia en dBFS (verde, al lado de la barra; tablet 0/-6/-12/-20/-30/-40, celular 0/-12/-30) y en MEDIDORES — MeterDraw.scale | ✅ | ✅ |
 | DINÁMICA de a 3 perillas por fila (no se corta en el detalle del MAIN) | ✅ | ✅ |
 | GAIN de entradas de línea X Air con su rango real -12…+20 dB (XR12 CH 5-12, XR16 CH 9-16) — Console.gainMaxDb | ✅ | ✅ |

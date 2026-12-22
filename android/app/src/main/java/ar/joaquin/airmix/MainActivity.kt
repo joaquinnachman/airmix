@@ -114,6 +114,8 @@ class MainActivity : Activity() {
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         // Antes que nada: instalación nueva (tutorial) o actualización (solo novedades).
         Lang.load(this)
+        C.load(this)
+        applyActivityTheme()
         Guide.setup(prefs())
         // Celular en horizontal: menos de ~520 dp de alto -> interfaz compacta.
         Layout.compact = resources.configuration.screenHeightDp in 1..519
@@ -295,7 +297,7 @@ class MainActivity : Activity() {
         timerLabel.setTextColor(
             when {
                 ShowTimer.isRunning() -> C.GREEN
-                ms > 0 -> C.SOLO
+                ms > 0 -> C.YELLOW
                 else -> C.TEXT_DIM
             }
         )
@@ -382,7 +384,7 @@ class MainActivity : Activity() {
         top.setPadding(dp(sz(16, 10)), 0, dp(sz(12, 8)), 0)
         // Logo 8C (curva EQ + "airmix"), mismo vector que el ícono. Generado por tools/logo/gen.py.
         val logo = ImageView(this)
-        logo.setImageResource(R.drawable.logo_lockup)
+        logo.setImageResource(if (C.light) R.drawable.logo_lockup_light else R.drawable.logo_lockup)
         logo.scaleType = ImageView.ScaleType.FIT_START
         logo.contentDescription = T("AirMix")
         top.addView(logo, lp(dp(sz(118, 88)), dp(sz(28, 21))))
@@ -489,10 +491,18 @@ class MainActivity : Activity() {
         frame.addView(bigTimer, FrameLayout.LayoutParams(MATCH, MATCH))
         lostBanner = label("⚠  SE CORTÓ LA CONEXIÓN CON LA CONSOLA  ·  reconectando…", sz(20f, 15f), Color.WHITE)
         lostBanner.setBackgroundColor(C.RED)
-        lostBanner.maxLines = 1
+        lostBanner.fitOneLine(9)
+        lostBanner.setPadding(dp(12), 0, dp(12), 0)
+        lostBanner.setOnClickListener { lostBanner.visibility = View.GONE }
         lostBanner.visibility = View.GONE
         lostBanner.elevation = dp(16).toFloat()
-        frame.addView(lostBanner, FrameLayout.LayoutParams(MATCH, dp(sz(56, 42)), Gravity.TOP).also { it.topMargin = dp(sz(60, 46)) })
+        // No tapa el reloj, los nombres ni los faders: en tablet va sobre la fila de arriba de MEZCLA; en celular, sobre las
+        // pestañas (entre el logo y el candado). Un toque la saca (arriba sigue diciendo SIN CONEXIÓN).
+        frame.addView(lostBanner, FrameLayout.LayoutParams(MATCH, dp(sz(56, 46)), Gravity.TOP).also {
+            it.topMargin = dp(sz(60, 0))
+            it.leftMargin = dp(sz(116, 146))
+            it.rightMargin = dp(sz(0, 246))
+        })
         // Envíos de una tira (mantener apretado el nombre): panel encima de todo; tocar afuera lo cierra.
         overlay = FrameLayout(this)
         overlay.setBackgroundColor(Color.argb(110, 0, 0, 0))
@@ -798,6 +808,10 @@ class MainActivity : Activity() {
                 showNews()
             }
             "sin-guia" -> guide.cancel()
+            "sin-corte" -> {
+                lostBanner.visibility = View.GONE
+                locked = false
+            }
             // 0.6.2: la tira maestra con recuadro en SENDS ON FADER (color del bus) y en el detalle del MAIN.
             "sends-bus", "detalle-main" -> {
                 if (Mode.musician) {
@@ -911,6 +925,25 @@ class MainActivity : Activity() {
                 layerIdx = 0
                 render()
             }
+            // 0.6.5: tema claro (y de vuelta al oscuro) y el canal abierto pintado al volver a MEZCLA.
+            "claro", "oscuro" -> {
+                start.hide()
+                guide.cancel()
+                bigTimer.visibility = View.GONE
+                hideSends()
+                setLight(name == "claro")
+                tab = Tab.MIX
+                detail = null
+                layerIdx = 0
+                lastOpen = Strip(Kind.CH, 3)
+                render()
+            }
+            "eq" -> {
+                tab = Tab.MIX
+                routingOpen = false
+                section = Section.EQ
+                openDetail(Strip(Kind.CH, 3))
+            }
             "main-config" -> {
                 tab = Tab.MIX
                 routingOpen = false
@@ -971,7 +1004,7 @@ class MainActivity : Activity() {
     }
 
     private fun confirmTimerReset() {
-        AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+        AlertDialog.Builder(this, C.DIALOG)
             .setMessage(T("¿Poner el cronómetro en cero?"))
             .setPositiveButton(T("Reset")) { _, _ ->
                 ShowTimer.reset(prefs())
@@ -1036,7 +1069,8 @@ class MainActivity : Activity() {
                 render()
             }
             layerBtns.add(b)
-            list.addView(b, lp(MATCH, dp(sz(50, 26))).m(b = dp(sz(6, 2))))
+            // Celular: con las 8 capas de una XR12 entra todo, también FAVS.
+            list.addView(b, lp(MATCH, dp(sz(50, 24))).m(b = dp(sz(6, 1))))
         }
         val sv = ScrollView(this)
         sv.isVerticalScrollBarEnabled = false
@@ -1099,7 +1133,11 @@ class MainActivity : Activity() {
         if (::overlay.isInitialized && overlay.visibility == View.VISIBLE) hideSends()
         content.removeAllViews()
         for ((t, b) in tabBtns) b.active = t == tab
-        for (i in layerBtns.indices) layerBtns[i].active = tab == Tab.MIX && i == layerIdx
+        for (i in layerBtns.indices) {
+            layerBtns[i].active = tab == Tab.MIX && i == layerIdx
+            // La estrella de emoji es amarilla: sobre el botón prendido (amarillo) no se veía.
+            if (layers.getOrNull(i)?.fav == true) layerBtns[i].text = if (layerBtns[i].active) "FAVS ★" else "FAVS ⭐️"
+        }
         val v: View = when (tab) {
             Tab.MIX -> {
                 val d = detail
@@ -1158,8 +1196,12 @@ class MainActivity : Activity() {
         return root
     }
 
+    /** Última tira abierta: queda pintada suave con su color al volver a MEZCLA. */
+    private var lastOpen: Strip? = null
+
     private fun openDetail(s: Strip) {
         detail = s
+        lastOpen = s
         render()
     }
 
@@ -1182,14 +1224,14 @@ class MainActivity : Activity() {
             val bus = Mode.musicianBus
             val bg = rounded(C.SENDS, 0)
             header.background = bg
-            val title = label("MONITOR $bus", sz(20f, 14f), C.INK, Gravity.START or Gravity.CENTER_VERTICAL)
+            val title = label("MONITOR $bus", sz(20f, 14f), C.on(C.SENDS), Gravity.START or Gravity.CENTER_VERTICAL)
             title.maxLines = 1
             title.bind(Strip(Kind.BUS, bus).nameAddr) { v ->
                 val n = v.toString().trim()
                 title.text = if (n.isEmpty()) T("MONITOR $bus  ·  lo que te llega") else T("MONITOR $bus  ·  ${n.uppercase()}  ·  lo que te llega")
             }
             title.bind(Strip(Kind.BUS, bus).colorAddr) { v ->
-                bg.setColor(BusColor.of(v.asI()))
+                bg.setColor(BusColor.fill(v.asI()))
                 title.setTextColor(BusColor.ink(v.asI()))
             }
             header.addView(title, lp(0, MATCH, 1f))
@@ -1199,13 +1241,13 @@ class MainActivity : Activity() {
         } else if (sendsMode) {
             val bg = rounded(if (sends.fx > 0) C.ACCENT else C.SENDS, 0)
             header.background = bg
-            val title = label("SENDS ON FADER  →  ${sends.display("")}", sz(20f, 14f), C.INK, Gravity.START or Gravity.CENTER_VERTICAL)
+            val title = label("SENDS ON FADER  →  ${sends.display("")}", sz(20f, 14f), C.on(if (sends.fx > 0) C.ACCENT else C.SENDS), Gravity.START or Gravity.CENTER_VERTICAL)
             val target = sends
             if (target.bus > 0) {
                 title.bind(target.nameAddr!!) { v -> title.text = T("SENDS ON FADER  →  ${target.display(v.toString())}") }
                 // El encabezado toma el color del bus.
                 title.bind(Strip(Kind.BUS, target.bus).colorAddr) { v ->
-                    bg.setColor(BusColor.of(v.asI()))
+                    bg.setColor(BusColor.fill(v.asI()))
                     title.setTextColor(BusColor.ink(v.asI()))
                 }
             } else if (target.fx > 0) {
@@ -1264,7 +1306,7 @@ class MainActivity : Activity() {
         }
         val slots = if (layer?.kind == Kind.CH || layer?.fav == true) list.size else 8
         for (i in 0 until slots) {
-            val v = if (i < list.size) stripView(list[i], sends) { openDetail(it) } else View(this)
+            val v = if (i < list.size) stripView(list[i], sends, open = lastOpen?.let { o -> o.kind == list[i].kind && o.idx == list[i].idx } == true) { openDetail(it) } else View(this)
             if (i == 0 && i < list.size) firstStrip = v
             strips.addView(v, lp(0, MATCH, 1f).m(dp(2), 0, dp(2), 0))
         }
@@ -1291,7 +1333,7 @@ class MainActivity : Activity() {
             if (n.isEmpty()) s.title else "${s.title}  ·  $n"
         }.toTypedArray()
         val checked = BooleanArray(all.size) { all[it].favKey() in saved }
-        AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+        AlertDialog.Builder(this, C.DIALOG)
             .setTitle(T("Favoritos (hasta $MAX_FAVS)"))
             .setMultiChoiceItems(labels, checked) { d, which, on ->
                 if (on && checked.count { it } > MAX_FAVS) {
@@ -1377,22 +1419,28 @@ class MainActivity : Activity() {
         val bar = row()
         bar.setBackgroundColor(C.PANEL)
         bar.setPadding(dp(10), 0, dp(10), 0)
-        val back = Btn(this, "‹  VOLVER", BtnStyle.OUTLINE, 16f)
+        // Celular: todo más angosto para que entren las pestañas, 📋 y las flechas sin desplazar.
+        val k = Layout.compact
+        val back = Btn(this, "‹  VOLVER", BtnStyle.OUTLINE, sz(16f, 12f))
         back.setOnClickListener {
             detail = null
             render()
         }
-        bar.addView(back, lp(dp(120), dp(42)))
-        val title = label(s.title, 22f, C.TEXT, Gravity.START or Gravity.CENTER_VERTICAL)
+        bar.addView(back, lp(dp(sz(120, 80)), dp(sz(42, 36))))
+        val title = label(s.title, sz(22f, 15f), C.TEXT, Gravity.START or Gravity.CENTER_VERTICAL)
         title.bind(s.nameAddr) { v ->
             val n = v.toString()
             title.text = if (n.isEmpty()) s.title else T("${s.title}  ·  $n")
         }
         title.maxLines = 1
         title.ellipsize = android.text.TextUtils.TruncateAt.END
-        bar.addView(title, lp(dp(sz(230, 150)), MATCH).m(l = dp(12)))
+        if (k) {
+            title.fitOneLine(9)
+            bar.addView(title, lp(0, MATCH, 1f).m(l = dp(8), r = dp(4)))
+        } else bar.addView(title, lp(dp(230), MATCH).m(l = dp(12)))
         for (sec in secs) {
-            val b = Btn(this, sec.label, BtnStyle.TAB, 16f)
+            val b = Btn(this, sec.label, BtnStyle.TAB, sz(16f, 12f))
+            if (k) b.fitOneLine(8)
             b.active = sec == section
             val onAddr = when (sec) {
                 Section.GATE -> "${s.prefix}/gate/on"
@@ -1405,9 +1453,9 @@ class MainActivity : Activity() {
                 section = sec
                 render()
             }
-            bar.addView(b, lp(dp(sz(96, 84)), dp(42)).m(r = dp(4)))
+            bar.addView(b, lp(dp(sz(96, 60)), dp(sz(42, 36))).m(r = dp(sz(4, 2))))
         }
-        bar.addView(View(this), lp(0, 1, 1f))
+        if (!k) bar.addView(View(this), lp(0, 1, 1f))
         // COPIAR / PEGAR seteos de esta tira.
         if (mus) {
             bar.addView(label("⚠ cambia también lo que suena en la sala", sz(13f, 11f), C.YELLOW, Gravity.END or Gravity.CENTER_VERTICAL).also { it.maxLines = 1 }, lp(WRAP, dp(42)).m(r = dp(10)))
@@ -1415,15 +1463,15 @@ class MainActivity : Activity() {
             val cp = Btn(this, if (Layout.compact) "📋" else "📋 COPIAR", BtnStyle.OUTLINE, sz(15f, 16f))
             cp.maxLines = 1
             cp.setOnClickListener { clipMenu(cp, s) }
-            bar.addView(cp, lp(dp(sz(120, 54)), dp(42)).m(r = dp(6)))
+            bar.addView(cp, lp(dp(sz(120, 42)), dp(sz(42, 36))).m(r = dp(sz(6, 4))))
         }
         val prev = Btn(this, "‹", BtnStyle.OUTLINE, 24f)
         prev.setOnClickListener { step(s, -1) }
-        bar.addView(prev, lp(dp(54), dp(42)).m(r = dp(6)))
+        bar.addView(prev, lp(dp(sz(54, 40)), dp(sz(42, 36))).m(r = dp(sz(6, 4))))
         val next = Btn(this, "›", BtnStyle.OUTLINE, 24f)
         next.setOnClickListener { step(s, 1) }
-        bar.addView(next, lp(dp(54), dp(42)))
-        root.addView(hwrap(bar), lp(MATCH, dp(sz(60, 48))))
+        bar.addView(next, lp(dp(sz(54, 40)), dp(sz(42, 36))))
+        root.addView(bar, lp(MATCH, dp(sz(60, 48))))
 
         val body = row()
         body.gravity = Gravity.TOP
@@ -1431,8 +1479,8 @@ class MainActivity : Activity() {
         val tgt = if (mus) SendTarget(bus = Mode.musicianBus) else SendTarget.MAIN
         // Detalle del MAIN LR: mismo recuadro que en MEZCLA.
         val framed = s.kind == Kind.LR
-        if (Layout.compact) body.addView(stripView(s, tgt, framed) {}, lp(dp(96), MATCH).m(r = dp(4)))
-        else body.addView(stripView(s, tgt, framed) {}, lp(0, MATCH, 1f).m(r = dp(4)))
+        if (Layout.compact) body.addView(stripView(s, tgt, framed, open = true) {}, lp(dp(96), MATCH).m(r = dp(4)))
+        else body.addView(stripView(s, tgt, framed, open = true) {}, lp(0, MATCH, 1f).m(r = dp(4)))
         val panel = FrameLayout(this)
         panel.background = rounded(C.PANEL, 14)
         panel.addView(Panels.build(this, s, section), FrameLayout.LayoutParams(MATCH, MATCH))
@@ -1452,7 +1500,7 @@ class MainActivity : Activity() {
 
     private fun clipInfo() {
         val c = Clipboard.clip ?: return
-        AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+        AlertDialog.Builder(this, C.DIALOG)
             .setTitle(T("Copiado: ${c.label}"))
             .setMessage(T("Abrí otra tira del mismo tipo y tocá 📋 → Pegar. También podés pegarlo en varias de una vez."))
             .setPositiveButton(T("Pegar en varios…")) { _, _ -> pasteMany() }
@@ -1499,14 +1547,14 @@ class MainActivity : Activity() {
 
     private fun saveStripPreset(s: Strip) {
         val edit = EditText(this)
-        edit.setTextColor(Color.WHITE)
+        edit.setTextColor(C.TEXT)
         edit.hint = T("Ej.: VOZ 1 EN BAR")
         edit.setSingleLine()
         edit.filters = arrayOf(android.text.InputFilter.LengthFilter(32))
         val box = FrameLayout(this)
         box.setPadding(dp(24), dp(8), dp(24), 0)
         box.addView(edit)
-        AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+        AlertDialog.Builder(this, C.DIALOG)
             .setTitle(T("Guardar ${s.title} como preset"))
             .setMessage(T("Guarda EQ, compresor, gate y filtro (no nombre, entrada, GAIN, 48V ni envíos)."))
             .setView(box)
@@ -1524,11 +1572,11 @@ class MainActivity : Activity() {
     private fun loadStripPreset(s: Strip) {
         val list = Presets.stripPresets(this, s)
         if (list.isEmpty()) return
-        AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+        AlertDialog.Builder(this, C.DIALOG)
             .setTitle(T("Cargar preset en ${s.title}"))
             .setItems(list.map { it.name }.toTypedArray()) { _, i ->
                 val p = list[i]
-                AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                AlertDialog.Builder(this, C.DIALOG)
                     .setTitle(T("★ ${p.name}"))
                     .setMessage(T("Reemplaza la configuración de ${s.title} (no toca nombre, entrada, GAIN, 48V ni envíos)."))
                     .setPositiveButton(T("Cargar")) { _, _ ->
@@ -1555,7 +1603,7 @@ class MainActivity : Activity() {
             if (n.isEmpty()) t.title else "${t.title}  ·  $n"
         }.toTypedArray()
         val checked = BooleanArray(list.size)
-        AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+        AlertDialog.Builder(this, C.DIALOG)
             .setTitle(T("Pegar ${c.label} en…"))
             .setMultiChoiceItems(labels, checked) { _, i, on -> checked[i] = on }
             .setPositiveButton(T("Siguiente")) { _, _ ->
@@ -1569,7 +1617,7 @@ class MainActivity : Activity() {
 
     private fun confirmPaste(targets: List<Strip>) {
         val c = Clipboard.clip ?: return
-        AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+        AlertDialog.Builder(this, C.DIALOG)
             .setTitle(T("Pegar ${c.label}"))
             .setMessage("En: ${targets.joinToString(", ") { it.title }}.\n\nReemplaza lo que tienen ahora (no se tocan nombre, entrada, GAIN ni 48V).")
             .setPositiveButton(T("Pegar")) { _, _ ->
@@ -1587,8 +1635,7 @@ class MainActivity : Activity() {
         val list = stripsOfKind(s.kind)
         val i = list.indexOf(s.copy(pair = false))
         if (i < 0 || list.isEmpty()) return
-        detail = list[(i + dir + list.size) % list.size]
-        render()
+        openDetail(list[(i + dir + list.size) % list.size])
     }
 
     // ------------------------------------------------------------------ conexión
@@ -1604,14 +1651,14 @@ class MainActivity : Activity() {
         box.addView(label("O escribí la IP de la consola (XR12 / XR16 / XR18 / X32):", 16f, C.TEXT_DIM, Gravity.START), lp(MATCH, dp(30)).m(t = dp(16)))
         val ip = EditText(this)
         ip.setText(prefs().getString("ip", "192.168.1.1"))
-        ip.setTextColor(Color.WHITE)
+        ip.setTextColor(C.TEXT)
         ip.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
         ip.setSingleLine()
         box.addView(ip, lp(MATCH, WRAP))
 
         dialogList = list
         seen.clear()
-        dialog = AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+        dialog = AlertDialog.Builder(this, C.DIALOG)
             .setTitle(T("Conectar a la consola"))
             .setView(box)
             .setPositiveButton(T("Conectar")) { _, _ -> connectTo(ip.text.toString(), 0) }
@@ -1688,7 +1735,7 @@ class MainActivity : Activity() {
         head.addView(mark, lp(dp(sz(84, 72)), dp(40)).m(r = dp(6)))
         val clear = Btn(this, "BORRAR", BtnStyle.OUTLINE, sz(13f, 11f))
         clear.setOnClickListener {
-            AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+            AlertDialog.Builder(this, C.DIALOG)
                 .setMessage(T("¿Borrar todas las notas?"))
                 .setPositiveButton(T("Borrar")) { _, _ -> notesEdit.setText("") }
                 .setNegativeButton(T("Cancelar"), null)
@@ -1761,7 +1808,7 @@ class MainActivity : Activity() {
         val empty = Btn(this, "VACIAR", BtnStyle.OUTLINE, 13f)
         empty.setOnClickListener {
             if (Setlist.songs.isEmpty()) return@setOnClickListener
-            AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+            AlertDialog.Builder(this, C.DIALOG)
                 .setMessage(T("¿Vaciar la lista de temas?"))
                 .setPositiveButton(T("Vaciar")) { _, _ ->
                     Setlist.songs.clear()
@@ -1864,15 +1911,15 @@ class MainActivity : Activity() {
         val title = EditText(this)
         title.hint = T("Tema")
         title.setSingleLine()
-        title.setTextColor(Color.WHITE)
+        title.setTextColor(C.TEXT)
         title.setText(s?.title ?: "")
         box.addView(title, lp(MATCH, WRAP))
         val note = EditText(this)
         note.hint = T("Nota (tono, quién arranca, cambios…)")
-        note.setTextColor(Color.WHITE)
+        note.setTextColor(C.TEXT)
         note.setText(s?.note ?: "")
         box.addView(note, lp(MATCH, WRAP).m(t = dp(8)))
-        AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+        AlertDialog.Builder(this, C.DIALOG)
             .setTitle(if (s == null) T("Agregar tema") else T("Editar tema"))
             .setView(box)
             .setPositiveButton(T("Guardar")) { _, _ ->
@@ -1920,7 +1967,7 @@ class MainActivity : Activity() {
             Toast.makeText(this, T("${list.size} temas cargados"), Toast.LENGTH_SHORT).show()
         }
         if (Setlist.songs.isEmpty()) apply()
-        else AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+        else AlertDialog.Builder(this, C.DIALOG)
             .setMessage(T("¿Reemplazar la lista actual (${Setlist.songs.size} temas) por los ${list.size} de \"$display\"?"))
             .setPositiveButton(T("Reemplazar")) { _, _ -> apply() }
             .setNegativeButton(T("Cancelar"), null)
@@ -2010,15 +2057,20 @@ class MainActivity : Activity() {
         about.setTextColor(C.TEXT_DIM)
         about.setOnClickListener { showAbout() }
         val bottom = row()
-        bottom.addView(about, lp(dp(sz(140, 110)), dp(38)))
+        bottom.addView(about, lp(dp(sz(130, 80)), dp(38)))
         // RUTEO (como en MX-Mix): entradas, salidas, AUX OUT, USB y Ultranet.
         val routing = Btn(this, "⇄ RUTEO", BtnStyle.OUTLINE, 13f)
         routing.setOnClickListener { routingOpen = true; render() }
-        bottom.addView(routing, lp(dp(sz(130, 100)), dp(38)).m(l = dp(8)))
+        bottom.addView(routing, lp(dp(sz(110, 76)), dp(38)).m(l = dp(sz(8, 5))))
         // IDIOMA de la app (español, inglés, francés, alemán, portugués).
         val lang = Btn(this, "🌐 " + Lang.code.uppercase(), BtnStyle.OUTLINE, 13f)
         lang.setOnClickListener { pickLanguage() }
-        bottom.addView(lang, lp(dp(sz(90, 74)), dp(38)).m(l = dp(8)))
+        bottom.addView(lang, lp(dp(sz(90, 58)), dp(38)).m(l = dp(sz(8, 5))))
+        // TEMA: oscuro (el de siempre) o claro, para shows de día al sol. Se rearma la pantalla sin cortar la conexión.
+        val theme = Btn(this, if (C.light) "☀ CLARO" else "☾ OSCURO", BtnStyle.OUTLINE, 13f)
+        theme.maxLines = 1
+        theme.setOnClickListener { setLight(!C.light) }
+        bottom.addView(theme, lp(dp(sz(118, 88)), dp(38)).m(l = dp(sz(8, 5))))
         left.addView(bottom, lp(MATCH, WRAP).m(t = dp(10)))
         Scenes.onStatus = { msg -> status.text = T(msg) }
         Scenes.onSaveReady = { n, text -> onSceneRead(n, text) }
@@ -2077,7 +2129,7 @@ class MainActivity : Activity() {
             r.addView(share, lp(dp(90), dp(40)).m(r = dp(6)))
             val del = Btn(this, "✕", BtnStyle.OUTLINE, 15f)
             del.setOnClickListener {
-                AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                AlertDialog.Builder(this, C.DIALOG)
                     .setMessage(T("¿Borrar \"${file.name}\" de la tablet?"))
                     .setPositiveButton(T("Borrar")) { _, _ ->
                         file.delete()
@@ -2098,7 +2150,7 @@ class MainActivity : Activity() {
     // ------------------------------------------------------------------ MODO DEMO
 
     private fun confirmStartDemo() {
-        AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+        AlertDialog.Builder(this, C.DIALOG)
             .setTitle(T("Modo demo"))
             .setMessage(T("Simula la consola que elijas (XR12, XR16, XR18 o X32) para probar la app sin consola: nombres, faders, mutes, envíos, EQ, efectos y medidores que se mueven.\n\nMientras está prendido no sale nada por la red. Para salir, tocá \"MODO DEMO ✕\" arriba a la derecha."))
             .setPositiveButton(T("Entrar")) { _, _ -> startDemo() }
@@ -2108,7 +2160,7 @@ class MainActivity : Activity() {
     }
 
     private fun confirmStopDemo() {
-        AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+        AlertDialog.Builder(this, C.DIALOG)
             .setMessage(T("¿Salir del modo demo? Se vuelve a la consola real (si está en la red)."))
             .setPositiveButton(T("Salir del demo")) { _, _ -> stopDemo() }
             .setNegativeButton(T("Cancelar"), null)
@@ -2119,7 +2171,7 @@ class MainActivity : Activity() {
     /** ESCENAS → 🌐: elegir el idioma de la app. Se rearma la pantalla en el lugar (no corta la conexión). */
     private fun pickLanguage() {
         val cur = Lang.CODES.indexOf(Lang.code)
-        AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+        AlertDialog.Builder(this, C.DIALOG)
             .setTitle("🌐  " + T("Idioma"))
             .setSingleChoiceItems(Lang.NAMES.toTypedArray(), cur) { d, i ->
                 d.dismiss()
@@ -2131,6 +2183,18 @@ class MainActivity : Activity() {
             .setNegativeButton(T("Cancelar"), null)
             .setOnDismissListener { hideBars() }
             .show()
+    }
+
+    /** Tema claro / oscuro (☾ / ☀ en ESCENAS). */
+    private fun setLight(on: Boolean) {
+        C.set(this, on)
+        applyActivityTheme()
+        applyLanguage()
+    }
+
+    /** Menús y campos de texto del sistema, acordes al tema. */
+    private fun applyActivityTheme() {
+        setTheme(if (C.light) android.R.style.Theme_Material_Light_NoActionBar_Fullscreen else android.R.style.Theme_Material_NoActionBar_Fullscreen)
     }
 
     private fun applyLanguage() {
@@ -2154,7 +2218,7 @@ class MainActivity : Activity() {
             "XR18  ·  16 canales, 6 buses",
             "X32 / M32  ·  32 canales, 16 buses, DCA"
         )
-        AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+        AlertDialog.Builder(this, C.DIALOG)
             .setTitle(T("¿Qué consola querés probar?"))
             .setItems(labels.map { T(it) }.toTypedArray()) { _, i -> then(Demo.MODELS[i]) }
             .setNegativeButton(T("Cancelar"), null)
@@ -2218,7 +2282,7 @@ class MainActivity : Activity() {
         nov.background = rounded(0, 12, C.SENDS).also { it.setStroke(dp(2), C.SENDS) }
         nov.setOnClickListener { dlg?.dismiss(); showNews() }
         box.addView(nov, lp(0, dp(52), 1f))
-        dlg = AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+        dlg = AlertDialog.Builder(this, C.DIALOG)
             .setTitle(T("Acerca de"))
             .setMessage(msg)
             .setView(box)
@@ -2301,7 +2365,7 @@ class MainActivity : Activity() {
         val ph = Scenes.phantomOn(scene)
         val warn = if (ph.isEmpty()) "\n\n48V: apagado en todas las entradas."
         else "\n\n⚠ ESTA ESCENA PRENDE 48V EN: entrada ${ph.joinToString(", ")}. El resto queda apagado."
-        AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+        AlertDialog.Builder(this, C.DIALOG)
             .setTitle(T("Cargar \"${scene.name}\""))
             .setMessage(T("Esto reemplaza la mezcla actual de la consola (${scene.lines.size} bloques). Los links stereo y el 48V quedan como dice la escena; lo que no trae, apagado.$warn\n\nAntes de cargar se verifica el formato con la consola; lo que no se pueda verificar queda como está."))
             .setPositiveButton(T("Cargar")) { _, _ -> Scenes.load(scene) }

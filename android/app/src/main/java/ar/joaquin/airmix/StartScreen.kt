@@ -138,7 +138,7 @@ class StartScreen(ctx: Context) : FrameLayout(ctx) {
     private fun topBar(right: View?): View = with(context) {
         val top = row()
         val logo = ImageView(this)
-        logo.setImageResource(R.drawable.logo_lockup)
+        logo.setImageResource(if (C.light) R.drawable.logo_lockup_light else R.drawable.logo_lockup)
         logo.scaleType = ImageView.ScaleType.FIT_START
         logo.contentDescription = T("AirMix")
         top.addView(logo, lp(dp(sz(150, 96)), dp(sz(34, 22))))
@@ -251,7 +251,7 @@ class StartScreen(ctx: Context) : FrameLayout(ctx) {
         card.isClickable = true
         card.setOnClickListener { onTap() }
         val badge = label(model.uppercase(), sz(20f, 14f), C.SENDS)
-        badge.background = rounded(Color.parseColor("#0C2A36"), 10)
+        badge.background = rounded(C.BADGE, 10)
         card.addView(badge, lp(dp(sz(74, 52)), dp(sz(54, 38))))
         val txt = col()
         txt.gravity = Gravity.CENTER_VERTICAL
@@ -279,7 +279,7 @@ class StartScreen(ctx: Context) : FrameLayout(ctx) {
         val dot = label("●", sz(16f, 12f), if (Demo.on) C.YELLOW else C.GREEN)
         chip.addView(dot, lp(dp(sz(26, 18)), WRAP))
         chip.addView(label(info, sz(17f, 13f), C.TEXT, Gravity.START).also { it.maxLines = 1 }, lp(WRAP, WRAP))
-        chip.background = rounded(Color.parseColor("#0F1F17"), 12, Color.parseColor("#1F5A3D"))
+        chip.background = rounded(C.OK_BG, 12, C.OK_LINE)
         chip.setPadding(dp(12), 0, dp(14), 0)
         val right = row()
         right.gravity = Gravity.CENTER_VERTICAL
@@ -295,9 +295,9 @@ class StartScreen(ctx: Context) : FrameLayout(ctx) {
 
         val cards = row()
         // CONTROL TOTAL
-        val full = modeCard(C.ACCENT, Color.parseColor("#17130F"))
+        val full = modeCard(C.ACCENT, C.WARM_BG)
         full.addView(ConsoleArt(this), lp(dp(sz(190, 92)), dp(sz(100, 48))))
-        modeTexts(full, "CONTROL TOTAL", "OPERADOR · SONIDISTA · TÉCNICO", "Toda la consola: la sala, los monitores, efectos, escenas y SALA. La app de siempre.", C.ACCENT, Color.parseColor("#D9B9A6"), Color.parseColor("#B9A99D"))
+        modeTexts(full, "CONTROL TOTAL", "OPERADOR · SONIDISTA · TÉCNICO", "Toda la consola: la sala, los monitores, efectos, escenas y SALA. La app de siempre.", C.ACCENT, C.WARM_SUB, C.WARM_TEXT)
         full.addView(View(this), lp(1, 0, 1f))
         val enter = Btn(this, "ENTRAR  →", BtnStyle.LIGHT, sz(26f, 19f))
         enter.activeColor = C.ACCENT
@@ -307,9 +307,9 @@ class StartScreen(ctx: Context) : FrameLayout(ctx) {
         cards.addView(full, lp(0, MATCH, 1f).m(r = dp(sz(12, 6))))
 
         // MÚSICO
-        val mus = modeCard(C.SENDS, Color.parseColor("#0F171D"))
+        val mus = modeCard(C.SENDS, C.COOL_BG)
         mus.addView(HeadphonesArt(this), lp(dp(sz(130, 62)), dp(sz(100, 48))))
-        modeTexts(mus, "MÚSICO", "MONITORES · ASISTENTE · SOLO MEZCLAS", "Tocá tu monitor y entrás directo. La sala no se toca.", C.SENDS, Color.parseColor("#A9D4E6"), Color.parseColor("#8FA6B2"))
+        modeTexts(mus, "MÚSICO", "MONITORES · ASISTENTE · SOLO MEZCLAS", "Tocá tu monitor y entrás directo. La sala no se toca.", C.SENDS, C.COOL_SUB, C.COOL_TEXT)
         mus.addView(View(this), lp(1, 0, 1f))
         val n = App.console.buses
         val cols = when {
@@ -367,10 +367,10 @@ class StartScreen(ctx: Context) : FrameLayout(ctx) {
         t.gravity = Gravity.CENTER
         t.isClickable = true
         val isLast = bus == lastBus
-        val bg = rounded(if (isLast) Color.parseColor("#12303D") else Color.parseColor("#141C23"), 14, if (isLast) C.SENDS else Color.parseColor("#24313A"))
+        val bg = rounded(if (isLast) C.TILE_ON else C.TILE, 14, if (isLast) C.SENDS else C.TILE_LINE)
         t.background = bg
         val big = total <= 6
-        val top = label(if (isLast) "MONITOR $bus  ·  ÚLTIMO" else "MONITOR $bus", if (big) sz(14f, 10f) else sz(11f, 9f), C.SENDS)
+        val top = label(if (isLast && big) "MONITOR $bus  ·  ÚLTIMO" else "MONITOR $bus", if (big) sz(14f, 10f) else sz(11f, 9f), C.SENDS)
         top.letterSpacing = 0.12f
         top.maxLines = 1
         t.addView(top, lp(MATCH, WRAP))
@@ -407,11 +407,11 @@ class RadarView(ctx: Context) : View(ctx) {
         val r = minOf(w, h) / 2f - dpf(3f)
         val now = android.os.SystemClock.uptimeMillis() - t0
         p.style = Paint.Style.FILL
-        p.color = Color.parseColor("#121519")
+        p.color = C.RADAR_BG
         c.drawCircle(cx, cy, r, p)
         p.style = Paint.Style.STROKE
         p.strokeWidth = dpf(1f)
-        p.color = Color.parseColor("#23272F")
+        p.color = C.RADAR_GRID
         c.drawCircle(cx, cy, r * 0.66f, p)
         c.drawCircle(cx, cy, r * 0.33f, p)
         c.drawLine(cx - r, cy, cx + r, cy, p)
@@ -437,7 +437,7 @@ class RadarView(ctx: Context) : View(ctx) {
         c.drawCircle(cx, cy, r * (0.35f + 0.65f * pr), p)
         p.alpha = 255
         p.strokeWidth = dpf(2f)
-        p.color = Color.parseColor("#2A2F38")
+        p.color = C.RADAR_EDGE
         c.drawCircle(cx, cy, r, p)
         p.style = Paint.Style.FILL
         p.color = C.TEXT
@@ -477,11 +477,11 @@ class ConsoleArt(ctx: Context) : View(ctx) {
             c.drawLine(x, top, x, bot, p)
             val y = top + (bot - top) * pos[i]
             p.style = Paint.Style.FILL
-            p.color = if (i == n - 1) Color.WHITE else C.CAP
+            p.color = if (i == n - 1) Color.WHITE else 0xFFE8EDF2.toInt()
             r.set(x - capW / 2f, y, x + capW / 2f, y + capH)
             c.drawRoundRect(r, dpf(3f), dpf(3f), p)
             if (i != n - 1) {
-                p.color = C.ACCENT
+                p.color = 0xFFFF7A45.toInt()
                 c.drawRect(x - capW / 2f + dpf(3f), y + capH / 2f - dpf(1f), x + capW / 2f - dpf(3f), y + capH / 2f + dpf(1f), p)
             }
         }
@@ -511,7 +511,7 @@ class HeadphonesArt(ctx: Context) : View(ctx) {
         c.drawRoundRect(r, 8f * s, 8f * s, p)
         r.set(ox + 70f * s, oy + 40f * s, ox + 88f * s, oy + 70f * s)
         c.drawRoundRect(r, 8f * s, 8f * s, p)
-        p.color = Color.parseColor("#8FD3EF")
+        p.color = C.SENDS
         c.drawCircle(ox + 92f * s, oy + 34f * s, 4f * s, p)
         c.drawRect(ox + 94.5f * s, oy + 16f * s, ox + 96.5f * s, oy + 34f * s, p)
         c.drawRect(ox + 94.5f * s, oy + 16f * s, ox + 103f * s, oy + 19f * s, p)

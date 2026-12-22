@@ -13,55 +13,120 @@ import android.widget.PopupMenu
 import android.widget.ScrollView
 import android.widget.TextView
 
-/** Paleta AirMix: grafito azulado + coral como acento. */
+/**
+ * Paleta AirMix: grafito azulado + coral como acento. Dos temas (Joaquín, 22/12/2026): OSCURO (por defecto) y
+ * CLARO, para shows de día al sol. Mismos valores que C en Theme.swift. Sin asignaciones: son enteros fijos.
+ */
 object C {
-    val BG = Color.parseColor("#0F1216")
-    val TOP = Color.parseColor("#0B0E11")
-    val NAV_BG = Color.parseColor("#0B0E11")
-    val PANEL = Color.parseColor("#161B21")
-    val SURFACE = Color.parseColor("#1C222A")
-    val SURFACE2 = Color.parseColor("#252D37")
-    val LINE = Color.parseColor("#2E3743")
-    val GRAPH = Color.parseColor("#0C0F13")
-    val STRIP = Color.parseColor("#141920")
+    /** Tema claro. Se elige en ESCENAS (☾ / ☀), queda guardado y se rearma la pantalla sin cortar la conexión. */
+    var light = false
+        private set
+
+    fun load(ctx: Context) {
+        light = ctx.getSharedPreferences("airmix", Context.MODE_PRIVATE).getBoolean("light", false)
+    }
+
+    fun set(ctx: Context, on: Boolean) {
+        ctx.getSharedPreferences("airmix", Context.MODE_PRIVATE).edit().putBoolean("light", on).apply()
+        light = on
+    }
+
+    /** Estilo de los diálogos según el tema. */
+    val DIALOG: Int
+        get() = if (light) android.R.style.Theme_DeviceDefault_Light_Dialog_Alert else android.R.style.Theme_DeviceDefault_Dialog_Alert
+
+    private fun c(dark: Long, light: Long): Int = (if (this.light) light else dark).toInt()
+
+    /** Tinta oscura para escribir sobre los colores de la consola (igual en los dos temas). */
+    const val INK = 0xFF0B0E11.toInt()
+
+    /** Texto legible encima de un color de relleno (botones prendidos). */
+    fun on(bg: Int): Int = when {
+        bg == MUTE -> Color.WHITE
+        light && lum(bg) < 0.3f -> Color.WHITE
+        else -> INK
+    }
+
+    private fun lum(x: Int): Float = Color.luminance(x)
+
+    /** Mezcla opaca: k de color encima de base. */
+    fun mix(base: Int, color: Int, k: Float): Int = Color.rgb(
+        (Color.red(base) + (Color.red(color) - Color.red(base)) * k).toInt(),
+        (Color.green(base) + (Color.green(color) - Color.green(base)) * k).toInt(),
+        (Color.blue(base) + (Color.blue(color) - Color.blue(base)) * k).toInt()
+    )
+
+    val BG get() = c(0xFF0F1216, 0xFFE9EDF1)
+    val TOP get() = c(0xFF0B0E11, 0xFFDCE2E8)
+    val NAV_BG get() = c(0xFF0B0E11, 0xFFDCE2E8)
+    val PANEL get() = c(0xFF161B21, 0xFFF3F5F8)
+    val SURFACE get() = c(0xFF1C222A, 0xFFFFFFFF)
+    val SURFACE2 get() = c(0xFF252D37, 0xFFDDE3EA)
+    val LINE get() = c(0xFF2E3743, 0xFFAEB9C4)
+    val GRAPH get() = c(0xFF0C0F13, 0xFFFFFFFF)
+    val STRIP get() = c(0xFF141920, 0xFFF8FAFB)
     /** Fondo de la tira maestra (MAIN LR / bus en SENDS ON FADER): un toque más claro que el de los canales. */
-    val STRIP_MASTER = Color.parseColor("#181E26")
-    val ACCENT = Color.parseColor("#FF7A45")
-    val SENDS = Color.parseColor("#4CC9F0")
-    val MUTE = Color.parseColor("#E5484D")
-    val SOLO = Color.parseColor("#F5C542")
-    val TEXT = Color.parseColor("#E8EDF2")
-    val TEXT_DIM = Color.parseColor("#8A96A3")
-    val INK = Color.parseColor("#0B0E11")
-    val GRID = Color.parseColor("#1F262F")
-    val DIVIDER = Color.parseColor("#2E3743")
-    val GREEN = Color.parseColor("#3DD68C")
-    val YELLOW = Color.parseColor("#F5C542")
-    val RED = Color.parseColor("#E5484D")
-    val METER_BG = Color.parseColor("#0A0D10")
+    val STRIP_MASTER get() = c(0xFF181E26, 0xFFFFFFFF)
+    val ACCENT get() = c(0xFFFF7A45, 0xFFC2410C)
+    val SENDS get() = c(0xFF4CC9F0, 0xFF0A6E94)
+    val MUTE get() = c(0xFFE5484D, 0xFFD3232B)
+    val SOLO get() = c(0xFFF5C542, 0xFFF5B301)
+    val TEXT get() = c(0xFFE8EDF2, 0xFF161B21)
+    val TEXT_DIM get() = c(0xFF8A96A3, 0xFF505B67)
+    val GRID get() = c(0xFF1F262F, 0xFFE0E5EA)
+    val DIVIDER get() = c(0xFF2E3743, 0xFFBEC8D1)
+    val GREEN get() = c(0xFF3DD68C, 0xFF0F7A47)
+    val YELLOW get() = c(0xFFF5C542, 0xFF8A5A00)
+    val RED get() = c(0xFFE5484D, 0xFFC4212A)
+    /** Barras de los medidores (en claro, más vivas que los mismos colores usados como texto). */
+    val METER_GREEN get() = c(0xFF3DD68C, 0xFF1FA866)
+    val METER_YELLOW get() = c(0xFFF5C542, 0xFFE8A600)
+    val METER_RED get() = c(0xFFE5484D, 0xFFD3232B)
+    val METER_BG get() = c(0xFF0A0D10, 0xFFCBD3DB)
     /** Escala dBFS de los medidores: verde apagado, distinta del gris de la escala del fader. */
-    val METER_SCALE = Color.parseColor("#4F9E78")
-    val TICK = Color.parseColor("#4A5562")
-    val FILL = Color.parseColor("#5B6775")
-    val CAP = Color.parseColor("#E8EDF2")
-    val CAP_SHADE = Color.parseColor("#B9C2CC")
-    val KNOB_BG = Color.parseColor("#2A323C")
-    val KNOB_FACE = Color.parseColor("#1C222A")
+    val METER_SCALE get() = c(0xFF4F9E78, 0xFF23744C)
+    val TICK get() = c(0xFF66727F, 0xFF697582)
+    val FILL get() = c(0xFF5B6775, 0xFF5B6775)
+    val CAP get() = c(0xFFE8EDF2, 0xFF2B333D)
+    val CAP_SHADE get() = c(0xFFB9C2CC, 0xFF12161B)
+    val CAP_DRAG get() = c(0xFFFFFFFF, 0xFF000000)
+    val KNOB_BG get() = c(0xFF2A323C, 0xFFCFD7DE)
+    val KNOB_FACE get() = c(0xFF1C222A, 0xFFEEF1F4)
+    /** Color "Apagado" de la consola en los nombres de las tiras. */
+    val CHIP_OFF get() = c(0xFF2E3743, 0xFFC6CFD8)
+    /** Pantalla de inicio y de elegir modo. */
+    val BADGE get() = c(0xFF0C2A36, 0xFFD3ECF5)
+    val OK_BG get() = c(0xFF0F1F17, 0xFFDDF3E7)
+    val OK_LINE get() = c(0xFF1F5A3D, 0xFF6FBF97)
+    val WARM_BG get() = c(0xFF17130F, 0xFFFFF5EE)
+    val WARM_SUB get() = c(0xFFD9B9A6, 0xFF8A4522)
+    val WARM_TEXT get() = c(0xFFB9A99D, 0xFF6A5648)
+    val COOL_BG get() = c(0xFF0F171D, 0xFFEFF8FC)
+    val COOL_SUB get() = c(0xFFA9D4E6, 0xFF1D627F)
+    val COOL_TEXT get() = c(0xFF8FA6B2, 0xFF4A606B)
+    val TILE get() = c(0xFF141C23, 0xFFFFFFFF)
+    val TILE_LINE get() = c(0xFF24313A, 0xFFB9CCD7)
+    val TILE_ON get() = c(0xFF12303D, 0xFFCFEAF5)
+    val RADAR_BG get() = c(0xFF121519, 0xFFFFFFFF)
+    val RADAR_GRID get() = c(0xFF23272F, 0xFFDAE0E6)
+    val RADAR_EDGE get() = c(0xFF2A2F38, 0xFFB9C3CD)
 }
 
 /**
  * Acento de color por sector (canales, AUX, FX returns, buses…). Mismo mapa en Theme.swift.
  * Se usa en el botón de la capa, el encabezado, el título de cada tira y el relleno del fader.
+ * En claro, los mismos tonos más oscuros para que se lean sobre blanco.
  */
 object Sector {
-    val CH = Color.parseColor("#FF7A45")      // coral
-    val AUX = Color.parseColor("#C764E8")     // violeta
-    val RTN = Color.parseColor("#2EC4B6")     // turquesa
-    val BUS = Color.parseColor("#4CC9F0")     // celeste
-    val MTX = Color.parseColor("#8C9EFF")     // lavanda
-    val FXSEND = Color.parseColor("#FFB547")  // ámbar
-    val DCA = Color.parseColor("#F06292")     // rosa
-    val LR = Color.parseColor("#E8EDF2")      // blanco
+    private fun c(dark: Long, light: Long): Int = (if (C.light) light else dark).toInt()
+    val CH get() = c(0xFFFF7A45, 0xFFC2410C)      // coral
+    val AUX get() = c(0xFFC764E8, 0xFF8E2DB0)     // violeta
+    val RTN get() = c(0xFF2EC4B6, 0xFF0B776C)     // turquesa
+    val BUS get() = c(0xFF4CC9F0, 0xFF0A6E94)     // celeste
+    val MTX get() = c(0xFF8C9EFF, 0xFF4454C4)     // lavanda
+    val FXSEND get() = c(0xFFFFB547, 0xFF965300)  // ámbar
+    val DCA get() = c(0xFFF06292, 0xFFB81F56)     // rosa
+    val LR get() = c(0xFFE8EDF2, 0xFF161B21)      // blanco (en claro, negro)
 
     fun of(k: Kind): Int = when (k) {
         Kind.CH -> CH
@@ -187,8 +252,7 @@ open class Btn(ctx: Context, label: String, private val style: BtnStyle = BtnSty
             b = if (style == BtnStyle.TAB) Color.TRANSPARENT else activeColor
             t = when {
                 style == BtnStyle.TAB -> activeColor
-                activeColor == C.MUTE -> Color.WHITE
-                else -> C.INK
+                else -> C.on(activeColor)
             }
             if (style == BtnStyle.TAB) stroke = activeColor
         } else {
@@ -293,6 +357,16 @@ val SCRIBBLE_COLORS = intArrayOf(
     Color.parseColor("#4CC9F0"), Color.parseColor("#E8EDF2")
 )
 
+/** Los mismos colores para usar como texto, borde o fader en el tema claro (se leen sobre blanco). */
+val SCRIBBLE_ON_LIGHT = intArrayOf(
+    Color.parseColor("#505B67"), Color.parseColor("#C4212A"), Color.parseColor("#0F7A47"),
+    Color.parseColor("#8A5A00"), Color.parseColor("#1F5BC4"), Color.parseColor("#8E2DB0"),
+    Color.parseColor("#0A6E94"), Color.parseColor("#3A4450")
+)
+
+/** Color de la consola legible sobre el fondo de la app (texto, borde, fader), según el tema. */
+fun scribbleText(c: Int): Int = if (C.light) SCRIBBLE_ON_LIGHT[c % 8] else SCRIBBLE_COLORS[c % 8]
+
 val COLOR_NAMES = listOf(
     "Apagado", "Rojo", "Verde", "Amarillo", "Azul", "Magenta", "Cian", "Blanco",
     "Apagado inv.", "Rojo inv.", "Verde inv.", "Amarillo inv.", "Azul inv.", "Magenta inv.", "Cian inv.", "Blanco inv."
@@ -301,16 +375,17 @@ val COLOR_NAMES = listOf(
 /** Chip de nombre con el color de scribble de la consola (0-7 lleno, 8-15 contorno). */
 fun applyScribble(v: TextView, color: Int) {
     val c = color.coerceIn(0, 15)
-    val base = SCRIBBLE_COLORS[c % 8]
+    val base = if (c == 0) C.CHIP_OFF else SCRIBBLE_COLORS[c % 8]
     val d = GradientDrawable()
     d.cornerRadius = v.dpf(8f)
     if (c < 8) {
         d.setColor(base)
-        v.setTextColor(if (c == 0 || c == 1 || c == 4 || c == 5) Color.WHITE else C.INK)
+        if (C.light && c == 7) d.setStroke(v.dpf(1f).toInt(), C.LINE) // blanco sobre blanco
+        v.setTextColor(if (c == 0) C.TEXT else if (c == 1 || c == 4 || c == 5) Color.WHITE else C.INK)
     } else {
         d.setColor(Color.TRANSPARENT)
-        d.setStroke(v.dpf(1.5f).toInt(), if (c == 8) C.TEXT_DIM else base)
-        v.setTextColor(if (c == 8) C.TEXT else base)
+        d.setStroke(v.dpf(1.5f).toInt(), if (c == 8) C.TEXT_DIM else scribbleText(c))
+        v.setTextColor(if (c == 8) C.TEXT else scribbleText(c))
     }
     v.background = d
 }

@@ -187,6 +187,9 @@ class RackFace(ctx: Context) : LinearLayout(ctx) {
 
 /** Perilla de equipo: nombre arriba, perilla con marcas y puntero, valor abajo en "display". */
 class RackKnobView(ctx: Context, private val spec: Spec, private val accent: Int = C.ACCENT, private val look: FxLook? = null) : View(ctx) {
+    /** Color del rótulo cuando no hay look (RETORNO): lo pone la cara del equipo, así se lee en todas. */
+    var labelColor = RackColors.TICK
+        set(v) { field = v; invalidate() }
     private var pos = 0f
     private var acc = 0f
     private var lastY = 0f
@@ -247,7 +250,7 @@ class RackKnobView(ctx: Context, private val spec: Spec, private val accent: Int
         p.typeface = FONT
         p.textAlign = Paint.Align.CENTER
         p.textSize = dpf(10.5f)
-        p.color = look?.label ?: C.TEXT_DIM
+        p.color = look?.label ?: labelColor
         var lbl = Lang.t(spec.label)
         while (lbl.length > 3 && p.measureText(lbl) > w - dpf(4f)) lbl = lbl.dropLast(1)
         c.drawText(lbl, w / 2f, dpf(12f), p)
@@ -325,11 +328,11 @@ object Rack {
             when {
                 item.itemId == 0 -> {
                     val edit = android.widget.EditText(ctx)
-                    edit.setTextColor(android.graphics.Color.WHITE)
+                    edit.setTextColor(C.TEXT)
                     edit.hint = T("Ej.: REVERB VOZ")
                     edit.setSingleLine()
                     edit.filters = arrayOf(android.text.InputFilter.LengthFilter(32))
-                    android.app.AlertDialog.Builder(ctx, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                    android.app.AlertDialog.Builder(ctx, C.DIALOG)
                         .setTitle(T("Guardar FX $n como preset"))
                         .setView(edit)
                         .setPositiveButton(T("Guardar")) { _, _ ->
@@ -342,7 +345,7 @@ object Rack {
                         .show()
                 }
                 item.itemId == 1 -> {
-                    android.app.AlertDialog.Builder(ctx, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                    android.app.AlertDialog.Builder(ctx, C.DIALOG)
                         .setTitle(T("Borrar preset"))
                         .setItems(list.map { it.name }.toTypedArray()) { _, i -> Presets.deleteFx(ctx, list[i]) }
                         .setNegativeButton(T("Cancelar"), null)
@@ -385,6 +388,8 @@ object Rack {
         val face = RackFace(ctx)
         val typeAddr = "/fx/$n/type"
 
+        var rtnKnob: RackKnobView? = null
+        var insert: TextView? = null
         // --- izquierda: número + rótulo del equipo + display (tocar = cambiar tipo)
         val left = col()
         val head = label("FX $n", sz(13f, 11f), C.ACCENT, Gravity.START or Gravity.CENTER_VERTICAL)
@@ -400,6 +405,8 @@ object Rack {
             lcd.background = rounded(lk.lcdBg, 6, lk.lcdEdge)
             head.text = T("FX $n  ·  ${lk.tag}")
             head.setTextColor(lk.accent)
+            rtnKnob?.labelColor = lk.label
+            insert?.setTextColor(lk.label)
         }
         lcd.setOnClickListener {
             val pm = PopupMenu(ctx, lcd)
@@ -447,16 +454,17 @@ object Rack {
         val rtn = Fx.returnPrefix(n)
         val right = row()
         if (rtn != null) {
-            right.addView(
-                RackKnobView(ctx, Spec("RETORNO", "$rtn/mix/fader", def = 0.75f) { Fmt.faderDb(it) + " dB" }, C.SENDS),
-                lp(dp(sz(78, 66)), MATCH)
-            )
+            val k = RackKnobView(ctx, Spec("RETORNO", "$rtn/mix/fader", def = 0.75f) { Fmt.faderDb(it) + " dB" }, Sector.BUS)
+            rtnKnob = k
+            right.addView(k, lp(dp(sz(78, 66)), MATCH))
             val mute = toggle("MUTE", "$rtn/mix/on", BtnStyle.MUTE, invert = true, color = C.MUTE, sp = sz(15f, 12f))
             right.addView(mute, lp(dp(sz(78, 64)), dp(sz(46, 38))).m(l = dp(6)))
         } else {
-            right.addView(label("INSERT", 14f, C.TEXT_DIM), lp(dp(78), MATCH))
+            right.addView(label("INSERT", 14f, RackColors.TICK).also { insert = it }, lp(dp(78), MATCH))
         }
         face.addView(right, lp(WRAP, MATCH))
+        // Si el tipo ya se conocía, la cara se eligió antes de crear estos dos.
+        face.look?.let { rtnKnob?.labelColor = it.label; insert?.setTextColor(it.label) }
         face
     }
 }

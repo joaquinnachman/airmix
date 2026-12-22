@@ -31,11 +31,11 @@ object Guide {
     class News(val art: String, val title: String, val text: String)
 
     /** Versión de las novedades de abajo (= versionName). Se completa en cada update junto con LEEME.md. */
-    const val NEWS_VERSION = "0.6.4"
+    const val NEWS_VERSION = "0.6.5"
     val NEWS = listOf(
-        News("fader", "MEDIDORES CON SU ESCALA", "Al lado de cada medidor, sus propias marcas en dBFS (0, -6, -12…), en verde: ya no se confunden con la escala del fader. También en MEDIDORES."),
-        News("main", "COMPRESOR ENTERO", "El compresor (DINÁMICA) va de a 3 perillas por fila: en el detalle del MAIN ya no se cortan GAIN y MIX."),
-        News("nombre", "GAIN DE LAS ENTRADAS DE LÍNEA", "En la XR12 (CH 5-12) y la XR16 (CH 9-16) el GAIN de las entradas de línea muestra su rango real, de -12 a +20 dB."),
+        News("nombre", "CANAL ABIERTO PINTADO", "La tira del canal que tenés abierto (o el último que abriste) queda pintada suave con su color de la consola: al volver a MEZCLA lo encontrás enseguida."),
+        News("fader", "TEMA CLARO PARA EL SOL", "En ESCENAS, abajo a la izquierda: ☾ OSCURO / ☀ CLARO. Cambia toda la app sin cortar la conexión y queda guardado."),
+        News("capas", "TODO MÁS PROLIJO", "En el celular entran todas las capas y las pestañas del detalle. El aviso de corte ya no tapa los nombres ni el reloj: un toque lo saca."),
     )
 
     val MIX = Tour("mix", "", listOf(

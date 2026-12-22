@@ -229,7 +229,7 @@ object RoomScreen {
         name.setSingleLine()
         name.setText(Room.result?.place ?: "")
         box.addView(name, lp(MATCH, WRAP))
-        AlertDialog.Builder(ctx, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+        AlertDialog.Builder(ctx, C.DIALOG)
             .setTitle(T("Guardar sala"))
             .setMessage(T("Se guarda en el dispositivo el resultado que está en pantalla. Si ya hay una sala con ese nombre, se reemplaza."))
             .setView(box)
@@ -250,16 +250,16 @@ object RoomScreen {
         }
         val df = java.text.SimpleDateFormat("dd/MM/yyyy", java.util.Locale.US)
         val labels = list.map { "${it.place}  ·  ${df.format(java.util.Date(it.at))}  ·  ${it.outName}" }.toTypedArray()
-        AlertDialog.Builder(ctx, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+        AlertDialog.Builder(ctx, C.DIALOG)
             .setTitle(T("Salas guardadas"))
             .setItems(labels) { _, i ->
                 val r = list[i]
-                AlertDialog.Builder(ctx, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                AlertDialog.Builder(ctx, C.DIALOG)
                     .setTitle(r.place)
                     .setMessage("${df.format(java.util.Date(r.at))} · ${r.outName} · ${if (r.alerts.isEmpty()) "sin riesgos marcados" else "${r.alerts.size} alertas"}")
                     .setPositiveButton(T("Ver")) { _, _ -> Room.show(r) }
                     .setNeutralButton(T("Borrar")) { _, _ ->
-                        AlertDialog.Builder(ctx, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                        AlertDialog.Builder(ctx, C.DIALOG)
                             .setMessage(T("¿Borrar la sala \"${r.place}\"?"))
                             .setPositiveButton(T("Borrar")) { _, _ -> Room.delete(prefs, r.place) }
                             .setNegativeButton(T("Cancelar"), null)
@@ -274,7 +274,7 @@ object RoomScreen {
 
     private fun confirmCut(ctx: Context, res: Room.Result, a: Room.Alert) {
         val out = Room.outStrip(res.outBus)
-        AlertDialog.Builder(ctx, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+        AlertDialog.Builder(ctx, C.DIALOG)
             .setMessage(T("¿Cortar ${Fmt.hz(a.hz)} en el EQ de ${res.outName}?\nPEQ -6 dB, Q 8 en una banda libre (si ya hay un corte cerca, lo baja 3 dB más)."))
             .setPositiveButton(T("OK")) { _, _ ->
                 val band = Panels.cutFeedback(out.prefix, 6, a.hz)

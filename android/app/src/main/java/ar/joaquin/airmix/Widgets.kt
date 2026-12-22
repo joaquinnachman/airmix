@@ -128,7 +128,7 @@ class FaderView(ctx: Context) : View(ctx) {
         r.set(cx - hw, y - ch / 2f + dpf(3f), cx + hw, y + ch / 2f + dpf(3f))
         c.drawRoundRect(r, dpf(7f), dpf(7f), p)
         p.alpha = 255
-        p.color = if (dragging) Color.WHITE else C.CAP
+        p.color = if (dragging) C.CAP_DRAG else C.CAP
         r.set(cx - hw, y - ch / 2f, cx + hw, y + ch / 2f)
         c.drawRoundRect(r, dpf(7f), dpf(7f), p)
         p.color = C.CAP_SHADE
@@ -143,7 +143,7 @@ class FaderView(ctx: Context) : View(ctx) {
             p.color = C.METER_BG
             r.set(cx - hw, by, cx + hw, by + dpf(5f))
             c.drawRoundRect(r, dpf(2.5f), dpf(2.5f), p)
-            p.color = Color.WHITE
+            p.color = C.TEXT
             r.set(cx - hw, by, cx - hw + 2f * hw * holdProgress, by + dpf(5f))
             c.drawRoundRect(r, dpf(2.5f), dpf(2.5f), p)
         }
@@ -486,14 +486,14 @@ object MeterDraw {
     fun peak(c: Canvas, p: Paint, l: Float, r: Float, h: Float, db: Float) {
         if (db <= -60f) return
         val y = h - ((db + 60f) / 60f).coerceIn(0f, 1f) * h
-        p.color = if (db >= -3f) C.RED else if (db >= -12f) C.YELLOW else C.GREEN
+        p.color = if (db >= -3f) C.METER_RED else if (db >= -12f) C.METER_YELLOW else C.METER_GREEN
         c.drawRect(l, maxOf(0f, y - 1.5f), r, minOf(h, y + 1.5f), p)
     }
 
     /** Barra vertical de -60 a 0 dB: verde, amarillo desde -12, rojo desde -3. clip = marca roja arriba. */
     fun bar(c: Canvas, p: Paint, l: Float, t: Float, r: Float, b: Float, db: Float, clip: Boolean = false) {
         if (clip) {
-            p.color = C.RED
+            p.color = C.METER_RED
             c.drawRect(l, t, r, t + maxOf((b - t) * 0.07f, 6f), p)
         }
         if (db <= -60f) return
@@ -501,14 +501,14 @@ object MeterDraw {
         val yv = b - ((db + 60f) / 60f).coerceIn(0f, 1f) * h
         val y12 = b - (48f / 60f) * h
         val y3 = b - (57f / 60f) * h
-        p.color = C.GREEN
+        p.color = C.METER_GREEN
         c.drawRect(l, maxOf(yv, y12), r, b, p)
         if (yv < y12) {
-            p.color = C.YELLOW
+            p.color = C.METER_YELLOW
             c.drawRect(l, maxOf(yv, y3), r, y12, p)
         }
         if (yv < y3) {
-            p.color = C.RED
+            p.color = C.METER_RED
             c.drawRect(l, yv, r, y3, p)
         }
     }
@@ -566,6 +566,24 @@ class MeterView(ctx: Context, private val l: Int, private val r: Int = -1, priva
 class AllMetersView(ctx: Context) : View(ctx) {
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
     private val labels: List<String> = meterLabels()
+    /** Cuáles se escriben: si no entran todas (X32, celular), se saltean para que no se encimen. */
+    private val shown = BooleanArray(labels.size)
+    private var shownFor = -1
+
+    private fun pickLabels(n: Int, slot: Float, size: Float) {
+        shownFor = width
+        p.typeface = FONT
+        p.textSize = size
+        var free = -1f
+        for (i in 0 until n) {
+            val half = p.measureText(labels[i]) / 2f
+            val x = slot * (i + 0.5f)
+            // La última (R del MAIN) siempre va: se le guarda el lugar.
+            val last = slot * (n - 0.5f) - p.measureText(labels[n - 1]) / 2f
+            shown[i] = i == n - 1 || (x - half >= free && x + half + dpf(3f) <= last)
+            if (shown[i]) free = x + half + dpf(3f)
+        }
+    }
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
@@ -602,6 +620,7 @@ class AllMetersView(ctx: Context) : View(ctx) {
         }
         p.textSize = dpf(if (n > 50) 9f else 11f)
         p.textAlign = Paint.Align.CENTER
+        if (shownFor != width) pickLabels(n, slot, p.textSize)
         val now = android.os.SystemClock.uptimeMillis()
         for (i in 0 until n) {
             val x = pad + scaleW + slot * i + (slot - bw) / 2f
@@ -609,7 +628,7 @@ class AllMetersView(ctx: Context) : View(ctx) {
             c.drawRect(x, top, x + bw, bottom, p)
             MeterDraw.bar(c, p, x, top, x + bw, bottom, m[i], Clip.on(i, now))
             p.color = C.TEXT_DIM
-            c.drawText(labels[i], x + bw / 2f, bottom + dpf(18f), p)
+            if (shown[i]) c.drawText(labels[i], x + bw / 2f, bottom + dpf(18f), p)
         }
     }
 }
@@ -670,7 +689,7 @@ class LineCheckView(ctx: Context) : View(ctx) {
             rect.set(x, y, x + cw, y + ch)
             val sig = Clip.signal(s.meterL, now) || (s.meterR >= 0 && Clip.signal(s.meterR, now))
             p.style = Paint.Style.FILL
-            p.color = if (sig) C.GREEN else C.SURFACE2
+            p.color = if (sig) C.METER_GREEN else C.SURFACE2
             c.drawRoundRect(rect, dpf(12f), dpf(12f), p)
             if (Clip.on(s.meterL, now) || (s.meterR >= 0 && Clip.on(s.meterR, now))) {
                 p.style = Paint.Style.STROKE
@@ -690,7 +709,7 @@ class LineCheckView(ctx: Context) : View(ctx) {
             }
             p.textSize = minOf(ch * 0.11f, dpf(11f))
             p.color = if (sig) C.INK else C.TICK
-            c.drawText(if (sig) "SEÑAL" else "SIN SEÑAL", x + cw / 2f, y + ch * 0.88f, p)
+            c.drawText(if (sig) T("SEÑAL") else T("SIN SEÑAL"), x + cw / 2f, y + ch * 0.88f, p)
         }
     }
 }
@@ -721,7 +740,7 @@ class WifiView(ctx: Context) : View(ctx) {
         val c = if (b < 0f) C.TICK else {
             hsv[0] = 120f * (1f - b) // 120° verde → 60° amarillo → 0° rojo
             hsv[1] = 0.78f
-            hsv[2] = 0.92f
+            hsv[2] = if (C.light) 0.72f else 0.92f
             Color.HSVToColor(hsv)
         }
         if (c != light) {

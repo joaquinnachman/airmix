@@ -71,6 +71,29 @@ object Routing {
         return c
     }
 
+    /** En tablet, las filas cortas van de a dos por renglón (si no, media pantalla quedaba vacía). */
+    private class TwoCols(private val ctx: Context, private val root: LinearLayout, private val on: Boolean) {
+        private var line: LinearLayout? = null
+        fun add(r: View) {
+            if (!on) {
+                root.addView(r, lp(MATCH, WRAP).m(b = ctx.dp(6)))
+                return
+            }
+            val cur = line
+            if (cur == null) {
+                val l = ctx.row()
+                l.addView(r, lp(0, WRAP, 1f))
+                l.addView(View(ctx), lp(0, 1, 1f)) // lugar del segundo
+                root.addView(l, lp(MATCH, WRAP).m(b = ctx.dp(6)))
+                line = l
+            } else {
+                cur.removeViewAt(1)
+                cur.addView(r, lp(0, WRAP, 1f))
+                line = null
+            }
+        }
+    }
+
     /** Fila: rótulo de la tira (con su nombre en vivo) + controles. */
     private fun Context.stripRow(s: Strip): LinearLayout {
         val r = row()
@@ -87,6 +110,7 @@ object Routing {
 
         // --- entradas
         val inCard = box(body, "ENTRADAS", if (usb) "Qué entra a cada canal: la entrada física (con su preamp) o un retorno USB de la compu." else "Qué entrada física entra a cada canal (GAIN y 48V siguen a la entrada).")
+        val two = TwoCols(this, inCard, on = !usb && !Layout.compact)
         for (s in stripsOfKind(Kind.CH)) {
             val r = stripRow(s)
             r.addView(selector("ENTRADA", s.sourceAddr, sourceOptions()), lp(dp(190), dp(52)).m(l = dp(8)))
@@ -94,7 +118,7 @@ object Routing {
                 r.addView(toggle("USB", "${s.prefix}/preamp/rtnsw", color = C.SENDS, sp = 16f), lp(dp(84), dp(52)).m(l = dp(10)))
                 r.addView(selector("RETORNO USB", "${s.prefix}/config/rtnsrc", (1..18).map { "USB ${Fmt.two(it)}" }), lp(dp(190), dp(52)).m(l = dp(10)))
             }
-            inCard.addView(r, lp(MATCH, WRAP).m(b = dp(6)))
+            two.add(r)
         }
 
         // --- salidas principales
@@ -149,10 +173,11 @@ object Routing {
             blocks.addView(r, lp(MATCH, WRAP).m(b = dp(6)))
         }
         val inCard = box(body, "FUENTE DE CADA CANAL")
+        val two = TwoCols(this, inCard, on = !Layout.compact)
         for (s in stripsOfKind(Kind.CH)) {
             val r = stripRow(s)
             r.addView(selector("FUENTE", s.sourceAddr, sourceOptions()), lp(dp(200), dp(52)).m(l = dp(8)))
-            inCard.addView(r, lp(MATCH, WRAP).m(b = dp(6)))
+            two.add(r)
         }
     }
 }

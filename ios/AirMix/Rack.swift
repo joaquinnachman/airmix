@@ -109,15 +109,18 @@ struct RackKnob: View {
     let spec: Spec
     var accent = C.accent
     var look: FxLook? = nil
+    /// Rótulo cuando no hay look (RETORNO): el color de la cara del equipo, así se lee en todas.
+    var labelColor = RackColors.tick
     @ObservedObject var p: Param
     @State private var start: Float?
     @State private var lastTap = Date.distantPast
     @State private var lastSent = -1
 
-    init(_ spec: Spec, accent: Color = C.accent, look: FxLook? = nil) {
+    init(_ spec: Spec, accent: Color = C.accent, look: FxLook? = nil, labelColor: Color = RackColors.tick) {
         self.spec = spec
         self.accent = accent
         self.look = look
+        self.labelColor = labelColor
         _p = ObservedObject(wrappedValue: Store.shared.param(spec.addr))
     }
 
@@ -139,7 +142,7 @@ struct RackKnob: View {
         let pos = self.pos
         let text = spec.steps > 1 ? spec.fmt((pos * Float(spec.steps - 1)).rounded()) : spec.fmt(pos)
         VStack(spacing: 2) {
-            Text(L(spec.label)).font(bf(10)).foregroundColor(look?.label ?? C.dim).lineLimit(1).minimumScaleFactor(0.6)
+            Text(L(spec.label)).font(bf(10)).foregroundColor(look?.label ?? labelColor).lineLimit(1).minimumScaleFactor(0.6)
             Canvas { ctx, size in
                 let c = CGPoint(x: size.width / 2, y: size.height / 2)
                 let r = min(size.width, size.height) / 2 - 2
@@ -286,11 +289,11 @@ struct RackUnit: View {
                 .id(abbr ?? "?")
             }
             if let r = rtn {
-                RackKnob(Spec(label: "RETORNO", addr: "\(r)/mix/fader", def: 0.75) { Fmt.faderDb($0) + " dB" }, accent: C.sends).frame(width: kw)
+                RackKnob(Spec(label: "RETORNO", addr: "\(r)/mix/fader", def: 0.75) { Fmt.faderDb($0) + " dB" }, accent: Color(hex: 0x4CC9F0), labelColor: lk.label).frame(width: kw)
                 ParamToggle("MUTE", addr: "\(r)/mix/on", invert: true, color: C.mute, style: .mute, size: small ? 12 : 15)
                     .frame(width: small ? 64 : 78, height: small ? 38 : 46)
             } else {
-                Text(L("INSERT")).font(bf(14)).foregroundColor(C.dim).frame(width: kw)
+                Text(L("INSERT")).font(bf(14)).foregroundColor(lk.label).frame(width: kw)
             }
         }
         .padding(.vertical, 8)

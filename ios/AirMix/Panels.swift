@@ -9,19 +9,22 @@ struct StripView: View {
     var tour = false
     /// La tira maestra de la derecha (MAIN LR, o el bus / FX en SENDS ON FADER y en MÚSICO): recuadro fino de su color.
     var framed = false
+    /// El canal cuyo detalle está abierto (o el último que se abrió): fondo suave de su color de la consola.
+    var open = false
     let onOpen: (Strip) -> Void
     @ObservedObject private var busColor: Param
     /// Color propio de la tira (solo un bus enmarcado: el recuadro toma el color de ese bus).
     @ObservedObject private var ownColor: Param
 
-    init(strip: Strip, target: SendTarget, compact: Bool = false, tour: Bool = false, framed: Bool = false, onOpen: @escaping (Strip) -> Void) {
+    init(strip: Strip, target: SendTarget, compact: Bool = false, tour: Bool = false, framed: Bool = false, open: Bool = false, onOpen: @escaping (Strip) -> Void) {
         self.strip = strip
         self.target = target
         self.compact = compact
         self.tour = tour
         self.framed = framed
+        self.open = open
         self.onOpen = onOpen
-        _ownColor = ObservedObject(wrappedValue: framed && strip.kind == .bus ? Store.shared.param(strip.colorAddr) : Param("-"))
+        _ownColor = ObservedObject(wrappedValue: (framed && strip.kind == .bus) || open ? Store.shared.param(strip.colorAddr) : Param("-"))
         // En "sends on fader" a un bus, el fader y los dB toman el color del bus.
         _busColor = ObservedObject(wrappedValue: target.bus > 0 ? Store.shared.param(Strip(kind: .bus, idx: target.bus).colorAddr) : Param("-"))
     }
@@ -51,7 +54,8 @@ struct StripView: View {
             if let pan = strip.panAddr, !mus {
                 PanView(addr: pan).frame(height: k ? 18 : 26)
             } else {
-                Color.clear.frame(height: k ? 4 : 26)
+                // Sin paneo: mismo lugar, así los faders quedan a la par del MAIN.
+                Color.clear.frame(height: k ? (mus ? 4 : 18) : 26)
             }
             HStack(spacing: 2) {
                 if !mus {
@@ -73,6 +77,8 @@ struct StripView: View {
                     .frame(maxWidth: .infinity, alignment: .trailing)
                     .frame(height: k ? 11 : 16)
                     .padding(.horizontal, k ? 3 : 6)
+            } else {
+                Color.clear.frame(height: k ? 11 : 16) // DCA: sin medidor, pero a la misma altura que el MAIN
             }
             HStack(spacing: 2) {
                 // MAIN LR: el fader se protege de roces (hay que mantenerlo apretado ~0,6 s para moverlo).
@@ -110,6 +116,10 @@ struct StripView: View {
             RoundedRectangle(cornerRadius: 6)
                 .fill(C.stripMaster)
                 .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(c.opacity(0.65), lineWidth: 1.5))
+        } else if open {
+            let c = min(max(ownColor.int ?? 0, 0), 15) % 8
+            RoundedRectangle(cornerRadius: 6).fill(C.strip)
+                .overlay(RoundedRectangle(cornerRadius: 6).fill(c == 0 ? C.text.opacity(0.13) : C.scribble[c].opacity(C.isLight ? 0.30 : 0.24)))
         } else {
             C.strip
         }
@@ -194,6 +204,8 @@ struct ConfigPanel: View {
     @FocusState private var editing: Bool
 
     @ObservedObject var srcP: Param
+    @Environment(\.verticalSizeClass) private var vsc
+    private var small: Bool { vsc == .compact }
 
     init(strip: Strip) {
         self.strip = strip
@@ -232,23 +244,23 @@ struct ConfigPanel: View {
                         .submitLabel(.done)
                         .onSubmit { commitName() }
                         .padding(.horizontal, 14)
-                        .frame(width: 260, height: 50)
+                        .frame(width: small ? 180 : 260, height: 50)
                         .background(RoundedRectangle(cornerRadius: 10).fill(C.bg))
                         .overlay(RoundedRectangle(cornerRadius: 10).stroke(C.line))
                     Pill(text: okText, active: okText == "✓", activeColor: C.green, size: 17) { commitName() }
-                        .frame(width: 80, height: 50)
-                    Spacer()
-                    ParamToggle("MUTE", addr: strip.onAddr, invert: true, color: C.mute, style: .mute, size: 17).frame(width: 110, height: 50)
-                    ParamToggle("SOLO", addr: strip.soloAddr, color: C.solo, size: 17).frame(width: 110, height: 50)
+                        .frame(width: small ? 56 : 80, height: 50)
+                    Spacer(minLength: 0)
+                    ParamToggle("MUTE", addr: strip.onAddr, invert: true, color: C.mute, style: .mute, size: 17).frame(width: small ? 84 : 110, height: 50)
+                    ParamToggle("SOLO", addr: strip.soloAddr, color: C.solo, size: 17).frame(width: small ? 84 : 110, height: 50)
                 }
                 // LINK STEREO: une el canal con su par (1-2, 3-4…). En MEZCLA el par pasa a ser una sola tira.
                 if strip.kind == .ch {
                     let odd = strip.idx % 2 == 1 ? strip.idx : strip.idx - 1
                     if odd + 1 <= c.channels {
                         HStack(spacing: 14) {
-                            ParamToggle("LINK STEREO  \(odd)-\(odd + 1)", addr: chLinkAddr(odd), color: C.sends, size: 15).frame(width: 230, height: 46)
+                            ParamToggle("LINK STEREO  \(odd)-\(odd + 1)", addr: chLinkAddr(odd), color: C.sends, size: 15).frame(width: small ? 180 : 230, height: 46)
                             Text(L("Une los dos canales: fader, mute y EQ van juntos y en MEZCLA se ven como una sola tira."))
-                                .font(bf(12)).foregroundColor(C.dim).lineLimit(2).frame(maxWidth: 320, alignment: .leading)
+                                .font(bf(12)).foregroundColor(C.dim).lineLimit(small ? 3 : 2).frame(width: small ? 250 : 320, alignment: .leading)
                         }
                         .padding(.top, 4)
                     }
@@ -357,14 +369,14 @@ struct ColorSwatch: View {
     let selected: Bool
     let action: () -> Void
     var body: some View {
-        let base = C.scribble[index % 8]
+        let base = C.scribbleText(index)
         let filled = index < 8
         Button(action: action) {
             ZStack {
-                RoundedRectangle(cornerRadius: 8).fill(filled ? base : Color.clear)
-                RoundedRectangle(cornerRadius: 8).stroke(filled ? Color.clear : (index == 8 ? C.dim : base), lineWidth: 1.5)
+                RoundedRectangle(cornerRadius: 8).fill(filled ? C.scribbleFill(index) : Color.clear)
+                RoundedRectangle(cornerRadius: 8).stroke(filled ? (C.isLight && index == 7 ? C.line : Color.clear) : (index == 8 ? C.dim : base), lineWidth: 1.5)
                 if selected {
-                    Text("✓").font(bf(16)).foregroundColor(filled ? ([0, 1, 4, 5].contains(index) ? .white : C.ink) : (index == 8 ? C.text : base))
+                    Text("✓").font(bf(16)).foregroundColor(filled ? C.scribbleInk(index) : (index == 8 ? C.text : base))
                 }
             }
             .frame(width: 52, height: 38)
@@ -385,7 +397,7 @@ struct GainInfo: View {
     var body: some View {
         let bad = timedOut && p.value == nil
         Text(bad ? "Preamp: \(ha) · la consola no responde" : "Preamp: \(ha)")
-            .font(bf(11)).foregroundColor(bad ? C.solo : C.dim)
+            .font(bf(11)).foregroundColor(bad ? C.yellow : C.dim)
             .onAppear { DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) { timedOut = true } }
     }
 }
@@ -767,7 +779,7 @@ struct EffectsListView: View {
                             fxSelected = n
                         } label: {
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(L("FX \(n)")).font(bf(13)).foregroundColor(sel == n ? C.ink : C.accent)
+                                Text(L("FX \(n)")).font(bf(13)).foregroundColor(sel == n ? C.on(C.accent) : C.accent)
                                 FxTypeLabel(n: n).colorMultiply(sel == n ? C.ink : .white)
                             }
                             .padding(.horizontal, 14)
@@ -929,8 +941,10 @@ private struct StripSendColumn: View {
         let addr = strip.sendAddr(target) ?? ""
         let c = target.bus > 0 ? BusColor.of(color.int ?? 0) : Sector.of(.fxsend)
         VStack(spacing: 2) {
-            SendTargetName(target: target).font(bf(small ? 11 : 13)).foregroundColor(c)
-                .lineLimit(1).minimumScaleFactor(0.5).padding(.horizontal, 2)
+            // Los FX en dos renglones ("FX1" / "Hall Reverb"): en uno solo no se leía.
+            SendTargetName(target: target, twoLines: true).font(bf(target.fx > 0 ? (small ? 10 : 12) : (small ? 11 : 13))).foregroundColor(c)
+                .multilineTextAlignment(.center).lineLimit(target.fx > 0 ? 2 : 1).minimumScaleFactor(0.6).padding(.horizontal, 2)
+                .frame(height: small ? 26 : 32)
             DbLabel(addr: addr, color: c).frame(height: small ? 14 : 18)
             FaderView(addr: addr, fill: c)
         }

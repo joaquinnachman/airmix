@@ -20,8 +20,9 @@ import android.widget.Toast
  * Tira de canal (igual en HOME y en el detalle). En celular se compacta para que el fader tenga recorrido.
  * framed: la tira maestra de la derecha (MAIN LR, o el bus / FX en SENDS ON FADER y en MÚSICO) lleva un
  * recuadro fino de su color para distinguirla de los canales.
+ * open: el canal cuyo detalle está abierto (o el último que se abrió): fondo suave de su color de la consola.
  */
-fun Context.stripView(s: Strip, target: SendTarget, framed: Boolean = false, onOpen: (Strip) -> Unit): View {
+fun Context.stripView(s: Strip, target: SendTarget, framed: Boolean = false, open: Boolean = false, onOpen: (Strip) -> Unit): View {
     val col = col()
     if (framed) {
         // Borde de 1,5 dp por dentro (no le quita ancho al fader ni al MUTE) y fondo apenas más claro.
@@ -32,6 +33,12 @@ fun Context.stripView(s: Strip, target: SendTarget, framed: Boolean = false, onO
         frame.setStroke(w, frameColor(Sector.of(s.kind)))
         col.background = frame
         if (s.kind == Kind.BUS) col.bind(s.colorAddr) { v -> frame.setStroke(w, frameColor(BusColor.of(v.asI()))) }
+    } else if (open) {
+        val bg = android.graphics.drawable.GradientDrawable()
+        bg.cornerRadius = dp(6).toFloat()
+        bg.setColor(openColor(0))
+        col.background = bg
+        col.bind(s.colorAddr) { v -> bg.setColor(openColor(v.asI())) }
     } else {
         col.setBackgroundColor(C.STRIP)
     }
@@ -60,7 +67,7 @@ fun Context.stripView(s: Strip, target: SendTarget, framed: Boolean = false, onO
 
     val pan = s.panAddr
     if (pan != null && !mus) col.addView(PanView(this, pan), lp(MATCH, dp(sz(30, 18))))
-    else col.addView(View(this), lp(MATCH, dp(sz(30, 6))))
+    else col.addView(View(this), lp(MATCH, dp(sz(30, if (mus) 6 else 18)))) // sin paneo: mismo lugar, así los faders quedan a la par
 
     val sendAddr = s.sendAddr(target)
     val faderAddr = sendAddr ?: s.faderAddr
@@ -81,7 +88,7 @@ fun Context.stripView(s: Strip, target: SendTarget, framed: Boolean = false, onO
     if (s.meterL >= 0) {
         val pk = PeakView(this, s.meterL, s.meterR, sz(12f, 9f))
         col.addView(pk, lp(MATCH, dp(sz(16, 11))).m(l = dp(sz(8, 3)), r = dp(sz(8, 3))))
-    }
+    } else col.addView(View(this), lp(MATCH, dp(sz(16, 11)))) // DCA: sin medidor, pero a la misma altura que el MAIN
 
     val faderRow = row()
     val fader = FaderView(this)
@@ -127,6 +134,12 @@ fun Context.stripView(s: Strip, target: SendTarget, framed: Boolean = false, onO
 
 /** Color del recuadro de la tira maestra: el del sector o bus, apenas apagado para que se note sin gritar. */
 private fun frameColor(c: Int): Int = (c and 0x00FFFFFF) or (0xA6 shl 24)
+
+/** Fondo de la tira del canal abierto: su color de la consola, suave (sin color: gris). La escala y los dB se siguen leyendo. */
+private fun openColor(idx: Int): Int {
+    val c = idx.coerceIn(0, 15) % 8
+    return if (c == 0) C.mix(C.STRIP, C.TEXT, 0.13f) else C.mix(C.STRIP, SCRIBBLE_COLORS[c], if (C.light) 0.30f else 0.24f)
+}
 
 /** Texto en una sola línea que se achica (hasta minSp) en vez de partirse cuando la tira es angosta. */
 fun android.widget.TextView.fitOneLine(minSp: Int) {
@@ -304,11 +317,11 @@ object Panels {
             } else false
         }
         ok.setOnClickListener { commit() }
-        r1.addView(name, lp(dp(260), dp(52)))
-        r1.addView(ok, lp(dp(84), dp(52)).m(l = dp(8)))
+        r1.addView(name, lp(dp(sz(260, 190)), dp(52)))
+        r1.addView(ok, lp(dp(sz(84, 60)), dp(52)).m(l = dp(8), r = dp(sz(8, 14))))
         r1.addView(View(ctx), lp(0, 1, 1f))
-        r1.addView(toggle("MUTE", s.onAddr, BtnStyle.MUTE, invert = true, color = C.MUTE, sp = 18f), lp(dp(120), dp(52)))
-        r1.addView(toggle("SOLO", s.soloAddr, color = C.SOLO, sp = 18f), lp(dp(120), dp(52)).m(l = dp(12)))
+        r1.addView(toggle("MUTE", s.onAddr, BtnStyle.MUTE, invert = true, color = C.MUTE, sp = 18f), lp(dp(sz(120, 92)), dp(52)))
+        r1.addView(toggle("SOLO", s.soloAddr, color = C.SOLO, sp = 18f), lp(dp(sz(120, 92)), dp(52)).m(l = dp(sz(12, 8))))
         idCard.addView(r1)
 
         // LINK STEREO: une el canal con su par (1-2, 3-4…). En MEZCLA el par pasa a ser una sola tira.
@@ -317,10 +330,10 @@ object Panels {
             if (odd + 1 <= App.console.channels) {
                 val lr = row()
                 val link = toggle("LINK STEREO  ${odd}-${odd + 1}", chLinkAddr(odd), color = C.SENDS, sp = 16f)
-                lr.addView(link, lp(dp(240), dp(48)))
+                lr.addView(link, lp(dp(sz(240, 190)), dp(48)))
                 lr.addView(
                     label("Une los dos canales: fader, mute y EQ van juntos y en MEZCLA se ven como una sola tira.", 13f, C.TEXT_DIM, Gravity.START or Gravity.CENTER_VERTICAL).also { it.maxLines = 2 },
-                    lp(0, dp(48), 1f).m(l = dp(14))
+                    (if (Layout.compact) lp(dp(270), dp(48)) else lp(0, dp(48), 1f)).m(l = dp(14))
                 )
                 idCard.addView(lr, lp(MATCH, WRAP).m(t = dp(12)))
             }
@@ -339,9 +352,9 @@ object Panels {
                 sw.isClickable = true
                 sw.setOnClickListener { App.store.set(s.colorAddr, ci) }
                 swatches.add(sw)
-                r.addView(sw, lp(dp(54), dp(40)).m(r = dp(8), b = dp(8)))
+                r.addView(sw, lp(dp(54), dp(40)).m(r = dp(8)))
             }
-            idCard.addView(r)
+            idCard.addView(r, lp(MATCH, WRAP).m(b = dp(8)))
         }
         idCard.bind(s.colorAddr) { v ->
             val cur = v.asI()
@@ -394,7 +407,7 @@ object Panels {
                 gainInfo.postDelayed({
                     if (shownHa == ha && App.store.get("$ha/gain") == null) {
                         gainInfo.text = T("Preamp: $ha · la consola no responde")
-                        gainInfo.setTextColor(C.SOLO)
+                        gainInfo.setTextColor(C.YELLOW)
                     }
                 }, 2500)
             }
@@ -621,7 +634,7 @@ object Panels {
         }
         val rst = Btn(ctx, "RESET", BtnStyle.OUTLINE, 15f)
         rst.setOnClickListener {
-            AlertDialog.Builder(ctx, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+            AlertDialog.Builder(ctx, C.DIALOG)
                 .setMessage(T("¿Poner el EQ plano? Todas las bandas vuelven a 0 dB con su tipo, frecuencia y Q de fábrica."))
                 .setPositiveButton(T("Resetear")) { _, _ -> EqDefaults.reset(p, bands) }
                 .setNegativeButton(T("Cancelar"), null)
@@ -939,11 +952,17 @@ fun Context.stripSendsPanel(s: Strip): View {
         c.setPadding(dp(3), dp(4), dp(3), dp(4))
         val color = if (t.fx > 0) Sector.FXSEND else C.SENDS
         val name = label(t.label, sz(13f, 11f), color)
-        name.fitOneLine(7)
+        if (t.fx == 0) name.fitOneLine(7)
         name.setPadding(dp(2), 0, dp(2), 0)
-        if (t.fx > 0) name.bind("/fx/${t.fx}/type") { v -> name.text = Fx.label(t.fx, v.asI()) }
+        if (t.fx > 0) {
+            // En dos renglones ("FX1" / "Hall Reverb"): en uno solo no se leía.
+            name.maxLines = 2
+            name.ellipsize = android.text.TextUtils.TruncateAt.END
+            name.setTextSize(TypedValue.COMPLEX_UNIT_SP, sz(12f, 10f))
+            name.bind("/fx/${t.fx}/type") { v -> name.text = "FX${t.fx}\n" + Fx.typeName(t.fx, v.asI()) }
+        }
         else name.bind(t.nameAddr!!) { v -> name.text = t.display(v.toString()) }
-        c.addView(name, lp(MATCH, dp(sz(22, 18))))
+        c.addView(name, lp(MATCH, dp(sz(32, 26))))
         val db = label("", sz(12f, 10f), color)
         db.fitOneLine(7)
         c.addView(db, lp(MATCH, dp(sz(18, 14))))

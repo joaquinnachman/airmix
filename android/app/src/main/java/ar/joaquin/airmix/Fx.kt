@@ -156,13 +156,19 @@ object BusColor {
     /** Color base; si el bus no tiene color (0 / 8), el celeste de envíos. */
     fun of(colorIdx: Int): Int {
         val c = colorIdx.coerceIn(0, 15) % 8
+        return if (c == 0) C.SENDS else scribbleText(c)
+    }
+
+    /** Fondo del color de la consola (encabezados); el texto encima, con ink(). */
+    fun fill(colorIdx: Int): Int {
+        val c = colorIdx.coerceIn(0, 15) % 8
         return if (c == 0) C.SENDS else SCRIBBLE_COLORS[c]
     }
 
     /** Texto legible encima del color. */
     fun ink(colorIdx: Int): Int {
         val c = colorIdx.coerceIn(0, 15) % 8
-        return if (c == 1 || c == 4 || c == 5) android.graphics.Color.WHITE else C.INK
+        return if (c == 0) C.on(C.SENDS) else if (c == 1 || c == 4 || c == 5) android.graphics.Color.WHITE else C.INK
     }
 }
 

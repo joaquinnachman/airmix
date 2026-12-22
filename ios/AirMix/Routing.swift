@@ -68,6 +68,12 @@ struct RoutingView: View {
         .background(C.bg)
     }
 
+    /// En tablet, las filas cortas van de a dos por renglón (si no, media pantalla quedaba vacía).
+    private func columns(_ short: Bool) -> [GridItem] {
+        let one = GridItem(.flexible(minimum: small ? 380 : 100), spacing: 14, alignment: .leading)
+        return short && !small ? [one, one] : [one]
+    }
+
     private func note(_ t: String) -> some View {
         Text(t).font(bf(13)).foregroundColor(C.dim).lineLimit(2).fixedSize(horizontal: false, vertical: true)
     }
@@ -83,6 +89,7 @@ struct RoutingView: View {
         Card(title: "ENTRADAS") {
             note(usb ? "Qué entra a cada canal: la entrada física (con su preamp) o un retorno USB de la compu."
                  : "Qué entrada física entra a cada canal (GAIN y 48V siguen a la entrada).")
+            LazyVGrid(columns: columns(!usb), alignment: .leading, spacing: 10) {
             ForEach(stripsOfKind(.ch), id: \.self) { s in
                 HStack(spacing: 10) {
                     RoutingStripName(strip: s).frame(width: small ? 170 : 210, alignment: .leading)
@@ -93,6 +100,7 @@ struct RoutingView: View {
                     }
                     Spacer(minLength: 0)
                 }
+            }
             }
         }
         Card(title: "SALIDAS") {
@@ -156,11 +164,13 @@ struct RoutingView: View {
             }
         }
         Card(title: "FUENTE DE CADA CANAL") {
-            ForEach(stripsOfKind(.ch), id: \.self) { s in
-                HStack(spacing: 10) {
-                    RoutingStripName(strip: s).frame(width: small ? 170 : 210, alignment: .leading)
-                    ListSelector("FUENTE", addr: s.sourceAddr, options: sourceOptions()).frame(width: 200, height: 52)
-                    Spacer(minLength: 0)
+            LazyVGrid(columns: columns(true), alignment: .leading, spacing: 10) {
+                ForEach(stripsOfKind(.ch), id: \.self) { s in
+                    HStack(spacing: 10) {
+                        RoutingStripName(strip: s).frame(width: small ? 170 : 210, alignment: .leading)
+                        ListSelector("FUENTE", addr: s.sourceAddr, options: sourceOptions()).frame(width: 200, height: 52)
+                        Spacer(minLength: 0)
+                    }
                 }
             }
         }

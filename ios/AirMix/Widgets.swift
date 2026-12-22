@@ -60,7 +60,7 @@ struct FaderView: View {
                 }
                 let hw = small ? min(15, size.width * 0.22) : min(24, size.width * 0.3)
                 ctx.fill(Path(roundedRect: CGRect(x: cx - hw, y: y - capH / 2 + 3, width: hw * 2, height: capH), cornerRadius: 7), with: .color(.black.opacity(0.35)))
-                ctx.fill(Path(roundedRect: CGRect(x: cx - hw, y: y - capH / 2, width: hw * 2, height: capH), cornerRadius: 7), with: .color(dragging ? .white : C.cap))
+                ctx.fill(Path(roundedRect: CGRect(x: cx - hw, y: y - capH / 2, width: hw * 2, height: capH), cornerRadius: 7), with: .color(dragging ? C.capDrag : C.cap))
                 ctx.fill(Path(roundedRect: CGRect(x: cx - hw, y: y, width: hw * 2, height: capH / 2), cornerRadius: 7), with: .color(C.capShade))
                 ctx.fill(Path(CGRect(x: cx - hw + 6, y: y - 1.5, width: hw * 2 - 12, height: 3)), with: .color(fill))
             }
@@ -73,7 +73,7 @@ struct FaderView: View {
                     let above = y - capH / 2 - 9
                     ZStack(alignment: .leading) {
                         Capsule().fill(C.meterBg)
-                        Capsule().fill(Color.white).frame(width: hw * 2 * holdProgress)
+                        Capsule().fill(C.text).frame(width: hw * 2 * holdProgress)
                     }
                     .frame(width: hw * 2, height: 5)
                     .offset(x: cx - hw, y: above >= 0 ? above : y + capH / 2 + 4)
@@ -350,19 +350,19 @@ enum MeterDraw {
     static func peak(_ ctx: GraphicsContext, _ r: CGRect, _ db: Float) {
         if db <= -60 { return }
         let y = r.maxY - CGFloat(min(max((db + 60) / 60, 0), 1)) * r.height
-        let c = db >= -3 ? C.red : db >= -12 ? C.yellow : C.green
+        let c = db >= -3 ? C.meterRed : db >= -12 ? C.meterYellow : C.meterGreen
         ctx.fill(Path(CGRect(x: r.minX, y: max(r.minY, y - 1.5), width: r.width, height: 3)), with: .color(c))
     }
     static func bar(_ ctx: GraphicsContext, _ r: CGRect, _ db: Float, clip: Bool = false) {
-        if clip { ctx.fill(Path(CGRect(x: r.minX, y: r.minY, width: r.width, height: max(r.height * 0.07, 4))), with: .color(C.red)) }
+        if clip { ctx.fill(Path(CGRect(x: r.minX, y: r.minY, width: r.width, height: max(r.height * 0.07, 4))), with: .color(C.meterRed)) }
         if db <= -60 { return }
         let h = r.height
         let yv = r.maxY - CGFloat(min(max((db + 60) / 60, 0), 1)) * h
         let y12 = r.maxY - (48.0 / 60.0) * h
         let y3 = r.maxY - (57.0 / 60.0) * h
-        ctx.fill(Path(CGRect(x: r.minX, y: max(yv, y12), width: r.width, height: r.maxY - max(yv, y12))), with: .color(C.green))
-        if yv < y12 { ctx.fill(Path(CGRect(x: r.minX, y: max(yv, y3), width: r.width, height: y12 - max(yv, y3))), with: .color(C.yellow)) }
-        if yv < y3 { ctx.fill(Path(CGRect(x: r.minX, y: yv, width: r.width, height: y3 - yv)), with: .color(C.red)) }
+        ctx.fill(Path(CGRect(x: r.minX, y: max(yv, y12), width: r.width, height: r.maxY - max(yv, y12))), with: .color(C.meterGreen))
+        if yv < y12 { ctx.fill(Path(CGRect(x: r.minX, y: max(yv, y3), width: r.width, height: y12 - max(yv, y3))), with: .color(C.meterYellow)) }
+        if yv < y3 { ctx.fill(Path(CGRect(x: r.minX, y: yv, width: r.width, height: y3 - yv)), with: .color(C.meterRed)) }
     }
 }
 
@@ -423,12 +423,22 @@ struct AllMetersView: View {
                     ctx.fill(Path(CGRect(x: pad + scaleW - 4, y: y - 0.5, width: size.width - 2 * pad - scaleW + 4, height: 1)), with: .color(C.grid))
                     ctx.draw(Text(MeterDraw.label(d)).font(bf(10)).foregroundColor(C.meterScale), at: CGPoint(x: pad + scaleW - 7, y: y), anchor: .trailing)
                 }
+                // Los rótulos que no entran (X32, celular) se saltean para que no se encimen; la última (R) siempre va.
+                let fs: CGFloat = n > 50 ? 8 : 10
+                var free: CGFloat = -1
+                let lastStart = pad + scaleW + slot * (CGFloat(n) - 0.5) - ctx.resolve(Text(labels[n - 1]).font(bf(fs))).measure(in: size).width / 2
                 for i in 0..<n {
                     let x = pad + scaleW + slot * CGFloat(i) + (slot - bw) / 2
                     let rect = CGRect(x: x, y: pad, width: bw, height: bottom - pad)
                     ctx.fill(Path(rect), with: .color(C.meterBg))
                     MeterDraw.bar(ctx, rect, m[i], clip: Clip.on(i, now))
-                    ctx.draw(Text(labels[i]).font(bf(n > 50 ? 8 : 10)).foregroundColor(C.dim), at: CGPoint(x: x + bw / 2, y: bottom + 14))
+                    let lbl = ctx.resolve(Text(labels[i]).font(bf(fs)).foregroundColor(C.dim))
+                    let half = lbl.measure(in: size).width / 2
+                    let mid = x + bw / 2
+                    if i == n - 1 || (mid - half >= free && mid + half + 3 <= lastStart) {
+                        ctx.draw(lbl, at: CGPoint(x: mid, y: bottom + 14))
+                        free = mid + half + 3
+                    }
                 }
             }
         }
@@ -462,7 +472,7 @@ struct LineCheckView: View {
                     let rect = CGRect(x: x, y: y, width: cw, height: ch)
                     let sig = Clip.signal(s.meterL, now) || (s.meterR >= 0 && Clip.signal(s.meterR, now))
                     let shape = Path(roundedRect: rect, cornerRadius: 12)
-                    ctx.fill(shape, with: .color(sig ? C.green : C.surface2))
+                    ctx.fill(shape, with: .color(sig ? C.meterGreen : C.surface2))
                     if Clip.on(s.meterL, now) || (s.meterR >= 0 && Clip.on(s.meterR, now)) {
                         ctx.stroke(shape, with: .color(C.red), lineWidth: 4)
                     }
@@ -479,7 +489,7 @@ struct LineCheckView: View {
                     if !name.isEmpty {
                         ctx.draw(fitted(name, min(ch * 0.16, 16), sig ? C.ink : C.text), at: CGPoint(x: x + cw / 2, y: y + ch * 0.62))
                     }
-                    ctx.draw(Text(sig ? "SEÑAL" : "SIN SEÑAL").font(bf(min(ch * 0.11, 11))).foregroundColor(sig ? C.ink : C.tick), at: CGPoint(x: x + cw / 2, y: y + ch * 0.85))
+                    ctx.draw(Text(L(sig ? "SEÑAL" : "SIN SEÑAL")).font(bf(min(ch * 0.11, 11))).foregroundColor(sig ? C.ink : C.tick), at: CGPoint(x: x + cw / 2, y: y + ch * 0.85))
                 }
             }
         }
@@ -670,7 +680,7 @@ struct EqGraphView: View {
                 }
                 var clipped = ctx
                 clipped.clip(to: Path(r))
-                clipped.stroke(path, with: .color(eqOn ? .white : C.tick), lineWidth: 2.5)
+                clipped.stroke(path, with: .color(eqOn ? C.text : C.tick), lineWidth: 2.5)
                 // puntos
                 for b in (hpf ? 0 : 1)...bands {
                     let d = dot(b, r)
@@ -678,7 +688,7 @@ struct EqGraphView: View {
                     ctx.fill(Path(ellipseIn: CGRect(x: d.x - rad, y: d.y - rad, width: rad * 2, height: rad * 2)),
                              with: .color(EqGraphView.dotColors[b % EqGraphView.dotColors.count].opacity(b == selected ? 0.92 : 0.66)))
                     if b == selected {
-                        ctx.stroke(Path(ellipseIn: CGRect(x: d.x - rad, y: d.y - rad, width: rad * 2, height: rad * 2)), with: .color(.white), lineWidth: 2)
+                        ctx.stroke(Path(ellipseIn: CGRect(x: d.x - rad, y: d.y - rad, width: rad * 2, height: rad * 2)), with: .color(C.text), lineWidth: 2)
                     }
                 }
             }
@@ -772,7 +782,7 @@ struct DynGraphView: View {
                 if k == 0 { path.move(to: CGPoint(x: px, y: py)) } else { path.addLine(to: CGPoint(x: px, y: py)) }
             }
             let on = Store.shared.int("\(base)/on", def: 0) != 0
-            ctx.stroke(path, with: .color(on ? .white : C.tick), lineWidth: 3)
+            ctx.stroke(path, with: .color(on ? C.text : C.tick), lineWidth: 3)
         }
     }
 }
@@ -791,7 +801,7 @@ struct WifiQualityView: View {
     static func color(_ rtt: Float) -> Color {
         let b = badness(rtt)
         if b < 0 { return C.tick }
-        return Color(hue: Double(120 * (1 - b)) / 360, saturation: 0.78, brightness: 0.92) // verde → amarillo → rojo
+        return Color(hue: Double(120 * (1 - b)) / 360, saturation: 0.78, brightness: C.isLight ? 0.72 : 0.92) // verde → amarillo → rojo
     }
 
     var body: some View {

@@ -103,7 +103,7 @@ object Updater {
     private fun offer(act: Activity, r: Release) {
         val ver = Regex("""AirMix\s+([0-9.]+)""").find(r.title)?.groupValues?.get(1) ?: "build ${r.build}"
         val notes = r.notes.lines().firstOrNull { it.isNotBlank() }?.take(300).orEmpty()
-        AlertDialog.Builder(act, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+        AlertDialog.Builder(act, C.DIALOG)
             .setTitle(T("Hay una versión nueva de AirMix ($ver)"))
             .setMessage((if (notes.isNotEmpty()) T("$notes\n\n") else "") + T("Se baja de GitHub y se instala encima: no se pierde nada."))
             .setPositiveButton(T("ACTUALIZAR")) { _, _ -> if (r.apkUrl != null) download(act, r) else openPage(act, r.page) }
@@ -118,7 +118,7 @@ object Updater {
     fun apkFile(ctx: Context): File = File(File(ctx.cacheDir, "updates").also { it.mkdirs() }, "AirMix.apk")
 
     private fun download(act: Activity, r: Release) {
-        val dlg = AlertDialog.Builder(act, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+        val dlg = AlertDialog.Builder(act, C.DIALOG)
             .setTitle(T("Bajando AirMix…"))
             .setMessage("0 %")
             .setCancelable(false)
