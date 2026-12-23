@@ -500,7 +500,7 @@ class MainActivity : Activity() {
         // pestañas (entre el logo y el candado). Un toque la saca (arriba sigue diciendo SIN CONEXIÓN).
         frame.addView(lostBanner, FrameLayout.LayoutParams(MATCH, dp(sz(56, 46)), Gravity.TOP).also {
             it.topMargin = dp(sz(60, 0))
-            it.leftMargin = dp(sz(116, 146))
+            it.leftMargin = dp(sz(116, 138))
             it.rightMargin = dp(sz(0, 246))
         })
         // Envíos de una tira (mantener apretado el nombre): panel encima de todo; tocar afuera lo cierra.

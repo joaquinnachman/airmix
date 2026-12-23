@@ -572,6 +572,7 @@ struct EqGraphView: View {
     var detector: FeedbackDetector?
     @StateObject private var group: ParamGroup
     @State private var dragBand = -1
+    @Environment(\.verticalSizeClass) private var vsc
 
     private static let gridHz: [Float] = [20, 40, 60, 80, 100, 200, 300, 400, 500, 600, 800, 1000, 2000, 3000, 4000, 5000, 6000, 8000, 10000, 20000]
     private static let gridLbl = ["20", "40", "60", "80", "100", "200", "300", "400", "500", "600", "800", "1k", "2k", "3k", "4k", "5k", "6k", "8k", "10k", "20k"]
@@ -642,10 +643,17 @@ struct EqGraphView: View {
                         }
                     }
                 }
+                // Los números que no entran (celular) se saltean para que no se encimen.
+                var free: CGFloat = 0
                 for (k, hz) in EqGraphView.gridHz.enumerated() {
                     let x = xHz(hz)
                     ctx.fill(Path(CGRect(x: x, y: r.minY, width: 1, height: r.height)), with: .color(C.grid))
-                    ctx.draw(Text(EqGraphView.gridLbl[k]).font(bf(10)).foregroundColor(C.dim), at: CGPoint(x: x, y: r.maxY + 14))
+                    let lbl = ctx.resolve(Text(EqGraphView.gridLbl[k]).font(bf(10)).foregroundColor(C.dim))
+                    let half = lbl.measure(in: CGSize(width: 100, height: 40)).width / 2
+                    if x - half >= free {
+                        ctx.draw(lbl, at: CGPoint(x: x, y: r.maxY + 14))
+                        free = x + half + 4
+                    }
                 }
                 for db in stride(from: -15, through: 15, by: 5) {
                     let y = yDb(Float(db))
@@ -684,7 +692,7 @@ struct EqGraphView: View {
                 // puntos
                 for b in (hpf ? 0 : 1)...bands {
                     let d = dot(b, r)
-                    let rad: CGFloat = b == selected ? 19 : 15
+                    let rad: CGFloat = vsc == .compact ? (b == selected ? 14 : 11) : (b == selected ? 19 : 15)
                     ctx.fill(Path(ellipseIn: CGRect(x: d.x - rad, y: d.y - rad, width: rad * 2, height: rad * 2)),
                              with: .color(EqGraphView.dotColors[b % EqGraphView.dotColors.count].opacity(b == selected ? 0.92 : 0.66)))
                     if b == selected {

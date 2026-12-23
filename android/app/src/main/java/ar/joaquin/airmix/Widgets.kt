@@ -751,7 +751,7 @@ class WifiView(ctx: Context) : View(ctx) {
 
     override fun onDraw(c: Canvas) {
         val h = height.toFloat()
-        val s = minOf(h * 0.62f, width * 0.6f)
+        val s = minOf(h * 0.55f, width * 0.5f) // la luz no toca el loguito
         val cx = s / 2f + dpf(2f)
         val by = h / 2f + s * 0.42f
         // Loguito de wifi: tres arcos + punto.

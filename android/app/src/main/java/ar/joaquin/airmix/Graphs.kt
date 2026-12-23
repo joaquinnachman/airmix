@@ -282,7 +282,15 @@ class EqGraphView(
         paint.textSize = dpf(11f)
         paint.color = C.TEXT_DIM
         paint.textAlign = Paint.Align.CENTER
-        for (i in gridHz.indices) c.drawText(gridLbl[i], xHz(gridHz[i]), gt + gh + dpf(17f), paint)
+        // Los números que no entran (celular) se saltean para que no se encimen.
+        var free = 0f
+        for (i in gridHz.indices) {
+            val x = xHz(gridHz[i])
+            val half = paint.measureText(gridLbl[i]) / 2f
+            if (x - half < free) continue
+            c.drawText(gridLbl[i], x, gt + gh + dpf(17f), paint)
+            free = x + half + dpf(4f)
+        }
         paint.textAlign = Paint.Align.RIGHT
         db = -15
         while (db <= 15) {
@@ -317,13 +325,13 @@ class EqGraphView(
             paint.style = Paint.Style.FILL
             paint.color = dotColors[b % dotColors.size]
             paint.alpha = if (b == selected) 235 else 170
-            c.drawCircle(dx, dy, dpf(if (b == selected) 19f else 15f), paint)
+            c.drawCircle(dx, dy, dpf(if (Layout.compact) (if (b == selected) 14f else 11f) else if (b == selected) 19f else 15f), paint)
             paint.alpha = 255
             if (b == selected) {
                 paint.style = Paint.Style.STROKE
                 paint.strokeWidth = dpf(2f)
                 paint.color = C.TEXT
-                c.drawCircle(dx, dy, dpf(19f), paint)
+                c.drawCircle(dx, dy, dpf(if (Layout.compact) 14f else 19f), paint)
             }
         }
     }

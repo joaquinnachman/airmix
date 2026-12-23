@@ -1057,7 +1057,7 @@ struct ScenesView: View {
     @State private var showAbout = false
     @State private var pickLang = false
     /// ⇄ RUTEO abierto (las capturas de CI lo abren con debugScreen "ruteo…").
-    @State private var routing = UserDefaults.standard.string(forKey: "debugScreen")?.hasPrefix("ruteo") == true
+    @State private var routing = UserDefaults.standard.string(forKey: "debugScreen")?.contains("ruteo") == true
 
     private var phantomWarning: String {
         guard let p = pending else { return "" }

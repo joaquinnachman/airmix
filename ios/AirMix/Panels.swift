@@ -39,7 +39,7 @@ struct StripView: View {
         VStack(spacing: k ? 2 : 6) {
             // Celular: el rótulo "CH 01" no ocupa una fila propia; va chiquito en la fila del S y los dB.
             if !k {
-                Text(strip.title).font(bf(11)).foregroundColor(Sector.of(strip.kind)).lineLimit(1).minimumScaleFactor(0.7).padding(.top, 4)
+                Text(strip.title).font(bf(11)).foregroundColor(open && !framed ? C.text : Sector.of(strip.kind)).lineLimit(1).minimumScaleFactor(0.7).padding(.top, 4)
                     .contentShape(Rectangle())
                     .onLongPressGesture(minimumDuration: 0.5) { if !mus { StripSends.shared.show(strip) } }
             }
@@ -62,7 +62,7 @@ struct StripView: View {
                     ParamToggle("S", addr: strip.soloAddr, color: C.solo, style: .small, size: k ? 11 : 14).frame(width: k ? 24 : 34, height: k ? 22 : 28)
                 }
                 if k && strip.kind != .lr {
-                    Text(strip.title).font(bf(9)).foregroundColor(Sector.of(strip.kind)).lineLimit(1).minimumScaleFactor(0.6)
+                    Text(strip.title).font(bf(9)).foregroundColor(open && !framed ? C.text : Sector.of(strip.kind)).lineLimit(1).minimumScaleFactor(0.6)
                         .frame(maxWidth: .infinity)
                 } else {
                     Spacer(minLength: 0)
@@ -186,7 +186,7 @@ struct DetailPanel: View {
         case .gate: ScrollView(axes) { GatePanel(prefix: strip.prefix).padding(16) }
         case .dyn: ScrollView(axes) { DynPanel(prefix: strip.prefix).padding(16) }
         case .eq: EqPanel(prefix: strip.prefix, bands: strip.kind == .ch ? 4 : 6, hpf: strip.kind == .ch, selIdx: strip.selIdx,
-                          rtaSrc: strip.rtaSource, rtaTitle: strip.title).padding(16)
+                          rtaSrc: strip.rtaSource, rtaTitle: strip.title).padding(vsc == .compact ? 8 : 16)
         case .sends: SendsPanel(strip: strip).padding(12)
         }
     }
@@ -612,16 +612,18 @@ struct EqPanel: View {
 
     var body: some View {
         let names = bands == 4 ? ["LOW", "LO MID", "HI MID", "HIGH"] : ["LOW", "LOW 2", "LO MID", "HI MID", "HIGH 2", "HIGH"]
-        VStack(spacing: vsc == .compact ? 4 : 10) {
+        // Celular: botones y perillas más chicos, para que el gráfico tenga alto de verdad.
+        let k = vsc == .compact
+        VStack(spacing: k ? 4 : 10) {
             ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 6) {
-                OnOff(addr: "\(prefix)/eq/on").frame(width: 110, height: 44)
-                Spacer().frame(width: 12)
+            HStack(spacing: k ? 3 : 6) {
+                OnOff(addr: "\(prefix)/eq/on", size: k ? 12 : 17).frame(width: k ? 64 : 110, height: k ? 32 : 44)
+                Spacer().frame(width: k ? 2 : 12)
                 if hpf {
-                    Pill(text: "LOW CUT", active: selected == 0, style: .tab, size: 14) { selected = 0 }.frame(width: 92, height: 40)
+                    Pill(text: "LOW CUT", active: selected == 0, style: .tab, size: k ? 11 : 14) { selected = 0 }.frame(width: k ? 60 : 92, height: k ? 32 : 40)
                 }
                 ForEach(1...bands, id: \.self) { i in
-                    Pill(text: names[i - 1], active: selected == i, style: .tab, size: 14) { selected = i }.frame(width: 84, height: 40)
+                    Pill(text: names[i - 1], active: selected == i, style: .tab, size: k ? 11 : 14) { selected = i }.frame(width: k ? 52 : 84, height: k ? 32 : 40)
                 }
                 Spacer()
                 // Acople detectado en el RTA: se sugiere un corte angosto (se aplica solo si lo tocás).
@@ -630,22 +632,23 @@ struct EqPanel: View {
                         let b = EqPanel.cutFeedback(prefix, bands: bands, hz: detector.hz)
                         if b < 0 { cutMsg = "No hay una banda libre para el corte: liberá una (ganancia en 0 dB)." }
                         else { selected = b; cutMsg = "Corte en \(Fmt.hz(detector.hz)) (banda \(names[b - 1])). Si sigue, tocá de nuevo para cortar más." }
-                    }.frame(width: 190, height: 40)
+                    }.frame(width: k ? 130 : 190, height: k ? 32 : 40)
                 }
-                Pill(text: "RTA", active: rta, activeColor: C.sends, style: .outline, size: 14) {
+                Pill(text: "RTA", active: rta, activeColor: C.sends, style: .outline, size: k ? 11 : 14) {
                     rta.toggle()
                     eqRtaOn = rta
                     Core.shared.client.setRta(rta)
                     if !rta { detector.clear() }
-                }.frame(width: 64, height: 40)
+                }.frame(width: k ? 42 : 64, height: k ? 32 : 40)
                 // De qué es el espectro (X Air: la app pone la fuente del RTA en esta tira).
-                if rtaSrc != nil {
+                // En celular no entra: la tira de la izquierda ya dice qué canal es.
+                if rtaSrc != nil && !k {
                     Text(L("RTA: \(rtaTitle)")).font(bf(13)).foregroundColor(C.sends).lineLimit(1).frame(width: 110)
                 }
-                Pill(text: "RESET", style: .outline, size: 14) { confirmReset = true }.frame(width: 80, height: 40)
+                Pill(text: "RESET", style: .outline, size: k ? 11 : 14) { confirmReset = true }.frame(width: k ? 50 : 80, height: k ? 32 : 40)
             }
             }
-            .frame(height: 46)
+            .frame(height: k ? 34 : 46)
             EqGraphView(prefix: prefix, bands: bands, hpf: hpf, selected: $selected, rtaOn: rta, detector: detector)
                 .overlay(alignment: .bottom) {
                     if let m = cutMsg {
@@ -656,13 +659,13 @@ struct EqPanel: View {
                     }
                 }
             ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 16) {
+            HStack(spacing: k ? 2 : 16) {
                 if selected == 0 {
                     ParamToggle("LOW CUT", addr: "\(prefix)/preamp/hpon", size: 16).frame(width: 120, height: 48)
                     KnobView(Spec(label: "FREQ", addr: "\(prefix)/preamp/hpf", def: 0) { Fmt.hz(Fmt.log(20, 400, $0)) })
                 } else {
                     let e = "\(prefix)/eq/\(selected)"
-                    ListSelector("TIPO", addr: "\(e)/type", options: eqTypes).frame(width: 130, height: 52)
+                    ListSelector("TIPO", addr: "\(e)/type", options: eqTypes).frame(width: k ? 100 : 130, height: k ? 46 : 52)
                     KnobView(Spec(label: "FREQ", addr: "\(e)/f", def: 0.5) { Fmt.hz(Fmt.log(20, 20000, $0)) })
                     KnobView(Spec(label: "GAIN", addr: "\(e)/g", def: 0.5, bipolar: true) { Fmt.db(Fmt.lin(-15, 15, $0)) })
                     KnobView(Spec(label: "Q", addr: "\(e)/q", def: 0.5) { Fmt.num(Fmt.log(10, 0.3, $0)) })
@@ -670,9 +673,9 @@ struct EqPanel: View {
             }
             .id(selected)
             .padding(.horizontal, 14)
-            .frame(height: 90)
+            .frame(height: k ? 60 : 90)
             }
-            .frame(height: 90)
+            .frame(height: k ? 60 : 90)
             .background(RoundedRectangle(cornerRadius: 14).fill(C.surface))
         }
         // El RTA de la consola muestra el canal seleccionado: lo seleccionamos y pedimos el RTA mientras el EQ esté a la vista.

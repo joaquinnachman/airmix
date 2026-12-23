@@ -369,10 +369,14 @@ struct ParamToggle: View {
 /// ON/OFF para gate/dyn/eq.
 struct OnOff: View {
     @ObservedObject var p: Param
-    init(addr: String) { _p = ObservedObject(wrappedValue: Store.shared.param(addr)) }
+    var size: CGFloat = 17
+    init(addr: String, size: CGFloat = 17) {
+        self.size = size
+        _p = ObservedObject(wrappedValue: Store.shared.param(addr))
+    }
     var body: some View {
         let on = (p.int ?? 0) != 0
-        Pill(text: on ? "● ON" : "○ OFF", active: on, size: 17) {
+        Pill(text: on ? "● ON" : "○ OFF", active: on, size: size) {
             Store.shared.set(p.address, .i(on ? 0 : 1))
         }
     }

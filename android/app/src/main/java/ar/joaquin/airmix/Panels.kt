@@ -47,7 +47,7 @@ fun Context.stripView(s: Strip, target: SendTarget, framed: Boolean = false, ope
     val mus = Mode.musician
 
     // Celular: el rótulo "CH 01" no ocupa una fila propia; va chiquito en la fila del S y los dB.
-    val title = label(s.title, sz(12f, 9f), Sector.of(s.kind))
+    val title = label(s.title, sz(12f, 9f), if (open && !framed) C.TEXT else Sector.of(s.kind))
     if (!k) col.addView(title, lp(MATCH, dp(24)).m(t = dp(6)))
 
     val name = label(s.title, sz(15f, 12f))
@@ -82,7 +82,7 @@ fun Context.stripView(s: Strip, target: SendTarget, framed: Boolean = false, ope
     }
     val dbText = label("", sz(14f, 10f), if (sendAddr != null) C.SENDS else C.TEXT, Gravity.END or Gravity.CENTER_VERTICAL)
     dbText.fitOneLine(7)
-    info.addView(dbText, lp(0, dp(sz(32, 22)), 1f))
+    info.addView(dbText, lp(0, dp(sz(32, 22)), 1f).m(l = dp(2)))
     col.addView(info, lp(MATCH, dp(sz(40, 24))))
     // dB de pico de lo que está sonando (el medidor verde), abajo del dB del fader.
     if (s.meterL >= 0) {
@@ -495,7 +495,7 @@ object Panels {
         val top = row()
         top.addView(onOff("$b/on"), lp(dp(120), dp(52)))
         top.addView(selector("TIPO", "$b/mode", DYN_MODES), lp(dp(160), dp(52)).m(l = dp(14)))
-        top.addView(View(ctx), lp(0, 1, 1f))
+        top.addView(View(ctx), lp(dp(sz(0, 10)), 1, 1f))
         top.addView(choice("$b/auto", listOf("MANUAL", "AUTO")))
         top.addView(choice("$b/env", listOf("LIN", "LOG")), lp(WRAP, WRAP).m(l = dp(10)))
         top.addView(choice("$b/det", listOf("PEAK", "RMS")), lp(WRAP, WRAP).m(l = dp(10)))
@@ -551,7 +551,8 @@ object Panels {
 
     private fun eq(ctx: Context, p: String, bands: Int, hpf: Boolean, sel: Int, rtaSrc: Int? = null, rtaTitle: String = ""): View = with(ctx) {
         val root = col()
-        root.setPadding(dp(20), dp(14), dp(20), dp(12))
+        // Celular: botones y perillas más chicos, para que el gráfico tenga alto de verdad.
+        root.setPadding(dp(sz(20, 8)), dp(sz(14, 5)), dp(sz(20, 8)), dp(sz(12, 5)))
 
         val graph = EqGraphView(ctx, p, bands, hpf)
         val names = if (bands == 4) listOf("LOW", "LO MID", "HI MID", "HIGH")
@@ -559,7 +560,7 @@ object Panels {
         val bandBtns = HashMap<Int, Btn>()
         val bottom = row()
         bottom.background = rounded(C.SURFACE, 14)
-        bottom.setPadding(dp(16), 0, dp(16), 0)
+        bottom.setPadding(dp(sz(16, 8)), 0, dp(sz(16, 8)), 0)
 
         val select: (Int) -> Unit = { band ->
             graph.selected = band
@@ -567,36 +568,36 @@ object Panels {
             for ((k, btn) in bandBtns) btn.active = k == band
             bottom.removeAllViews()
             if (band == 0) {
-                bottom.addView(toggle("LOW CUT", "$p/preamp/hpon", sp = 17f), lp(dp(130), dp(50)))
-                bottom.addView(knob(Spec("FREQ", "$p/preamp/hpf", def = 0f) { Fmt.hz(Fmt.log(20f, 400f, it)) }), lp(dp(220), dp(80)).m(l = dp(24)))
+                bottom.addView(toggle("LOW CUT", "$p/preamp/hpon", sp = sz(17f, 13f)), lp(dp(sz(130, 96)), dp(sz(50, 40))))
+                bottom.addView(knob(Spec("FREQ", "$p/preamp/hpf", def = 0f) { Fmt.hz(Fmt.log(20f, 400f, it)) }), lp(dp(sz(220, 150)), dp(sz(80, 58))).m(l = dp(sz(24, 14))))
             } else {
                 val e = "$p/eq/$band"
-                bottom.addView(selector("TIPO", "$e/type", EQ_TYPES), lp(dp(140), dp(54)))
-                bottom.addView(knob(Spec("FREQ", "$e/f", def = 0.5f) { Fmt.hz(Fmt.log(20f, 20000f, it)) }), lp(dp(210), dp(80)).m(l = dp(20)))
-                bottom.addView(knob(Spec("GAIN", "$e/g", def = 0.5f, bipolar = true) { Fmt.db(Fmt.lin(-15f, 15f, it)) }))
-                bottom.addView(knob(Spec("Q", "$e/q", def = 0.5f) { Fmt.num(Fmt.log(10f, 0.3f, it)) }))
+                bottom.addView(selector("TIPO", "$e/type", EQ_TYPES), lp(dp(sz(140, 104)), dp(sz(54, 46))))
+                bottom.addView(knob(Spec("FREQ", "$e/f", def = 0.5f) { Fmt.hz(Fmt.log(20f, 20000f, it)) }), lp(dp(sz(210, 146)), dp(sz(80, 58))).m(l = dp(sz(20, 12))))
+                bottom.addView(knob(Spec("GAIN", "$e/g", def = 0.5f, bipolar = true) { Fmt.db(Fmt.lin(-15f, 15f, it)) }), lp(dp(sz(190, 140)), dp(sz(80, 58))))
+                bottom.addView(knob(Spec("Q", "$e/q", def = 0.5f) { Fmt.num(Fmt.log(10f, 0.3f, it)) }), lp(dp(sz(190, 110)), dp(sz(80, 58))))
             }
         }
         graph.onSelect = { select(it) }
 
         val top = row()
-        top.addView(onOff("$p/eq/on"), lp(dp(120), dp(46)))
-        top.addView(View(ctx), lp(dp(20), 1))
+        top.addView(onOff("$p/eq/on").also { if (Layout.compact) it.textSize = 13f }, lp(dp(sz(120, 74)), dp(sz(46, 32))))
+        top.addView(View(ctx), lp(dp(sz(20, 6)), 1))
         if (hpf) {
-            val b = Btn(ctx, "LOW CUT", BtnStyle.TAB, 16f)
+            val b = Btn(ctx, "LOW CUT", BtnStyle.TAB, sz(16f, 12f))
             b.setOnClickListener { select(0) }
             bandBtns[0] = b
-            top.addView(b, lp(dp(100), dp(42)).m(r = dp(6)))
+            top.addView(b, lp(dp(sz(100, 62)), dp(sz(42, 32))).m(r = dp(sz(6, 2))))
         }
         for (i in 1..bands) {
-            val b = Btn(ctx, names[i - 1], BtnStyle.TAB, 16f)
+            val b = Btn(ctx, names[i - 1], BtnStyle.TAB, sz(16f, 12f))
             b.setOnClickListener { select(i) }
             bandBtns[i] = b
-            top.addView(b, lp(dp(92), dp(42)).m(r = dp(6)))
+            top.addView(b, lp(dp(sz(92, 56)), dp(sz(42, 32))).m(r = dp(sz(6, 2))))
         }
         top.addView(View(ctx), lp(0, 1, 1f))
         // Acople detectado en el RTA: se sugiere un corte angosto en esa frecuencia (se aplica solo si lo tocás).
-        val fb = Btn(ctx, "", BtnStyle.LIGHT, 14f)
+        val fb = Btn(ctx, "", BtnStyle.LIGHT, sz(14f, 12f))
         fb.activeColor = C.RED
         fb.active = true
         fb.maxLines = 1
@@ -616,8 +617,8 @@ object Panels {
                 Toast.makeText(ctx, T("Corte en ${Fmt.hz(fbHz)} (banda ${names[band - 1]}). Si sigue, tocá de nuevo para cortar más."), Toast.LENGTH_SHORT).show()
             }
         }
-        top.addView(fb, lp(dp(190), dp(42)).m(r = dp(6)))
-        val rta = Btn(ctx, "RTA", BtnStyle.OUTLINE, 15f)
+        top.addView(fb, lp(dp(sz(190, 130)), dp(sz(42, 32))).m(r = dp(sz(6, 4))))
+        val rta = Btn(ctx, "RTA", BtnStyle.OUTLINE, sz(15f, 12f))
         rta.activeColor = C.SENDS
         rta.active = rtaOn
         graph.rtaOn = rtaOn
@@ -627,12 +628,13 @@ object Panels {
             graph.rtaOn = rtaOn
             App.client?.setRta(rtaOn)
         }
-        top.addView(rta, lp(dp(72), dp(42)).m(r = dp(6)))
+        top.addView(rta, lp(dp(sz(72, 46)), dp(sz(42, 32))).m(l = dp(sz(0, 6)), r = dp(sz(6, 4))))
         // De qué es el espectro (X Air: la app pone la fuente del RTA en esta tira).
-        if (rtaSrc != null) {
+        // En celular no entra: la tira de la izquierda ya dice qué canal es.
+        if (rtaSrc != null && !Layout.compact) {
             top.addView(label("RTA: $rtaTitle", 13f, C.SENDS, Gravity.CENTER).also { it.maxLines = 1 }, lp(dp(110), dp(42)).m(r = dp(6)))
         }
-        val rst = Btn(ctx, "RESET", BtnStyle.OUTLINE, 15f)
+        val rst = Btn(ctx, "RESET", BtnStyle.OUTLINE, sz(15f, 12f))
         rst.setOnClickListener {
             AlertDialog.Builder(ctx, C.DIALOG)
                 .setMessage(T("¿Poner el EQ plano? Todas las bandas vuelven a 0 dB con su tipo, frecuencia y Q de fábrica."))
@@ -640,10 +642,10 @@ object Panels {
                 .setNegativeButton(T("Cancelar"), null)
                 .show()
         }
-        top.addView(rst, lp(dp(90), dp(42)))
+        top.addView(rst, lp(dp(sz(90, 56)), dp(sz(42, 32))))
         root.addView(hwrap(top))
         root.addView(graph, lp(MATCH, 0, 1f).m(t = dp(sz(10, 4)), b = dp(sz(10, 4))))
-        root.addView(hwrap(bottom), lp(MATCH, dp(sz(96, 80))))
+        root.addView(hwrap(bottom), lp(MATCH, dp(sz(96, 60))))
         select(1)
         // El RTA de la consola muestra el canal seleccionado: lo seleccionamos y pedimos el RTA mientras el EQ esté a la vista.
         root.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {

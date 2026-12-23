@@ -427,7 +427,9 @@ struct RoomView: View {
                         }
                     }
                     step(title: "2 · SALIDA A PROBAR") {
-                        HStack(spacing: 4) {
+                        // De a 5 por renglón si hay muchos (con los 16 buses de una X32 en uno solo no se leía nada).
+                        let cols = core.console.buses > 6 ? 5 : core.console.buses + 1
+                        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 4), count: cols), spacing: 4) {
                             ForEach(0...core.console.buses, id: \.self) { bus in
                                 OutChip(bus: bus, small: small)
                             }

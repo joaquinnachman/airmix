@@ -81,7 +81,10 @@ object RoomScreen {
         c2.setPadding(dp(sz(14, 10)), dp(sz(12, 8)), dp(sz(14, 10)), dp(sz(12, 8)))
         c2.addView(sectionTitle("2 · SALIDA A PROBAR"), lp(MATCH, dp(sz(22, 18))))
         val outs = ArrayList<Btn>()
-        val outRow = row()
+        // De a 5 por renglón si hay muchos (con los 16 buses de una X32 en uno solo no se leía nada).
+        val perRow = if (App.console.buses > 6) 5 else App.console.buses + 1
+        val outRows = col()
+        var outRow = row()
         for (bus in 0..App.console.buses) {
             val b = Btn(ctx, if (bus == 0) "MAIN" else "BUS $bus", BtnStyle.LIGHT, sz(13f, 11f))
             b.activeColor = if (bus == 0) Sector.of(Kind.LR) else C.SENDS
@@ -95,9 +98,14 @@ object RoomScreen {
                 for (k in outs.indices) outs[k].active = k == bus
             }
             outs.add(b)
+            if (bus % perRow == 0) {
+                outRow = row()
+                outRows.addView(outRow, lp(MATCH, WRAP).m(t = if (bus == 0) 0 else dp(4)))
+            }
             outRow.addView(b, lp(0, dp(sz(40, 32)), 1f).m(r = dp(4)))
         }
-        c2.addView(outRow, lp(MATCH, WRAP).m(t = dp(4)))
+        for (k in 0 until (perRow - (App.console.buses + 1) % perRow) % perRow) outRow.addView(View(ctx), lp(0, 1, 1f).m(r = dp(4)))
+        c2.addView(outRows, lp(MATCH, WRAP).m(t = dp(4)))
         left.addView(c2, lp(MATCH, WRAP).m(t = dp(sz(8, 6))))
 
         // 3 · ruido rosa
