@@ -575,6 +575,8 @@ struct EqGraphView: View {
     @Environment(\.verticalSizeClass) private var vsc
 
     private static let gridHz: [Float] = [20, 40, 60, 80, 100, 200, 300, 400, 500, 600, 800, 1000, 2000, 3000, 4000, 5000, 6000, 8000, 10000, 20000]
+    /// En celular solo estas.
+    private static let gridKey: Set<Float> = [20, 40, 100, 200, 400, 1000, 2000, 4000, 10000, 20000]
     private static let gridLbl = ["20", "40", "60", "80", "100", "200", "300", "400", "500", "600", "800", "1k", "2k", "3k", "4k", "5k", "6k", "8k", "10k", "20k"]
     private static let dotColors: [Color] = [Color(hex: 0x2F6FD6), Color(hex: 0x1AA6A6), Color(hex: 0xC9B81E), Color(hex: 0xB01EB5), Color(hex: 0xD6731E), Color(hex: 0x3FB64A), Color(hex: 0xD63A3A)]
 
@@ -650,7 +652,7 @@ struct EqGraphView: View {
                     ctx.fill(Path(CGRect(x: x, y: r.minY, width: 1, height: r.height)), with: .color(C.grid))
                     let lbl = ctx.resolve(Text(EqGraphView.gridLbl[k]).font(bf(10)).foregroundColor(C.dim))
                     let half = lbl.measure(in: CGSize(width: 100, height: 40)).width / 2
-                    if x - half >= free {
+                    if x - half >= free && (vsc != .compact || EqGraphView.gridKey.contains(hz)) {
                         ctx.draw(lbl, at: CGPoint(x: x, y: r.maxY + 14))
                         free = x + half + 4
                     }

@@ -28,11 +28,7 @@ Todo va en Android e iOS a la vez. Lo de "Próxima versión" se implementa en la
 
 ## Próxima versión
 
-1. **Canal abierto resaltado y tema claro / oscuro** (Joaquín, 22/12/2026: "5. DALE"; idea vista en Mixing Station 3.3.0 y MX-MIX 3.0).
-   - **Canal resaltado:** la tira del canal cuyo detalle está abierto (y el último abierto, al volver a MEZCLA) se pinta con su propio color de la consola, suave, de fondo. Que no se confunda con el recuadro del MAIN LR ni con el color de SENDS ON FADER, y que se lean la escala, los dB y el nombre.
-   - **Tema:** OSCURO (el de hoy, por defecto) y CLARO, para shows de día al sol. Se elige en ESCENAS, al lado de 🌐, y queda guardado en el dispositivo. Cambia sin cortar la conexión, igual que el idioma.
-   - En claro, revisar contraste de: colores de sector, medidores y su escala verde, faders, EQ/RTA, rack de EFECTOS, tutorial/novedades y pantalla de inicio.
-   - Android e iOS, tablet y celular; capturas en CI del tema claro (mezcla, eq, efectos, inicio).
+(Vacía por ahora.)
 
 ## Futuro
 - **Clave de firma fuera del repo público: antes de publicar en Play Store** o de repartir la app a mucha más gente (Joaquín, 21/12/2026).
@@ -54,6 +50,13 @@ Todo va en Android e iOS a la vez. Lo de "Próxima versión" se implementa en la
   - subir a mano ese canal al MAIN, y bajarlo y desenchufar al terminar;
   - en SALA, destildar ese canal de la lista de micrófonos (se tilda solo si tiene señal);
   - tablet en no molestar: cualquier sonido suyo sale por las cajas.
+
+## Para probar en la XR12 (0.6.5)
+- **Canal abierto:** abrir un canal, VOLVER: la tira queda pintada suave con su color de la consola. Con las flechas ‹ › pasa a ser el nuevo. Ver que se lean la escala, los dB y el nombre.
+- **Tema claro:** ESCENAS → "☾ OSCURO" → pasa a "☀ CLARO" sin cortar la conexión y queda guardado al cerrar la app. Probarlo al sol: faders, medidores, EQ con RTA y EFECTOS (el rack sigue oscuro a propósito).
+- **Franja de corte:** apagar el wifi un momento: la franja roja no tapa el reloj, los nombres ni los faders; un toque la saca.
+- **Celular:** en el detalle entran todas las pestañas, 📋 y las flechas; EQ entero en pantalla; FAVS se ve en el riel.
+- **A confirmar:** los tonos del tema claro (tabla `C` en Ui.kt / `Palette` en Theme.swift) y la fuerza del color del canal abierto (24 % en oscuro, 30 % en claro: `openColor` en Panels.kt / `stripBackground` en Panels.swift).
 
 ## Para probar en la XR12 (0.6.4)
 - **Escala de los medidores:** al lado de cada medidor, números verdes en dBFS (tablet: 0, -6, -12, -20, -30, -40; celular: 0, -12, -30). Con el MAIN sonando, comparar con el ▲ pico: tienen que coincidir. En el celular, que no se encime con la escala del fader ni con el ▲.
@@ -98,6 +101,18 @@ Todo va en Android e iOS a la vez. Lo de "Próxima versión" se implementa en la
 - **GR:** con un compresor trabajando, la barrita amarilla al lado del gráfico tiene que bajar; con el gate, la verde. Dirección usada: X Air `/meters/6` (39 valores: 16 gate, 16 comp, 6 bus, main).
 - **AUX OUT:** en CONFIG de BUS 1 y 2, que "SALE" y "DESDE" muestren lo mismo que X-Air Edit (Routing → Aux Out). Direcciones: `/routing/aux/01..02/src` y `/pos` (Parameters.txt fw 1.14).
 - **Presets:** guardar el EQ/comp de la voz como preset y cargarlo en otro canal; guardar una reverb ajustada y cargarla en otro FX.
+
+## Hecho en 0.6.5 (22/12/2026, pedido de Joaquín: "Lo otro de aspecto hacelo, y revisate todo el aspecto de la app")
+- **Canal abierto (o último abierto) resaltado** con su color de la consola (stripView `open` / StripView `open`).
+- **Tema OSCURO / CLARO** en ESCENAS (C.light / Theme.shared): cambia en el lugar, como el idioma. Tutorial, rack de EFECTOS y reloj gigante quedan oscuros a propósito.
+- **Repaso del aspecto:**
+  - franja de corte: ya no tapa reloj, nombres ni faders, y se saca con un toque;
+  - celular: riel con las 8 capas de la XR12, cabecera del detalle sin desplazar, CONFIG con MUTE/SOLO a la vista, EQ entero con gráfico más alto;
+  - iPhone: el botón ✎ NOTAS había quedado con ancho 0, vuelve a verse; panel de NOTAS a todo el ancho;
+  - MEDIDORES y EQ: rótulos que no entran se saltean; faders de DCA a la altura del MAIN;
+  - escala del fader más legible (TICK); FX en dos renglones en el panel de envíos; estrella de FAVS visible con el botón prendido; colores de CONFIG sin el borde cortado (Android);
+  - RUTEO en dos columnas en tablet; salidas de SALA en varios renglones en X32.
+- Capturas nuevas en CI: canal abierto, eq y todas las pantallas en claro.
 
 ## Hecho en 0.6.4 (15/12/2026, "compilá" de Joaquín)
 - **Medidores con escala propia en dBFS** (MeterDraw.scale + MeterView(scaleW) / MeterView(scaleW:compact:)): marcas verdes (C.METER_SCALE / C.meterScale #4F9E78) a la derecha de la barra, alineadas con MeterDraw.bar (-60 abajo, 0 arriba). Tablet 0/-6/-12/-20/-30/-40, celular 0/-12/-30. Textos fijos, sin asignaciones. MEDIDORES (AllMetersView) con escala a la izquierda y líneas tenues.

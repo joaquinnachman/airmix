@@ -142,6 +142,8 @@ class EqGraphView(
         20f, 40f, 60f, 80f, 100f, 200f, 300f, 400f, 500f, 600f, 800f, 1000f,
         2000f, 3000f, 4000f, 5000f, 6000f, 8000f, 10000f, 20000f
     )
+    /** En celular solo estas: 20, 40, 100, 200, 400, 1k, 2k, 4k, 10k, 20k. */
+    private val gridKey = BooleanArray(gridHz.size) { gridHz[it] in listOf(20f, 40f, 100f, 200f, 400f, 1000f, 2000f, 4000f, 10000f, 20000f) }
     private val gridLbl = arrayOf(
         "20", "40", "60", "80", "100", "200", "300", "400", "500", "600", "800", "1k",
         "2k", "3k", "4k", "5k", "6k", "8k", "10k", "20k"
@@ -287,6 +289,7 @@ class EqGraphView(
         for (i in gridHz.indices) {
             val x = xHz(gridHz[i])
             val half = paint.measureText(gridLbl[i]) / 2f
+            if (Layout.compact && !gridKey[i]) continue
             if (x - half < free) continue
             c.drawText(gridLbl[i], x, gt + gh + dpf(17f), paint)
             free = x + half + dpf(4f)

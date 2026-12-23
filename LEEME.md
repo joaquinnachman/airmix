@@ -6,10 +6,11 @@
 - **Repaso del aspecto:**
   - la franja de "SE CORTÓ LA CONEXIÓN" ya no tapa el reloj, los nombres ni los faders, y se saca con un toque;
   - celular: entran todas las capas (también FAVS) y todas las pestañas del detalle con 📋 y las flechas; MUTE y SOLO a la vista en CONFIG;
+  - celular: el EQ entra entero (bandas, RTA, RESET y perillas) y el gráfico es más alto;
   - iPhone: volvió el botón de NOTAS (✎), que había quedado sin lugar, y las NOTAS ocupan todo el panel;
   - MEDIDORES: los rótulos de abajo ya no se enciman; los faders de los DCA quedan a la misma altura que el MAIN;
   - los números de la escala del fader se leen mejor; los envíos a FX dicen el nombre del efecto en dos renglones;
-  - RUTEO en tablet va en dos columnas.
+  - RUTEO en tablet va en dos columnas, y en SALA las salidas de una X32 se leen (varios renglones).
 
 ## Novedades 0.6.4
 - **Medidores con su propia escala en dBFS:** al lado de cada medidor, marcas en verde (0, -6, -12, -20, -30, -40; en celular 0, -12, -30). La escala gris del lado del fader es la del fader, no la del medidor. También en MEDIDORES.
