@@ -666,9 +666,9 @@ struct EqPanel: View {
                 } else {
                     let e = "\(prefix)/eq/\(selected)"
                     ListSelector("TIPO", addr: "\(e)/type", options: eqTypes).frame(width: k ? 100 : 130, height: k ? 46 : 52)
-                    KnobView(Spec(label: "FREQ", addr: "\(e)/f", def: 0.5) { Fmt.hz(Fmt.log(20, 20000, $0)) })
-                    KnobView(Spec(label: "GAIN", addr: "\(e)/g", def: 0.5, bipolar: true) { Fmt.db(Fmt.lin(-15, 15, $0)) })
-                    KnobView(Spec(label: "Q", addr: "\(e)/q", def: 0.5) { Fmt.num(Fmt.log(10, 0.3, $0)) })
+                    KnobView(Spec(label: "FREQ", addr: "\(e)/f", def: 0.5) { Fmt.hz(Fmt.log(20, 20000, $0)) }).frame(width: k ? 148 : 176, alignment: .leading)
+                    KnobView(Spec(label: "GAIN", addr: "\(e)/g", def: 0.5, bipolar: true) { Fmt.db(Fmt.lin(-15, 15, $0)) }).frame(width: k ? 148 : 176, alignment: .leading)
+                    KnobView(Spec(label: "Q", addr: "\(e)/q", def: 0.5) { Fmt.num(Fmt.log(10, 0.3, $0)) }).frame(width: k ? 108 : 176, alignment: .leading)
                 }
             }
             .id(selected)
