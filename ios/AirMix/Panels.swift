@@ -59,7 +59,7 @@ struct StripView: View {
             }
             HStack(spacing: 2) {
                 if !mus {
-                    ParamToggle("S", addr: strip.soloAddr, color: C.solo, style: .small, size: k ? 11 : 14).frame(width: k ? 24 : 34, height: k ? 22 : 28)
+                    ParamToggle("S", addr: strip.soloAddr, color: C.solo, style: .small, size: k ? 11 : 14).frame(minWidth: 24, maxWidth: k ? 24 : 34).frame(height: k ? 22 : 28)
                 }
                 if k && strip.kind != .lr {
                     Text(strip.title).font(bf(9)).foregroundColor(open && !framed ? C.text : Sector.of(strip.kind)).lineLimit(1).minimumScaleFactor(0.6)
@@ -67,7 +67,7 @@ struct StripView: View {
                 } else {
                     Spacer(minLength: 0)
                 }
-                DbLabel(addr: faderAddr, color: send != nil ? sendColor : C.text)
+                DbLabel(addr: faderAddr, color: send != nil ? sendColor : C.text).layoutPriority(1)
             }
             .padding(.horizontal, k ? 3 : 6)
             .tourAnchor(tour ? "mix.fader" : "")

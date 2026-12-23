@@ -104,7 +104,7 @@ struct ContentView: View {
                     // sobre las pestañas (entre el logo y el candado). Un toque la saca (arriba sigue diciendo SIN CONEXIÓN).
                     .onTapGesture { if !locked { core.lost = false } }
                     .padding(.top, small ? 0 : 58)
-                    .padding(.leading, small ? 118 : 120)
+                    .padding(.leading, small ? 134 : 120)
                     .padding(.trailing, small ? 208 : 0)
             }
             // Envíos de una tira (mantener apretado el nombre): panel encima de todo; tocar afuera lo cierra.
@@ -222,7 +222,7 @@ struct ContentView: View {
             Spacer().frame(width: small ? 2 : 18)
             ForEach(Tab.allCases.filter { !mus || $0 == .mix }, id: \.self) { t in
                 Pill(text: t.rawValue, active: tab == t, style: .tab, size: small ? 11 : 15) { tab = t }
-                    .frame(width: small ? 68 : 112, height: small ? 32 : 38)
+                    .frame(minWidth: small ? 50 : 90, maxWidth: small ? 74 : 112).frame(height: small ? 32 : 38)
                     .allowsHitTesting(!locked)
                     .tourAnchor("mix.tabs")
             }
@@ -744,6 +744,7 @@ struct SectionTab: View {
     let action: () -> Void
     @ObservedObject var on: Param
     let hasOn: Bool
+    @Environment(\.verticalSizeClass) private var vsc
 
     init(strip: Strip, section: Section, active: Bool, action: @escaping () -> Void) {
         self.section = section
@@ -762,7 +763,7 @@ struct SectionTab: View {
 
     var body: some View {
         let lit = hasOn && (on.int ?? 0) != 0
-        Pill(text: (lit ? "● " : "") + section.rawValue, active: active, style: .tab, size: 15, action: action)
+        Pill(text: (lit ? "● " : "") + section.rawValue, active: active, style: .tab, size: vsc == .compact ? 11 : 15, action: action)
     }
 }
 
@@ -813,9 +814,9 @@ struct NotesPanel: View {
             }
         }
         .padding(14)
-        .background(RoundedRectangle(cornerRadius: 16).fill(C.surface))
+        // La sombra va solo en el panel (puesta afuera, también la tomaban los botones y el cuadro de texto).
+        .background(RoundedRectangle(cornerRadius: 16).fill(C.surface).shadow(color: .black.opacity(C.isLight ? 0.25 : 0.5), radius: 12))
         .overlay(RoundedRectangle(cornerRadius: 16).stroke(C.line))
-        .shadow(color: .black.opacity(0.5), radius: 12)
         .confirmationDialog(L("¿Borrar todas las notas?"), isPresented: $confirmClear, titleVisibility: .visible) {
             Button(L("Borrar"), role: .destructive) { notes = "" }
         }
