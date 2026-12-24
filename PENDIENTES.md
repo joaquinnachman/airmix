@@ -22,6 +22,7 @@ Todo va en Android e iOS a la vez. Lo de "Próxima versión" se implementa en la
 - Del 01/11/2026, no elegidas: automix, PRE/POST de envíos, safes al cargar escenas, GEQ en buses/main, auriculares/solo.
 - Respaldo antes de cargar escena, mute groups, medidor grande del MAIN: propuestos el 31/10/2026, Joaquín no los eligió.
 - **MANTENER MEZCLA / GAIN sin tocar monitores** (compensar fader, envíos y umbrales al mover el GAIN): Joaquín lo descartó el 22/12/2026. No volver a proponerlo.
+- Del 24/12/2026, no elegidas ("ninguna me gusta"): canal SOLO IN-EAR (bloquear el click fuera del MAIN), botón HABLAR para talkback, DISCURSOS en TEMAS, compresor del MAIN a la vista en MEZCLA, mensajes al dúo en su tablet, tema actual compartido con MÚSICO.
 - Beta aparte con vuelta atrás: Joaquín lo descartó el 26/11/2026.
 - Del 22/11/2026, no elegidas: conexión sola a la última consola, aviso de canal con señal muteado, chequeo antes del show, comparar escena contra la consola, escenas en Google Drive, botón MUTE FX (en realidad ya existía en el riel; se queda como está), compatibilidad con Behringer Wing.
 - **Compatibilidad con otras marcas** (Soundcraft, Yamaha, Allen & Heath, etc.) ni un clon "Bis". Joaquín lo descartó el 22/10/2026: es demasiado trabajo. No volver a proponerlo.
