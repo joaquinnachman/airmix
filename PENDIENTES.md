@@ -28,7 +28,13 @@ Todo va en Android e iOS a la vez. Lo de "Próxima versión" se implementa en la
 
 ## Próxima versión
 
-(Vacía por ahora.)
+- **Flechitas para cambiar de canal en el panel de ENVÍOS** (el que se abre manteniendo apretado el nombre de una tira; Joaquín, 24/12/2026, con foto de la Tab A8):
+  - ‹ › chiquitas arriba a la derecha, en la línea del título "ENVÍOS · CH 01 · …"; pasan al canal anterior / siguiente sin cerrar el panel.
+  - Mismo orden que las flechas del detalle (un par linkeado cuenta como una sola tira).
+  - Al cambiar: se actualizan título, faders y valores, y se sueltan las suscripciones del canal anterior. El panel no se mueve de lugar, así se puede tocar la flecha varias veces seguidas.
+  - Dibujo chico, pero zona de toque cómoda (mínimo 44 dp) y que tocarla no cierre el panel.
+  - En celular, que el nombre largo se achique o se corte antes de pisar las flechas.
+  - Android (Panels.kt) e iOS (Panels.swift); capturas `envios` en tablet y celular.
 
 ## Futuro
 - **Clave de firma fuera del repo público: antes de publicar en Play Store** o de repartir la app a mucha más gente (Joaquín, 21/12/2026).
