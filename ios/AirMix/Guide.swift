@@ -29,7 +29,7 @@ final class Guide: ObservableObject {
         Step(target: "mix.main", art: "main", title: "MAIN LR", text: "El volumen general. El fader está protegido: mantenelo apretado medio segundo y recién ahí se mueve. Para mutearlo hay que mantener MUTE 2 segundos."),
         Step(target: "mix.tabs", art: "tabs", title: "PANTALLAS", text: "MEZCLA es esta. EFECTOS es el rack; MEDIDORES, todos los niveles y el LINE CHECK; SALA mide dónde puede acoplar; ESCENAS guarda y carga."),
         Step(target: "mix.derecha", art: "derecha", title: "CANDADO, WIFI Y CONEXIÓN", text: "Candado: mantenelo apretado y la pantalla no responde a toques (sigue mostrando todo). La luz del wifi va de verde a rojo según la conexión."),
-        Step(target: "mix.reloj", art: "reloj", title: "RELOJ DEL SHOW", text: "Tocalo para arrancar o pausar. Mantenelo apretado para verlo gigante y mostrárselo al dúo desde lejos."),
+        Step(target: "mix.reloj", art: "reloj", title: "RELOJ DEL SHOW", text: "Tocalo para arrancar o pausar. Mantenelo apretado para verlo gigante y mostrárselo a los músicos desde lejos."),
         Step(target: "mix.herramientas", art: "herramientas", title: "TAP, SENDS Y MUTE FX", text: "TAP marca el tempo de los delays. SENDS ON FADER convierte los faders en la mezcla de un monitor. MUTE FX (abajo a la izquierda) corta todos los efectos entre temas."),
     ])
 

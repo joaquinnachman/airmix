@@ -297,7 +297,7 @@ class StartScreen(ctx: Context) : FrameLayout(ctx) {
         // CONTROL TOTAL
         val full = modeCard(C.ACCENT, C.WARM_BG)
         full.addView(ConsoleArt(this), lp(dp(sz(190, 92)), dp(sz(100, 48))))
-        modeTexts(full, "CONTROL TOTAL", "OPERADOR · SONIDISTA · TÉCNICO", "Toda la consola: la sala, los monitores, efectos, escenas y SALA. La app de siempre.", C.ACCENT, C.WARM_SUB, C.WARM_TEXT)
+        modeTexts(full, "CONTROL TOTAL", "OPERADOR · SONIDISTA · TÉCNICO", "Toda la consola: la sala, los monitores, efectos, escenas y SALA.", C.ACCENT, C.WARM_SUB, C.WARM_TEXT)
         full.addView(View(this), lp(1, 0, 1f))
         val enter = Btn(this, "ENTRAR  →", BtnStyle.LIGHT, sz(26f, 19f))
         enter.activeColor = C.ACCENT

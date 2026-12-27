@@ -45,7 +45,7 @@ object Guide {
         Step("mix.main", "main", "MAIN LR", "El volumen general. El fader está protegido: mantenelo apretado medio segundo y recién ahí se mueve. Para mutearlo hay que mantener MUTE 2 segundos."),
         Step("mix.tabs", "tabs", "PANTALLAS", "MEZCLA es esta. EFECTOS es el rack; MEDIDORES, todos los niveles y el LINE CHECK; SALA mide dónde puede acoplar; ESCENAS guarda y carga."),
         Step("mix.derecha", "derecha", "CANDADO, WIFI Y CONEXIÓN", "Candado: mantenelo apretado y la pantalla no responde a toques (sigue mostrando todo). La luz del wifi va de verde a rojo según la conexión."),
-        Step("mix.reloj", "reloj", "RELOJ DEL SHOW", "Tocalo para arrancar o pausar. Mantenelo apretado para verlo gigante y mostrárselo al dúo desde lejos."),
+        Step("mix.reloj", "reloj", "RELOJ DEL SHOW", "Tocalo para arrancar o pausar. Mantenelo apretado para verlo gigante y mostrárselo a los músicos desde lejos."),
         Step("mix.herramientas", "herramientas", "TAP, SENDS Y MUTE FX", "TAP marca el tempo de los delays. SENDS ON FADER convierte los faders en la mezcla de un monitor. MUTE FX (abajo a la izquierda) corta todos los efectos entre temas."),
     ))
 
