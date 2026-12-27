@@ -5,12 +5,12 @@ plugins {
 
 android {
     namespace = "ar.joaquin.airmix"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "ar.joaquin.airmix"
         minSdk = 26
-        targetSdk = 35
+        targetSdk = 36
         // versionCode = número de build del CI (tag build-NN): el aviso de actualización compara contra eso.
         versionCode = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 15
         versionName = "0.6.5"

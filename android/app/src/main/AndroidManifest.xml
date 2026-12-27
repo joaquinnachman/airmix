@@ -10,8 +10,11 @@
     <!-- Solo Android 9 o anterior: guardar escenas en Descargas/AirMix. Desde Android 10 no hace falta. -->
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
 
+    <!-- enableOnBackInvokedCallback=false: con targetSdk 36, Android 16 deja de llamar a onBackPressed()
+         (VOLVER cierra envíos, tutorial y detalle; con el candado puesto no hace nada). -->
     <application
         android:allowBackup="false"
+        android:enableOnBackInvokedCallback="false"
         android:hardwareAccelerated="true"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
@@ -22,6 +25,11 @@
             android:exported="true"
             android:screenOrientation="sensorLandscape"
             android:windowSoftInputMode="adjustNothing">
+            <!-- Android 16: sin esto, en tablets se ignora el apaisado fijo y la mezcla gira a vertical.
+                 Con targetSdk 37 deja de valer: ahí hay que tener un diseño vertical. -->
+            <property
+                android:name="android.window.PROPERTY_COMPAT_ALLOW_RESTRICTED_RESIZABILITY"
+                android:value="true" />
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
