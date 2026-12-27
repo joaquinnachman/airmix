@@ -36,6 +36,23 @@ Todo va en Android e iOS a la vez. Lo de "Próxima versión" se implementa en la
   - Dibujo chico, pero zona de toque cómoda (mínimo 44 dp) y que tocarla no cierre el panel.
   - En celular, que el nombre largo se achique o se corte antes de pisar las flechas.
   - Android (Panels.kt) e iOS (Panels.swift); capturas `envios` en tablet y celular.
+- **Preparar la app para todos** (Joaquín, 27/12/2026: "Sí, dejalo en los próximos updates"). Todo en Android e iOS:
+  - **Primero: juntar la rama `android-16` a `main`.** Ya tiene Android 16 (targetSdk 36, apaisado fijo en tablets, VOLVER como siempre) y el repaso de idiomas. Es una sola publicación con el resto: no juntarla suelta.
+  - **Nombre sugerido de la escena: solo la fecha** ("27-12"), sin "GYP" (MainActivity.kt y ContentView.swift).
+  - **⚙ AJUSTES:** engranajecito arriba a la derecha, en tablet y celular, que abre un panel con: idioma, tema oscuro/claro, ⇄ RUTEO, VER TUTORIAL, VER NOVEDADES, buscar actualización y ACERCA DE.
+    - Esas opciones salen de ESCENAS (queda solo guardar, cargar y abrir).
+    - En MÚSICO no aparece RUTEO. Con el candado puesto no abre.
+    - Corregir los textos que dicen dónde están ("ESCENAS → ACERCA DE", "En ESCENAS…", "Con ? VER TUTORIAL…") y el recorrido del tutorial, en los 5 idiomas.
+    - En celular la barra de arriba está justa: que no pise pestañas, candado, wifi ni conexión.
+  - **Cortes:**
+    - EFECTOS: rótulos y valores enteros ("FEED LO CUT", "32.3 Hz", "BASS MULT"); revisar todos los efectos, no solo los de las capturas.
+    - Celular con X32: la última capa del riel (MATRIX) sale cortada; que entre o que se note que se desplaza.
+    - Elegir modo: achicar el vacío de CONTROL TOTAL.
+  - **Íconos dibujados** (vectores propios, mismo trazo, siguen el tema claro/oscuro) en lugar de los emojis: candado abierto/cerrado, copiar, estrella, notas, auriculares, idioma, sol/luna, ruteo, engranaje.
+  - **Accesibilidad:** descripción para lector de pantalla en faders (canal y dB), MUTE, SOLO, perillas, pestañas, candado, wifi y flechas; estado prendido/apagado sin depender solo del color; textos chicos más grandes donde entren; zonas de toque de 44-48 dp. Nada de asignaciones en onDraw ni en los medidores.
+  - **Idiomas:** traducir los textos nuevos y mirar capturas en inglés y alemán (los más largos) buscando cortes.
+  - **Privacidad y Términos en AJUSTES: solo si Joaquín ya aprobó el texto** (documento "AirMix: privacidad y términos").
+  - Si algo no llega a quedar bien y revisado, se publica lo terminado y lo demás queda acá.
 
 ## Futuro
 - **Clave de firma fuera del repo público: antes de publicar en Play Store** o de repartir la app a mucha más gente (Joaquín, 21/12/2026).
@@ -49,6 +66,11 @@ Todo va en Android e iOS a la vez. Lo de "Próxima versión" se implementa en la
   - MONITOREO: fuente de auriculares/monitor, DIM y MONO (en X32 también talkback y oscilador).
   - En X32/M32: ruteo de salidas (XLR OUT, AES50, CARD, Ultranet) en ⇄ RUTEO (hoy solo entradas).
   - (Mute groups ya se habían descartado el 31/10/2026.)
+
+- **Publicar para todos: lo que falta decidir o hacer Joaquín** (27/12/2026):
+  - Nombre nuevo: Teradek ya tiene "Airmix" en el App Store. Elegir y buscarlo en INPI. No renombrar hasta que él elija.
+  - Aprobar privacidad y términos.
+  - Cuenta de Google Play y 12 personas probando 14 días. Para esa versión: AAB, sin el actualizador propio ni su permiso.
 
 ## Decidido: ruido rosa de SALA por cable (21/12/2026)
 - Joaquín eligió la A: salida de auriculares de la tablet → entrada plug libre de la XR12 → MAIN LR. La app ya sirve así (el ruido sale por la salida de audio de la tablet), **no hay que programar nada**. B y C quedan descartadas.
