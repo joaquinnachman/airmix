@@ -29,28 +29,9 @@ Todo va en Android e iOS a la vez. Lo de "Próxima versión" se implementa en la
 
 ## Próxima versión
 
-- **Flechitas para cambiar de canal en el panel de ENVÍOS** (el que se abre manteniendo apretado el nombre de una tira; Joaquín, 24/12/2026, con foto de la Tab A8):
-  - ‹ › chiquitas arriba a la derecha, en la línea del título "ENVÍOS · CH 01 · …"; pasan al canal anterior / siguiente sin cerrar el panel.
-  - Mismo orden que las flechas del detalle (un par linkeado cuenta como una sola tira).
-  - Al cambiar: se actualizan título, faders y valores, y se sueltan las suscripciones del canal anterior. El panel no se mueve de lugar, así se puede tocar la flecha varias veces seguidas.
-  - Dibujo chico, pero zona de toque cómoda (mínimo 44 dp) y que tocarla no cierre el panel.
-  - En celular, que el nombre largo se achique o se corte antes de pisar las flechas.
-  - Android (Panels.kt) e iOS (Panels.swift); capturas `envios` en tablet y celular.
-- **Preparar la app para todos** (Joaquín, 27/12/2026: "Sí, dejalo en los próximos updates"). Todo en Android e iOS:
-  - **Primero: juntar la rama `android-16` a `main`.** Ya tiene Android 16 (targetSdk 36, apaisado fijo en tablets, VOLVER como siempre) y el repaso de idiomas. Es una sola publicación con el resto: no juntarla suelta.
-  - **Nombre sugerido de la escena: solo la fecha** ("27-12"), sin "GYP" (MainActivity.kt y ContentView.swift).
-  - **⚙ AJUSTES:** engranajecito arriba a la derecha, en tablet y celular, que abre un panel con: idioma, tema oscuro/claro, ⇄ RUTEO, VER TUTORIAL, VER NOVEDADES, buscar actualización y ACERCA DE.
-    - Esas opciones salen de ESCENAS (queda solo guardar, cargar y abrir).
-    - En MÚSICO no aparece RUTEO. Con el candado puesto no abre.
-    - Corregir los textos que dicen dónde están ("ESCENAS → ACERCA DE", "En ESCENAS…", "Con ? VER TUTORIAL…") y el recorrido del tutorial, en los 5 idiomas.
-    - En celular la barra de arriba está justa: que no pise pestañas, candado, wifi ni conexión.
-  - **Cortes:**
-    - EFECTOS: rótulos y valores enteros ("FEED LO CUT", "32.3 Hz", "BASS MULT"); revisar todos los efectos, no solo los de las capturas.
-    - Celular con X32: la última capa del riel (MATRIX) sale cortada; que entre o que se note que se desplaza.
-    - Elegir modo: achicar el vacío de CONTROL TOTAL.
-  - **Íconos dibujados** (vectores propios, mismo trazo, siguen el tema claro/oscuro) en lugar de los emojis: candado abierto/cerrado, copiar, estrella, notas, auriculares, idioma, sol/luna, ruteo, engranaje.
-  - **Accesibilidad:** descripción para lector de pantalla en faders (canal y dB), MUTE, SOLO, perillas, pestañas, candado, wifi y flechas; estado prendido/apagado sin depender solo del color; textos chicos más grandes donde entren; zonas de toque de 44-48 dp. Nada de asignaciones en onDraw ni en los medidores.
-  - **Idiomas:** traducir los textos nuevos y mirar capturas en inglés y alemán (los más largos) buscando cortes.
+- **Preparar la app para todos: lo que quedó de 0.6.6** (Joaquín, 27/12/2026). Todo en Android e iOS:
+  - **Accesibilidad, lo que falta:** textos chicos más grandes donde entren (escalas, rótulos de CH, "Tocá afuera para cerrar"); zonas de toque de 44-48 dp en los botones chicos que todavía no llegan (S de cada tira, ✎ de TEMAS, flechas del detalle en celular, pestañas de celular). Nada de asignaciones en onDraw ni en los medidores.
+  - **Íconos, lo que falta:** los ★ / 📋 / ✎ que quedan dentro de textos de menús y avisos (presets, pegar, editar tema).
   - **Privacidad y Términos en AJUSTES: solo si Joaquín ya aprobó el texto** (documento "AirMix: privacidad y términos").
   - Si algo no llega a quedar bien y revisado, se publica lo terminado y lo demás queda acá.
 
@@ -79,6 +60,18 @@ Todo va en Android e iOS a la vez. Lo de "Próxima versión" se implementa en la
   - subir a mano ese canal al MAIN, y bajarlo y desenchufar al terminar;
   - en SALA, destildar ese canal de la lista de micrófonos (se tilda solo si tiene señal);
   - tablet en no molestar: cualquier sonido suyo sale por las cajas.
+
+## Para probar en la XR12 (0.6.6)
+- **⚙ AJUSTES:** el engranaje arriba a la derecha (al lado del candado) abre el panel: IDIOMA, TEMA, RUTEO, VER TUTORIAL, VER NOVEDADES, BUSCAR ACTUALIZACIÓN y ACERCA DE. Tocar afuera lo cierra. Con el candado puesto no abre. En MÚSICO no aparece RUTEO. ESCENAS quedó solo con guardar, cargar y ABRIR .scn.
+- **Envíos con flechas:** mantener apretado el nombre de VOZ 1 → panel de ENVÍOS → tocar › varias veces seguidas: pasa a CH 02, CH 03… sin cerrar y sin moverse; ‹ vuelve. Con un par linkeado (CH 07-08), lo saltea como una sola tira. Mover un envío después de cambiar de canal y ver en X-Air Edit que se movió el canal correcto.
+- **Íconos:** engranaje, candado abierto / cerrado, lápiz de NOTAS, estrella de FAVS, copiar, auriculares de MÚSICO. En tema claro y oscuro.
+- **EFECTOS:** rótulos y valores enteros (FEED LO CUT, BASS MULT, 32.3 Hz). Si no entran todas las perillas, el borde derecho se esfuma y se desplaza.
+- **Celular:** en la barra de arriba entran pestañas, ⚙, candado, wifi y conexión sin encimarse.
+- **Android 16** (si la Tab A8 se actualiza): la app sigue apaisada y VOLVER cierra envíos / detalle como siempre.
+- **A confirmar:**
+  - en MÚSICO, AJUSTES → VER TUTORIAL muestra el recorrido corto de MÚSICO (el de MEZCLA tiene cosas que en MÚSICO no están);
+  - el lector de pantalla (TalkBack) dice canal y dB de los faders, MUTE / SOLO con su canal y el valor de las perillas; deslizar arriba / abajo con TalkBack mueve faders y perillas de a poco (el MAIN no, sigue protegido);
+  - nombre sugerido de la escena: solo la fecha ("28-12").
 
 ## Para probar en la XR12 (0.6.5)
 - **Canal abierto:** abrir un canal, VOLVER: la tira queda pintada suave con su color de la consola. Con las flechas ‹ › pasa a ser el nuevo. Ver que se lean la escala, los dB y el nombre.
@@ -130,6 +123,18 @@ Todo va en Android e iOS a la vez. Lo de "Próxima versión" se implementa en la
 - **GR:** con un compresor trabajando, la barrita amarilla al lado del gráfico tiene que bajar; con el gate, la verde. Dirección usada: X Air `/meters/6` (39 valores: 16 gate, 16 comp, 6 bus, main).
 - **AUX OUT:** en CONFIG de BUS 1 y 2, que "SALE" y "DESDE" muestren lo mismo que X-Air Edit (Routing → Aux Out). Direcciones: `/routing/aux/01..02/src` y `/pos` (Parameters.txt fw 1.14).
 - **Presets:** guardar el EQ/comp de la voz como preset y cargarlo en otro canal; guardar una reverb ajustada y cargarla en otro FX.
+
+## Hecho en 0.6.6 (28/12/2026, compilación de los lunes)
+- **Flechitas ‹ › en el panel de ENVÍOS** (StripSends.neighbor en Panels.kt / Panels.swift): arriba a la derecha, zona de toque de 44 dp; pasan al canal anterior / siguiente sin cerrar ni mover el panel; un par linkeado cuenta como una sola tira; al cambiar se rearma el panel y se sueltan las suscripciones del anterior. El nombre largo se achica / corta antes de las flechas.
+- **Rama `android-16` juntada a `main`** (targetSdk 36, apaisado fijo en tablets, VOLVER como siempre, repaso de idiomas).
+- **Nombre sugerido de la escena: solo la fecha** (sin "GYP").
+- **⚙ AJUSTES** (showSettings en MainActivity.kt / SettingsOverlay en ContentView.swift): engranaje arriba a la derecha en tablet y celular; panel con idioma, tema, RUTEO, VER TUTORIAL, VER NOVEDADES, BUSCAR ACTUALIZACIÓN y ACERCA DE. Salieron de ESCENAS. Sin RUTEO en MÚSICO; no abre con candado. Textos del tutorial, novedades y bienvenida corregidos en los 5 idiomas (paso "AJUSTES, CANDADO Y CONEXIÓN"; ESCENAS → "VOLVER A VER EL TUTORIAL" marca el ⚙).
+- **Cortes:** perillas de EFECTOS que se angostan hasta 52 dp para que entren todas y letra que se achica antes de cortar; si igual no entran, borde que se esfuma. Riel con ▲ / ▼ cuando las capas no entran (X32 en celular). CONTROL TOTAL con la lista de lo que trae en vez del hueco.
+- **Íconos dibujados** (Icons.kt / Icons.swift, grilla 24, trazo 2): candado, copiar, estrella, notas, auriculares, idioma, sol / luna, ruteo, engranaje. Toman el color del texto.
+- **Accesibilidad (parte):** faders (canal y dB, ajustables con el lector), MUTE / SOLO con su canal, perillas del EQ y del rack, candado, wifi, engranaje y flechas; botones prendidos = "seleccionado". Sin asignaciones nuevas en onDraw (los textos de las perillas se miden al cambiar el valor).
+- **Idiomas:** textos nuevos en es/en/fr/de/pt; capturas en inglés y alemán (MEZCLA, AJUSTES, EFECTOS, ESCENAS, ENVÍOS, elegir modo). En iOS, elegir modo no se traducía: arreglado.
+- Capturas nuevas en CI: ajustes, envios-siguiente, inglés y alemán.
+- Privacidad y Términos: no se sumaron (falta que Joaquín apruebe el texto).
 
 ## Hecho en 0.6.5 (22/12/2026, pedido de Joaquín: "Lo otro de aspecto hacelo, y revisate todo el aspecto de la app")
 - **Canal abierto (o último abierto) resaltado** con su color de la consola (stripView `open` / StripView `open`).

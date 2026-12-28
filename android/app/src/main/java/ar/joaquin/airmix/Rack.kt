@@ -240,13 +240,18 @@ class RackKnobView(ctx: Context, private val spec: Spec, private val accent: Int
         contentDescription = Lang.t(spec.label) + ": " + valText
     }
 
-    /** Achica la letra hasta 65 % para que entre; recién ahí corta. Usa `measure` con la tipografía ya puesta. */
+    /** Achica la letra hasta 60 % para que entre; recién ahí corta. Usa `measure` con la tipografía ya puesta. */
     private fun fit(text: String, base: Float, avail: Float): Pair<String, Float> {
         measure.textSize = base
         val w = measure.measureText(text)
         if (w <= avail || avail <= 0f) return text to base
-        val size = maxOf(base * avail / w, base * 0.65f)
+        // Un poco menos que la proporción justa: el redondeo de la letra chica la pasaba por un píxel y se cortaba.
+        var size = maxOf(base * avail / w * 0.96f, base * 0.6f)
         measure.textSize = size
+        while (size > base * 0.6f && measure.measureText(text) > avail) {
+            size -= 0.5f
+            measure.textSize = size
+        }
         var t = text
         while (t.length > 2 && measure.measureText(t) > avail) t = t.dropLast(1)
         return t to size
