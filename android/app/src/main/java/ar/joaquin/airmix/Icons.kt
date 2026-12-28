@@ -149,8 +149,11 @@ object Icons {
 
     /** Ícono dentro de un texto (botones): toma el color del texto y queda centrado en el renglón. */
     class Span(val kind: Kind, private val scale: Float = 1.15f) : ReplacementSpan() {
-        override fun getSize(paint: Paint, text: CharSequence?, start: Int, end: Int, fm: Paint.FontMetricsInt?): Int =
-            (paint.textSize * scale).toInt()
+        override fun getSize(paint: Paint, text: CharSequence?, start: Int, end: Int, fm: Paint.FontMetricsInt?): Int {
+            // Si el renglón es solo el ícono, sin esto queda con alto 0 y no se ve.
+            if (fm != null) paint.getFontMetricsInt(fm)
+            return (paint.textSize * scale).toInt()
+        }
 
         override fun draw(c: Canvas, text: CharSequence?, start: Int, end: Int, x: Float, top: Int, y: Int, bottom: Int, paint: Paint) {
             val s = paint.textSize * scale

@@ -1595,7 +1595,7 @@ struct RailMore: View {
     let up: Bool
     let small: Bool
     var body: some View {
-        Text(up ? "▲" : "▼").font(bf(small ? 9 : 11)).foregroundColor(C.dim)
+        Text(up ? "▲" : "▼").font(bf(small ? 11 : 13)).foregroundColor(C.text)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: up ? .top : .bottom)
             .frame(height: small ? 16 : 22)
             .background(LinearGradient(colors: [C.top, C.top.opacity(0.8), C.top.opacity(0)], startPoint: up ? .top : .bottom, endPoint: up ? .bottom : .top))

@@ -472,7 +472,33 @@ object Rack {
         knobs.orientation = LinearLayout.HORIZONTAL
         val hs = HorizontalScrollView(ctx)
         hs.isHorizontalScrollBarEnabled = false
+        // Si no entran todas, el borde se esfuma: se nota que se desplaza (en vez de una perilla cortada).
+        hs.isHorizontalFadingEdgeEnabled = true
+        hs.setFadingEdgeLength(dp(sz(28, 24)))
         hs.addView(knobs, android.widget.FrameLayout.LayoutParams(WRAP, MATCH))
+        // Si entran todas angostándolas un poco (hasta 60 dp), se angostan: así no queda la última cortada.
+        val fitKnobs = {
+            val w = hs.width
+            val c = knobs.childCount
+            if (w > 0 && c > 0) {
+                val base = dp(sz(78, 66))
+                val min = dp(sz(60, 54))
+                val kw = when {
+                    c * base <= w -> base
+                    c * min <= w -> w / c
+                    else -> base
+                }
+                for (i in 0 until c) {
+                    val ch = knobs.getChildAt(i)
+                    val l = ch.layoutParams
+                    if (l.width != kw) {
+                        l.width = kw
+                        ch.layoutParams = l
+                    }
+                }
+            }
+        }
+        hs.addOnLayoutChangeListener { _, l, _, r, _, ol, _, or2, _ -> if (r - l != or2 - ol) hs.post { fitKnobs() } }
         var shown: String? = "?"
         knobs.bind(typeAddr) { v ->
             val abbr = Fx.abbr(n, v.asI())
@@ -483,6 +509,7 @@ object Rack {
             val lk = FxLook.of(abbr)
             pre.setTextColor(lk.label)
             for (i in pars.indices) knobs.addView(RackKnobView(ctx, Fx.spec(n, i, pars[i]), look = lk), lp(dp(sz(78, 66)), MATCH))
+            hs.post { fitKnobs() }
         }
         face.addView(hs, lp(0, MATCH, 1f).m(l = dp(12), r = dp(12)))
 

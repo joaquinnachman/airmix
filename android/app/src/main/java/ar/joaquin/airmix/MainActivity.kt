@@ -1062,7 +1062,7 @@ class MainActivity : Activity() {
      */
     /** Aviso de "hay más capas" arriba o abajo del riel: flechita sobre un degradé del color del riel. */
     private fun railMore(up: Boolean): View {
-        val t = label(if (up) "▲" else "▼", sz(11f, 9f), C.TEXT_DIM)
+        val t = label(if (up) "▲" else "▼", sz(13f, 11f), C.TEXT)
         val bg = C.NAV_BG
         t.background = android.graphics.drawable.GradientDrawable(
             if (up) android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM else android.graphics.drawable.GradientDrawable.Orientation.BOTTOM_TOP,

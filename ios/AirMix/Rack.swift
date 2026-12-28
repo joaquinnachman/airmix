@@ -290,13 +290,28 @@ struct RackUnit: View {
                 }
                 Button(L("Cancelar"), role: .cancel) {}
             }
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 0) {
-                    ForEach(0..<pars.count, id: \.self) { i in
-                        RackKnob(Fx.spec(n, i, pars[i]), look: lk).frame(width: kw)
+            // Si entran todas angostándolas un poco (hasta 60), se angostan: así no queda la última cortada.
+            // Si no, el borde derecho se esfuma para que se note que se desplaza. Igual que Rack.kt.
+            GeometryReader { g in
+                let c = CGFloat(max(pars.count, 1))
+                let minW: CGFloat = small ? 54 : 60
+                let fit = c * kw <= g.size.width ? kw : (c * minW <= g.size.width ? floor(g.size.width / c) : kw)
+                let scrolls = c * fit > g.size.width + 1
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 0) {
+                        ForEach(0..<pars.count, id: \.self) { i in
+                            RackKnob(Fx.spec(n, i, pars[i]), look: lk).frame(width: fit)
+                        }
                     }
+                    .frame(height: g.size.height)
+                    .id(abbr ?? "?")
                 }
-                .id(abbr ?? "?")
+                .mask(
+                    HStack(spacing: 0) {
+                        Rectangle()
+                        if scrolls { LinearGradient(colors: [.black, .black.opacity(0)], startPoint: .leading, endPoint: .trailing).frame(width: 26) }
+                    }
+                )
             }
             if let r = rtn {
                 RackKnob(Spec(label: "RETORNO", addr: "\(r)/mix/fader", def: 0.75) { Fmt.faderDb($0) + " dB" }, accent: Color(hex: 0x4CC9F0), labelColor: lk.label).frame(width: kw)
