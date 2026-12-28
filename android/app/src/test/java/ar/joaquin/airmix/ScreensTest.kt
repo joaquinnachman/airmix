@@ -156,6 +156,32 @@ class ScreensTest {
         idle()
         act.debugScreen("sin-guia")
         idle()
+        // 0.6.6: ⚙ AJUSTES, envíos con flechas ‹ › (y después de tocar ›), y la app en inglés y alemán (los textos más largos).
+        act.debugScreen("ajustes")
+        idle()
+        shoot(act, "$prefix-55-ajustes")
+        act.debugScreen("envios")
+        idle()
+        shoot(act, "$prefix-56-envios")
+        act.debugScreen("envios-siguiente")
+        idle()
+        shoot(act, "$prefix-57-envios-siguiente")
+        for ((lang, base) in listOf("ingles" to 58, "aleman" to 64)) {
+            act.debugScreen(lang)
+            idle()
+            shoot(act, "$prefix-$base-$lang-mezcla")
+            for ((i, name) in listOf("ajustes", "efectos", "escenas", "envios", "modo").withIndex()) {
+                act.debugScreen(name)
+                idle()
+                shoot(act, "$prefix-${base + 1 + i}-$lang-$name")
+            }
+            act.debugScreen("app")
+            idle()
+        }
+        act.debugScreen("castellano")
+        idle()
+        act.debugScreen("sin-guia")
+        idle()
         Mode.musicianBus = 0
         // Deja el modo demo apagado para la próxima prueba (celular / tablet comparten el proceso).
         if (Demo.on) Demo.stop()

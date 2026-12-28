@@ -142,7 +142,9 @@ struct RackKnob: View {
         let pos = self.pos
         let text = spec.steps > 1 ? spec.fmt((pos * Float(spec.steps - 1)).rounded()) : spec.fmt(pos)
         VStack(spacing: 2) {
-            Text(L(spec.label)).font(bf(10)).foregroundColor(look?.label ?? labelColor).lineLimit(1).minimumScaleFactor(0.6)
+            // Si no entra, se achica la letra antes de cortar ("FEED LO CUT", "32.3 Hz", "BASS MULT" enteros).
+            Text(L(spec.label)).font(bf(10)).foregroundColor(look?.label ?? labelColor).lineLimit(1).minimumScaleFactor(0.5)
+                .allowsTightening(true).frame(maxWidth: .infinity).padding(.horizontal, 1)
             Canvas { ctx, size in
                 let c = CGPoint(x: size.width / 2, y: size.height / 2)
                 let r = min(size.width, size.height) / 2 - 2
@@ -167,7 +169,15 @@ struct RackKnob: View {
                 ctx.stroke(ptr, with: .color(.white), style: StrokeStyle(lineWidth: 3, lineCap: .round))
             }
             Text(text).font(.system(size: 11, weight: .bold, design: .monospaced)).foregroundColor(look?.value ?? RackColors.lcdText)
-                .lineLimit(1).minimumScaleFactor(0.6)
+                .lineLimit(1).minimumScaleFactor(0.5).allowsTightening(true).frame(maxWidth: .infinity)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(L(spec.label))
+        .accessibilityValue(text)
+        .accessibilityAdjustableAction { dir in
+            let step: Float = spec.steps > 1 ? 1 / Float(spec.steps - 1) : 0.02
+            lastSent = -1
+            send(min(max(pos + (dir == .increment ? step : -step), 0), 1))
         }
         .padding(.vertical, 4)
         .contentShape(Rectangle())
@@ -280,13 +290,28 @@ struct RackUnit: View {
                 }
                 Button(L("Cancelar"), role: .cancel) {}
             }
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 0) {
-                    ForEach(0..<pars.count, id: \.self) { i in
-                        RackKnob(Fx.spec(n, i, pars[i]), look: lk).frame(width: kw)
+            // Si entran todas angostándolas un poco (hasta 52), se angostan: así no queda la última cortada.
+            // Si no, el borde derecho se esfuma para que se note que se desplaza. Igual que Rack.kt.
+            GeometryReader { g in
+                let c = CGFloat(max(pars.count, 1))
+                let minW: CGFloat = small ? 50 : 52
+                let fit = c * kw <= g.size.width ? kw : (c * minW <= g.size.width ? floor(g.size.width / c) : kw)
+                let scrolls = c * fit > g.size.width + 1
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 0) {
+                        ForEach(0..<pars.count, id: \.self) { i in
+                            RackKnob(Fx.spec(n, i, pars[i]), look: lk).frame(width: fit)
+                        }
                     }
+                    .frame(height: g.size.height)
+                    .id(abbr ?? "?")
                 }
-                .id(abbr ?? "?")
+                .mask(
+                    HStack(spacing: 0) {
+                        Rectangle()
+                        if scrolls { LinearGradient(colors: [.black, .black.opacity(0)], startPoint: .leading, endPoint: .trailing).frame(width: 26) }
+                    }
+                )
             }
             if let r = rtn {
                 RackKnob(Spec(label: "RETORNO", addr: "\(r)/mix/fader", def: 0.75) { Fmt.faderDb($0) + " dB" }, accent: Color(hex: 0x4CC9F0), labelColor: lk.label).frame(width: kw)

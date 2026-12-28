@@ -6,7 +6,7 @@ import SwiftUI
 /// - Instalación nueva: después de elegir CONTROL TOTAL, bienvenida + recorrido de 8 pasos por MEZCLA;
 ///   cada pantalla grande (EFECTOS, MEDIDORES, SALA, ESCENAS y el modo MÚSICO) tiene su recorrido corto la primera vez.
 /// - Después de actualizar: solo las novedades de la versión, una vez (se guarda la última versión vista).
-/// - Todo omitible; lo omitido no vuelve a salir solo. A mano: ESCENAS → "? VER TUTORIAL", ACERCA DE → VER TUTORIAL / VER NOVEDADES.
+/// - Todo omitible; lo omitido no vuelve a salir solo. A mano: ⚙ AJUSTES → VER TUTORIAL / VER NOVEDADES.
 final class Guide: ObservableObject {
     static let shared = Guide()
 
@@ -15,11 +15,11 @@ final class Guide: ObservableObject {
     struct News { let art: String; let title: String; let text: String }
 
     /// Versión de las novedades de abajo (= CFBundleShortVersionString). Se completa en cada update junto con LEEME.md.
-    static let newsVersion = "0.6.5"
+    static let newsVersion = "0.6.6"
     static let news: [News] = [
-        News(art: "nombre", title: "CANAL ABIERTO PINTADO", text: "La tira del canal que tenés abierto (o el último que abriste) queda pintada suave con su color de la consola: al volver a MEZCLA lo encontrás enseguida."),
-        News(art: "fader", title: "TEMA CLARO PARA EL SOL", text: "En ESCENAS, abajo a la izquierda: ☾ OSCURO / ☀ CLARO. Cambia toda la app sin cortar la conexión y queda guardado."),
-        News(art: "capas", title: "TODO MÁS PROLIJO", text: "En el celular entran todas las capas y las pestañas del detalle. El aviso de corte ya no tapa los nombres ni el reloj: un toque lo saca."),
+        News(art: "derecha", title: "⚙ AJUSTES", text: "Arriba a la derecha, el engranaje: idioma, tema, RUTEO, tutorial, novedades, buscar actualización y ACERCA DE. ESCENAS quedó para guardar y cargar."),
+        News(art: "nombre", title: "ENVÍOS CANAL POR CANAL", text: "Mantené apretado el nombre de una tira para ver sus envíos: con ‹ › (arriba a la derecha del panel) pasás al canal anterior o al siguiente sin cerrarlo."),
+        News(art: "capas", title: "ÍCONOS Y TEXTOS ENTEROS", text: "Íconos dibujados que siguen el tema, rótulos de EFECTOS enteros y una flechita en las capas cuando hay más. La escena nueva se llama con la fecha."),
     ]
 
     static let mix = Tour(id: "mix", name: "", steps: [
@@ -28,7 +28,7 @@ final class Guide: ObservableObject {
         Step(target: "mix.fader", art: "fader", title: "FADER, S Y MUTE", text: "Arrastrá el fader para subir o bajar. S es el solo para escuchar ese canal; MUTE lo corta. Las marcas rojas avisan que clipeó."),
         Step(target: "mix.main", art: "main", title: "MAIN LR", text: "El volumen general. El fader está protegido: mantenelo apretado medio segundo y recién ahí se mueve. Para mutearlo hay que mantener MUTE 2 segundos."),
         Step(target: "mix.tabs", art: "tabs", title: "PANTALLAS", text: "MEZCLA es esta. EFECTOS es el rack; MEDIDORES, todos los niveles y el LINE CHECK; SALA mide dónde puede acoplar; ESCENAS guarda y carga."),
-        Step(target: "mix.derecha", art: "derecha", title: "CANDADO, WIFI Y CONEXIÓN", text: "Candado: mantenelo apretado y la pantalla no responde a toques (sigue mostrando todo). La luz del wifi va de verde a rojo según la conexión."),
+        Step(target: "mix.derecha", art: "derecha", title: "AJUSTES, CANDADO Y CONEXIÓN", text: "⚙ abre AJUSTES (idioma, tema, RUTEO, tutorial). Candado: mantenelo apretado y la pantalla no responde a toques. La luz del wifi va de verde a rojo según la conexión."),
         Step(target: "mix.reloj", art: "reloj", title: "RELOJ DEL SHOW", text: "Tocalo para arrancar o pausar. Mantenelo apretado para verlo gigante y mostrárselo a los músicos desde lejos."),
         Step(target: "mix.herramientas", art: "herramientas", title: "TAP, SENDS Y MUTE FX", text: "TAP marca el tempo de los delays. SENDS ON FADER convierte los faders en la mezcla de un monitor. MUTE FX (abajo a la izquierda) corta todos los efectos entre temas."),
     ])
@@ -50,7 +50,7 @@ final class Guide: ObservableObject {
         "scenes": Tour(id: "scenes", name: "ESCENAS", steps: [
             Step(target: "scenes.save", art: "escenas", title: "GUARDAR LA MEZCLA", text: "LEER CONSOLA Y GUARDAR copia toda la mezcla en el dispositivo, sin internet. Se abre también en X-Air Edit."),
             Step(target: "scenes.list", art: "escenas", title: "CARGAR UNA ESCENA", text: "Tocá CARGAR para mandarla a la consola. Antes te avisa qué entradas quedan con 48V."),
-            Step(target: "scenes.help", art: "tutorial", title: "VOLVER A VER EL TUTORIAL", text: "Con ? VER TUTORIAL (o desde ACERCA DE) repasás todo cuando quieras."),
+            Step(target: "ajustes", art: "tutorial", title: "VOLVER A VER EL TUTORIAL", text: "En ⚙ AJUSTES (arriba a la derecha) → VER TUTORIAL repasás todo cuando quieras."),
         ]),
         "mus": Tour(id: "mus", name: "MÚSICO", steps: [
             Step(target: "mix.header", art: "musico", title: "TU MONITOR", text: "Los faders son lo que te llega a vos: subí o bajá cada canal en tu monitor. La sala no se toca. CAMBIAR MONITOR te lleva a elegir otro."),
@@ -104,7 +104,7 @@ final class Guide: ObservableObject {
         if musician { screenEntered("mus") } else if pending("mix") { startMix() }
     }
 
-    /// Bienvenida + recorrido por MEZCLA (también a mano, desde ESCENAS o ACERCA DE).
+    /// Bienvenida + recorrido por MEZCLA (también a mano, desde ⚙ AJUSTES → VER TUTORIAL).
     func startMix() {
         mixReset += 1
         onSkip = { [weak self] in self?.skipAll() }
@@ -126,6 +126,16 @@ final class Guide: ObservableObject {
         onDone = { [weak self] in self?.d.set(Guide.newsVersion, forKey: "newsSeen") }
         onSkip = onDone
         kind = .news
+    }
+
+    /// VER TUTORIAL en MÚSICO (⚙ AJUSTES): el recorrido corto de su pantalla, aunque ya se haya visto.
+    func showScreenTour(_ id: String) {
+        guard !active, let t = Guide.screens[id] else { return }
+        tour = t
+        step = 0
+        onDone = { [weak self] in self?.done(id) }
+        onSkip = nil
+        kind = .tour
     }
 
     /// Recorrido corto de una pantalla grande, la primera vez que se entra.
@@ -188,6 +198,15 @@ struct TourAnchorKey: PreferenceKey {
 extension View {
     func tourAnchor(_ key: String) -> some View {
         anchorPreference(key: TourAnchorKey.self, value: .bounds) { key.isEmpty ? [:] : [key: [$0]] }
+    }
+
+    /// La misma vista marcada para varias partes del tutorial (el ⚙ es parte de "mix.derecha" y también "ajustes").
+    func tourAnchors(_ keys: [String]) -> some View {
+        anchorPreference(key: TourAnchorKey.self, value: .bounds) { a in
+            var d: [String: [Anchor<CGRect>]] = [:]
+            for k in keys { d[k] = [a] }
+            return d
+        }
     }
 }
 
@@ -494,7 +513,7 @@ struct GuideOverlay: View {
         VStack(spacing: small ? 6 : 12) {
             GuideLogo().frame(width: small ? 64 : 96, height: small ? 32 : 50)
             Text(L("BIENVENIDO A AIRMIX")).font(bf(small ? 26 : 40)).kerning(2).foregroundColor(GC.text).lineLimit(1).minimumScaleFactor(0.7)
-            Text(L("Te mostramos en un minuto todo lo que hay en pantalla.\nLo podés saltear y volver a verlo cuando quieras desde ESCENAS → ACERCA DE."))
+            Text(L("Te mostramos en un minuto todo lo que hay en pantalla.\nLo podés saltear y volver a verlo cuando quieras desde ⚙ AJUSTES → VER TUTORIAL."))
                 .font(.system(size: small ? 12 : 16, weight: .medium)).foregroundColor(GC.body).multilineTextAlignment(.center)
                 .lineSpacing(small ? 2 : 4).fixedSize(horizontal: false, vertical: true)
             Button { g.begin() } label: {

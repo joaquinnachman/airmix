@@ -54,6 +54,8 @@ class StartScreen(ctx: Context) : FrameLayout(ctx) {
     private var lastLine: View? = null
 
     companion object {
+        /** Lo que trae CONTROL TOTAL (tarjeta de elegir modo). Igual que Start.fullFeatures en iOS. */
+        val FULL_FEATURES = listOf("MEZCLA, EFECTOS y MEDIDORES", "SALA: dónde puede acoplar", "Envíos a los monitores", "ESCENAS de X-Air Edit y X32-Edit")
         /** IP sin espacios ni puerto: "192.168.1.1 " y "192.168.1.1:10024" son la misma consola. Igual en Start.swift. */
         fun normIp(ip: String?): String = (ip ?: "").filterNot { it.isWhitespace() }.substringBefore(':').lowercase()
         fun normName(n: String?): String = (n ?: "").trim().uppercase()
@@ -298,6 +300,17 @@ class StartScreen(ctx: Context) : FrameLayout(ctx) {
         val full = modeCard(C.ACCENT, C.WARM_BG)
         full.addView(ConsoleArt(this), lp(dp(sz(190, 92)), dp(sz(100, 48))))
         modeTexts(full, "CONTROL TOTAL", "OPERADOR · SONIDISTA · TÉCNICO", "Toda la consola: la sala, los monitores, efectos, escenas y SALA.", C.ACCENT, C.WARM_SUB, C.WARM_TEXT)
+        // Lo que trae, en el lugar que quedaba vacío (la tarjeta tiene el alto de la de MÚSICO).
+        full.addView(View(this), lp(1, 0, 1f))
+        val feats = col()
+        feats.gravity = Gravity.CENTER_HORIZONTAL
+        for (f in StartScreen.FULL_FEATURES.take(if (Layout.compact) 3 else 4)) {
+            val t = label("", sz(16f, 11f), C.WARM_TEXT)
+            t.typeface = FONT_MEDIUM
+            t.text = "✓  " + Lang.t(f)
+            feats.addView(t, lp(WRAP, WRAP).m(t = dp(sz(6, 2))))
+        }
+        full.addView(feats, lp(MATCH, WRAP))
         full.addView(View(this), lp(1, 0, 1f))
         val enter = Btn(this, "ENTRAR  →", BtnStyle.LIGHT, sz(26f, 19f))
         enter.activeColor = C.ACCENT

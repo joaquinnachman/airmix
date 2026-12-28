@@ -67,6 +67,35 @@ class FaderView(ctx: Context) : View(ctx) {
         }
     })
 
+    /** Lector de pantalla: de qué tira es este fader ("CH 01 VOZ 1"). Se arma solo cuando lo pide TalkBack. */
+    var a11yName: (() -> String)? = null
+
+    override fun getAccessibilityClassName(): CharSequence = "android.widget.SeekBar"
+
+    override fun onInitializeAccessibilityNodeInfo(info: android.view.accessibility.AccessibilityNodeInfo) {
+        super.onInitializeAccessibilityNodeInfo(info)
+        val name = a11yName?.invoke() ?: ""
+        info.contentDescription = (if (name.isEmpty()) "" else "$name · ") + Lang.t("Fader") + " " + Fmt.faderDb(value) + " dB"
+        info.rangeInfo = android.view.accessibility.AccessibilityNodeInfo.RangeInfo.obtain(
+            android.view.accessibility.AccessibilityNodeInfo.RangeInfo.RANGE_TYPE_FLOAT, 0f, 1f, value
+        )
+        if (!guarded) {
+            info.addAction(android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_FORWARD)
+            info.addAction(android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_BACKWARD)
+        }
+    }
+
+    /** Con TalkBack: deslizar arriba / abajo mueve el fader de a poco (el MAIN protegido no se mueve así). */
+    override fun performAccessibilityAction(action: Int, args: android.os.Bundle?): Boolean {
+        if (!guarded && (action == android.view.accessibility.AccessibilityNodeInfo.ACTION_SCROLL_FORWARD ||
+                action == android.view.accessibility.AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD)) {
+            setValue(value + if (action == android.view.accessibility.AccessibilityNodeInfo.ACTION_SCROLL_FORWARD) 0.02f else -0.02f)
+            onUserChange?.invoke(value)
+            return true
+        }
+        return super.performAccessibilityAction(action, args)
+    }
+
     fun setValue(v: Float) {
         val n = v.coerceIn(0f, 1f)
         if (n != value) {
@@ -205,6 +234,27 @@ class Spec(
 /** Perilla tipo anillo: arrastre vertical, doble tap = valor por defecto. */
 class KnobView(ctx: Context, private val spec: Spec) : View(ctx) {
     private var pos = 0f
+
+    /** Lector de pantalla: nombre y valor de la perilla (se arma solo cuando lo pide TalkBack). */
+    override fun onInitializeAccessibilityNodeInfo(info: android.view.accessibility.AccessibilityNodeInfo) {
+        super.onInitializeAccessibilityNodeInfo(info)
+        val v = if (spec.steps > 1) spec.fmt(Math.round(pos * (spec.steps - 1)).toFloat()) else spec.fmt(pos)
+        info.contentDescription = Lang.t(spec.label) + ": " + v
+        info.addAction(android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_FORWARD)
+        info.addAction(android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_BACKWARD)
+    }
+
+    override fun performAccessibilityAction(action: Int, args: android.os.Bundle?): Boolean {
+        val fwd = action == android.view.accessibility.AccessibilityNodeInfo.ACTION_SCROLL_FORWARD
+        if (fwd || action == android.view.accessibility.AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD) {
+            val step = if (spec.steps > 1) 1f / (spec.steps - 1) else 0.02f
+            lastSent = -1
+            sendNorm((pos + if (fwd) step else -step).coerceIn(0f, 1f))
+            return true
+        }
+        return super.performAccessibilityAction(action, args)
+    }
+
     private var acc = 0f
     private var lastY = 0f
     private var lastSent = -1
@@ -732,6 +782,10 @@ class WifiView(ctx: Context) : View(ctx) {
 
         /** 0 = verde (≤ 20 ms) … 1 = rojo (≥ 300 ms o respuestas perdidas). -1 = sin dato. */
         fun badness(rtt: Float): Float = if (rtt < 0f) -1f else ((rtt - GOOD_MS) / (BAD_MS - GOOD_MS)).coerceIn(0f, 1f)
+    }
+
+    init {
+        contentDescription = Lang.t("Calidad del wifi")
     }
 
     /** Lo llama el tick (cada ~0,5 s). Solo redibuja si cambió el color. */

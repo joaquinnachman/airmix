@@ -18,6 +18,9 @@ struct ContentView: View {
     @State private var showConnect = false
     @State private var confirmReset = false
     @State private var showBigTimer = false
+    @State private var railOffset: CGFloat = 0
+    @State private var railContentH: CGFloat = 0
+    @State private var railViewH: CGFloat = 0
     @State private var locked = false
     @State private var lockHint: String?
     @State private var lineCheck = false
@@ -25,6 +28,7 @@ struct ContentView: View {
     @AppStorage("favs") private var favs = ""
     @ObservedObject private var updater = Updater.shared
     @ObservedObject private var stripSends = StripSends.shared
+    @ObservedObject private var settings = SettingsPanel.shared
     @State private var confirmDemoExit = false
     @State private var wifiHint = false
     @ObservedObject private var guide = Guide.shared
@@ -111,6 +115,10 @@ struct ContentView: View {
             if stripSends.strip != nil {
                 StripSendsOverlay(small: small).allowsHitTesting(!locked)
             }
+            // ⚙ AJUSTES: panel arriba a la derecha; tocar afuera lo cierra. Con el candado puesto no abre.
+            if settings.open && !locked {
+                SettingsOverlay(small: small, musician: mus, tab: $tab, detail: $detail)
+            }
             if showBigTimer {
                 BigTimerView(onClose: { showBigTimer = false }, onReset: { confirmReset = true })
                     .allowsHitTesting(!locked)
@@ -136,6 +144,7 @@ struct ContentView: View {
             Button(L("Reset"), role: .destructive) { ShowTimer.reset() }
         }
         .sheet(isPresented: $editFavs) { FavoritesEditor(favs: $favs) }
+        .sheet(isPresented: $settings.about) { AboutView() }
         .alert(item: Binding(get: { updater.available.map { UpdateItem(r: $0) } }, set: { if $0 == nil { updater.available = nil } })) { it in
             Alert(title: Text(L("Hay una versión nueva de AirMix (\(it.r.version))")),
                   message: Text((it.r.notes.isEmpty ? "" : it.r.notes + "\n\n") + "En iPhone/iPad se baja desde la página del Release."),
@@ -192,6 +201,8 @@ struct ContentView: View {
         }
         // Primera vez en una pantalla grande: su recorrido corto.
         .onChange(of: tab) { t in
+            // ⇄ RUTEO se cierra al cambiar de pestaña (como en Android).
+            if t != .scenes { SettingsPanel.shared.routing = false }
             let id: String? = t == .fx ? "fx" : t == .meters ? "meters" : t == .room ? "room" : t == .scenes ? "scenes" : nil
             if let id = id, core.startPage == 0, !locked, guide.pending(id) {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { if tab == t && !locked { guide.screenEntered(id) } }
@@ -232,10 +243,24 @@ struct ContentView: View {
             }
             SoloChip(small: small).allowsHitTesting(!locked)
             ClipChip(small: small).allowsHitTesting(!locked)
+            // ⚙ AJUSTES: idioma, tema, RUTEO, tutorial, novedades, actualización y ACERCA DE (antes estaban en ESCENAS).
+            Button { if !locked { settings.open = true } } label: {
+                Icon(kind: .gear, size: small ? 17 : 20, color: C.text)
+                    .frame(width: small ? 42 : 52, height: small ? 32 : 38)
+                    .overlay(RoundedRectangle(cornerRadius: 10).stroke(C.line))
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(L("Ajustes"))
+            .allowsHitTesting(!locked)
+            .tourAnchors(["mix.derecha", "ajustes"])
             lockButton
                 .tourAnchor("mix.derecha")
             // Calidad del wifi: loguito + luz de rojo a verde según el tiempo de respuesta de la consola.
             WifiQualityView(small: small)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(L("Calidad del wifi"))
+                .accessibilityAddTraits(.isButton)
                 .onTapGesture { wifiHint = true }
                 .allowsHitTesting(!locked)
                 .tourAnchor("mix.derecha")
@@ -261,12 +286,14 @@ struct ContentView: View {
 
     /// CANDADO: mantener apretado para bloquear / desbloquear. La pantalla sigue prendida y mostrando todo.
     private var lockButton: some View {
-        Text(locked ? "🔒" : "🔓")
-            .font(.system(size: small ? 15 : 18))
+        Icon(kind: locked ? .lock : .unlock, size: small ? 17 : 20, color: locked ? C.on(C.accent) : C.text)
             .frame(width: small ? 42 : 52, height: small ? 32 : 38)
             .background(RoundedRectangle(cornerRadius: 10).fill(locked ? C.accent : Color.clear))
             .overlay(RoundedRectangle(cornerRadius: 10).stroke(locked ? C.accent : C.line))
             .contentShape(Rectangle())
+            .accessibilityElement()
+            .accessibilityLabel(L(locked ? "Candado puesto: mantené apretado para desbloquear" : "Candado: mantené apretado para bloquear la pantalla"))
+            .accessibilityAddTraits(.isButton)
             .onTapGesture { lockHint = locked ? "Mantené apretado el candado para desbloquear" : "Mantené apretado el candado para bloquear la pantalla" }
             .onLongPressGesture(minimumDuration: 0.6) {
                 locked.toggle()
@@ -300,7 +327,8 @@ struct ContentView: View {
                 VStack(spacing: small ? 3 : 6) {
                     ForEach(layers) { l in
                         // La estrella de emoji es amarilla: sobre el botón prendido (amarillo) no se veía.
-                        Pill(text: l.fav && tab == .mix && layerIdx == l.id ? "FAVS ★" : l.label, active: tab == .mix && layerIdx == l.id, activeColor: l.fav ? C.yellow : Sector.of(l.kind), style: .nav, size: small ? 11 : 14, idleColor: l.fav ? C.yellow : Sector.of(l.kind)) {
+                        // FAVS con la estrella dibujada: toma el color del texto (se ve también con el botón prendido).
+                        Pill(text: l.fav ? "FAVS" : l.label, active: tab == .mix && layerIdx == l.id, activeColor: l.fav ? C.yellow : Sector.of(l.kind), style: .nav, size: small ? 11 : 14, idleColor: l.fav ? C.yellow : Sector.of(l.kind), trailingIcon: l.fav ? .star : nil) {
                             layerIdx = l.id
                             tab = .mix
                             detail = nil
@@ -309,14 +337,27 @@ struct ContentView: View {
                     }
                 }
                 .tourAnchor("mix.capas")
+                .background(GeometryReader { g in
+                    let f = g.frame(in: .named("rail"))
+                    Color.clear
+                        .onAppear { railOffset = f.minY; railContentH = f.height }
+                        .onChange(of: f.minY) { railOffset = $0 }
+                        .onChange(of: f.height) { railContentH = $0 }
+                })
             }
+            .coordinateSpace(name: "rail")
+            .background(GeometryReader { g in Color.clear.onAppear { railViewH = g.size.height }.onChange(of: g.size.height) { railViewH = $0 } })
+            // Si las capas no entran (X32 en el celular), una flechita con degradé avisa que hay más arriba / abajo.
+            .overlay(alignment: .top) { if railOffset < -1 { RailMore(up: true, small: small) } }
+            .overlay(alignment: .bottom) { if railContentH + railOffset > railViewH + 1 { RailMore(up: false, small: small) } }
 
             if small && !mus {
                 // Celular: 2 × 2 chiquito (NOTAS · MUTE FX / TAP · SENDS): la fila de arriba de MEZCLA no hace falta.
                 HStack(spacing: 3) {
-                    Pill(text: "✎", active: showNotes, style: .outline, size: 14) {
+                    Pill(text: "", active: showNotes, style: .outline, size: 14, icon: .notes) {
                         withAnimation(.easeOut(duration: 0.2)) { showNotes.toggle() }
                     }
+                    .accessibilityLabel(L("NOTAS"))
                     .frame(width: 26, height: 32)
                     FxMuteButton(small: true).id(core.layoutVersion).frame(height: 32)
                 }
@@ -327,9 +368,10 @@ struct ContentView: View {
                 }
                 .tourAnchor("mix.herramientas")
             } else {
-                Pill(text: small ? "✎" : "✎ NOTAS", active: showNotes, style: .outline, size: small ? 14 : 14) {
+                Pill(text: small ? "" : "NOTAS", active: showNotes, style: .outline, size: small ? 14 : 14, icon: .notes) {
                     withAnimation(.easeOut(duration: 0.2)) { showNotes.toggle() }
                 }
+                .accessibilityLabel(L("NOTAS"))
                 .frame(height: small ? 32 : 42)
                 if !mus { FxMuteButton().id(core.layoutVersion).frame(height: 74) }
             }
@@ -504,8 +546,14 @@ struct ContentView: View {
         if light { screen = String(screen.dropFirst(6)) }
         Theme.shared.set(light)
         if light || screen == "abierto" { lastOpen = Strip(kind: .ch, idx: 3) }
-        // Las capturas van en castellano salvo la de inglés.
-        if screen != "ingles" { Lang.shared.set("es") }
+        // Las capturas van en castellano salvo la de inglés y las "en-…" / "de-…" (inglés y alemán, los textos más largos).
+        var code = "es"
+        if screen == "ingles" { code = "en" }
+        for (pre, c) in [("en-", "en"), ("de-", "de")] where screen.hasPrefix(pre) {
+            code = c
+            screen = String(screen.dropFirst(pre.count))
+        }
+        Lang.shared.set(code)
         let names = ["VOZ 1", "VOZ 2", "GUITARRA", "BAJO", "TECLADO L", "TECLADO R", "PISTA L", "PISTA R"]
         for i in 1...8 {
             Store.shared.incoming("/ch/\(Fmt.two(i))/config/name", .s(names[i - 1]))
@@ -531,6 +579,8 @@ struct ContentView: View {
             core.discovered = []
             core.startPage = 1
         case "escenas": tab = .scenes
+        // 0.6.6: ⚙ AJUSTES abierto (SettingsPanel lo abre solo con este debugScreen).
+        case "ajustes": tab = .mix
         // 0.7.0: RUTEO (XR12 y XR18 de demo), demo de X32, capa DCA y CONFIG del MAIN.
         case "ruteo": tab = .scenes
         case "ruteo-xr18":
@@ -594,6 +644,10 @@ struct ContentView: View {
         case "envios":
             core.startDemo()
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { stripSends.strip = Strip(kind: .ch, idx: 1) }
+        // 0.6.6: el panel de envíos después de tocar › (pasa al CH 02 en el mismo lugar).
+        case "envios-siguiente":
+            core.startDemo()
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { stripSends.strip = StripSends.neighbor(Strip(kind: .ch, idx: 1), 1) }
         default: break
         }
     }
@@ -618,8 +672,8 @@ struct ContentView: View {
                 } else {
                     ClipMenu(strip: s, section: sec, small: small).padding(.leading, small ? 0 : 12)
                 }
-                Pill(text: "‹", style: .outline, size: 20) { step(s, -1) }.frame(width: small ? 36 : 50, height: small ? 34 : 40).padding(.leading, small ? 0 : 6)
-                Pill(text: "›", style: .outline, size: 20) { step(s, 1) }.frame(width: small ? 36 : 50, height: small ? 34 : 40)
+                Pill(text: "‹", style: .outline, size: 20) { step(s, -1) }.accessibilityLabel(L("Canal anterior")).frame(width: small ? 36 : 50, height: small ? 34 : 40).padding(.leading, small ? 0 : 6)
+                Pill(text: "›", style: .outline, size: 20) { step(s, 1) }.accessibilityLabel(L("Canal siguiente")).frame(width: small ? 36 : 50, height: small ? 34 : 40)
             }
             .padding(.horizontal, small ? 6 : 10)
             .frame(height: small ? 44 : 56)
@@ -1046,7 +1100,7 @@ struct ScenesView: View {
     @ObservedObject private var scenes = Scenes.shared
     @ObservedObject private var core = Core.shared
     @State private var confirmDemo = false
-    @State private var name = "GYP " + { let f = DateFormatter(); f.dateFormat = "dd-MM"; return f.string(from: Date()) }()
+    @State private var name: String = { let f = DateFormatter(); f.dateFormat = "dd-MM"; return f.string(from: Date()) }()
     @State private var notes = ""
     @State private var importing = false
     @State private var exporting = false
@@ -1055,10 +1109,8 @@ struct ScenesView: View {
     @State private var pending: Scenes.SceneFile?
     @State private var confirmLoad = false
     @State private var toDelete: URL?
-    @State private var showAbout = false
-    @State private var pickLang = false
-    /// ⇄ RUTEO abierto (las capturas de CI lo abren con debugScreen "ruteo…").
-    @State private var routing = UserDefaults.standard.string(forKey: "debugScreen")?.contains("ruteo") == true
+    /// ⇄ RUTEO abierto (se abre desde ⚙ AJUSTES; las capturas de CI lo abren con debugScreen "ruteo…").
+    @ObservedObject private var panel = SettingsPanel.shared
 
     private var phantomWarning: String {
         guard let p = pending else { return "" }
@@ -1079,14 +1131,14 @@ struct ScenesView: View {
     }
 
     var body: some View {
-        if routing { RoutingView { routing = false } } else { scenesBody }
+        if panel.routing { RoutingView { panel.routing = false } } else { scenesBody }
     }
 
     @Environment(\.verticalSizeClass) private var vsc
 
     private var scenesBody: some View {
         HStack(alignment: .top, spacing: 14) {
-            // Celular: la columna de la izquierda se desplaza (si no, ACERCA DE / RUTEO / 🌐 quedan fuera de la pantalla).
+            // Celular: la columna de la izquierda se desplaza (si no, el estado queda fuera de la pantalla).
             ScrollView(.vertical, showsIndicators: false) {
             VStack(spacing: 14) {
                 Card(title: "GUARDAR LA MEZCLA ACTUAL") {
@@ -1105,24 +1157,8 @@ struct ScenesView: View {
                 Card(title: "ESTADO") {
                     Text(L(scenes.status)).font(bf(15)).foregroundColor(C.text)
                 }
+                // ACERCA DE, RUTEO, idioma, tema y tutorial pasaron a ⚙ AJUSTES (arriba a la derecha): acá queda guardar, cargar y abrir.
                 Spacer(minLength: 0)
-                HStack(spacing: vsc == .compact ? 4 : 8) {
-                    Pill(text: "ACERCA DE", style: .outline, size: 12) { showAbout = true }.frame(width: vsc == .compact ? 76 : 100, height: 36)
-                    // RUTEO (como en MX-Mix): entradas, salidas, AUX OUT, USB y Ultranet.
-                    Pill(text: "⇄ RUTEO", style: .outline, size: 12) { routing = true }.frame(width: vsc == .compact ? 70 : 96, height: 36)
-                    // IDIOMA de la app (español, inglés, francés, alemán, portugués).
-                    Pill(text: "🌐 " + Lang.shared.code.uppercased(), style: .outline, size: 12) { pickLang = true }.frame(width: vsc == .compact ? 54 : 74, height: 36)
-                        .confirmationDialog("🌐  " + L("Idioma"), isPresented: $pickLang, titleVisibility: .visible) {
-                            ForEach(0..<Lang.codes.count, id: \.self) { i in
-                                Button((Lang.codes[i] == Lang.shared.code ? "✓ " : "") + Lang.names[i]) { Lang.shared.set(Lang.codes[i]) }
-                            }
-                            Button(L("Cancelar"), role: .cancel) {}
-                        }
-                    // TEMA: oscuro (el de siempre) o claro, para shows de día al sol.
-                    Pill(text: C.isLight ? "☀ CLARO" : "☾ OSCURO", style: .outline, size: 12) { Theme.shared.set(!C.isLight) }
-                        .frame(width: vsc == .compact ? 80 : 104, height: 36)
-                    Spacer(minLength: 0)
-                }
             }
             .frame(minHeight: vsc == .compact ? 0 : 560)
             }
@@ -1132,14 +1168,6 @@ struct ScenesView: View {
                 HStack {
                     Spacer()
                     Pill(text: "ABRIR .scn…", style: .outline, size: 14) { importing = true }.frame(width: vsc == .compact ? 110 : 140, height: 40)
-                    // Tutorial a mano, siempre arriba a la derecha de ESCENAS.
-                    Button { Guide.shared.startMix() } label: {
-                        Text(L(vsc == .compact ? "? TUTORIAL" : "?  VER TUTORIAL")).font(bf(14)).foregroundColor(C.accent).lineLimit(1).minimumScaleFactor(0.7)
-                            .padding(.horizontal, 12).frame(height: 40)
-                            .overlay(RoundedRectangle(cornerRadius: 10).stroke(C.accent, lineWidth: 2))
-                    }
-                    .buttonStyle(.plain)
-                    .tourAnchor("scenes.help")
                 }
                 ScrollView {
                     VStack(spacing: 8) {
@@ -1188,7 +1216,6 @@ struct ScenesView: View {
             pending = scene
             confirmLoad = true
         }
-        .sheet(isPresented: $showAbout) { AboutView() }
         .fileExporter(isPresented: $exporting, document: exportDoc, contentType: .data, defaultFilename: exportName + ".scn") { _ in }
         .onChange(of: scenes.exportText) { t in
             if let t = t {
@@ -1244,28 +1271,7 @@ struct AboutView: View {
                     .font(bf(13)).foregroundColor(C.dim)
                 Text(L("Tablas de efectos y formato de escenas basados en el trabajo de Patrick-Gilles Maillot. Tipografía del logo: Unbounded (SIL OFL)."))
                     .font(bf(13)).foregroundColor(C.dim)
-                // Tutorial y novedades, a mano.
-                HStack(spacing: 12) {
-                    Button { dismiss(); DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { Guide.shared.startMix() } } label: {
-                        VStack(spacing: 2) {
-                            Text(L("▶ VER TUTORIAL")).font(bf(18)).foregroundColor(C.accent)
-                            Text(L("todas las funciones, paso a paso")).font(.system(size: 12, weight: .medium)).foregroundColor(C.dim)
-                        }
-                        .frame(maxWidth: .infinity).frame(height: 66)
-                        .overlay(RoundedRectangle(cornerRadius: 14).stroke(C.accent, lineWidth: 2))
-                    }
-                    .buttonStyle(.plain)
-                    Button { dismiss(); DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { Guide.shared.showNews() } } label: {
-                        VStack(spacing: 2) {
-                            Text(L("★ VER NOVEDADES")).font(bf(18)).foregroundColor(C.sends)
-                            Text(L("lo nuevo de la \(Guide.newsVersion)")).font(.system(size: 12, weight: .medium)).foregroundColor(C.dim)
-                        }
-                        .frame(maxWidth: .infinity).frame(height: 66)
-                        .overlay(RoundedRectangle(cornerRadius: 14).stroke(C.sends, lineWidth: 2))
-                    }
-                    .buttonStyle(.plain)
-                }
-                .frame(maxWidth: 520)
+                // Tutorial, novedades y buscar actualización también están en ⚙ AJUSTES.
                 HStack(spacing: 12) {
                     Pill(text: "Buscar actualización", style: .outline, size: 15) {
                         updater.check(manual: true) { true }
@@ -1389,8 +1395,14 @@ struct ClipChip: View {
     @State private var many = false
     var body: some View {
         if let c = cb.clip {
-            Text(small ? "📋" : "📋 \(c.label)").font(bf(small ? 14 : 13)).foregroundColor(C.on(C.sends)).lineLimit(1)
+            HStack(spacing: 6) {
+                Icon(kind: .copy, size: small ? 15 : 15, color: C.on(C.sends))
+                if !small { Text(L(c.label)).font(bf(13)).foregroundColor(C.on(C.sends)).lineLimit(1) }
+            }
                 .padding(.horizontal, 10)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(L("Copiado: \(c.label)"))
+                .accessibilityAddTraits(.isButton)
                 .frame(maxWidth: small ? 52 : 200).frame(height: small ? 32 : 40)
                 .background(RoundedRectangle(cornerRadius: 10).fill(C.sends))
                 .onTapGesture { ask = true }
@@ -1441,9 +1453,13 @@ struct ClipMenu: View {
                 }
             }
         } label: {
-            Text(small ? "📋" : "📋 COPIAR").font(bf(14)).foregroundColor(C.text).lineLimit(1)
+            HStack(spacing: 6) {
+                Icon(kind: .copy, size: 16, color: C.text)
+                if !small { Text(L("COPIAR")).font(bf(14)).foregroundColor(C.text).lineLimit(1) }
+            }
                 .frame(width: small ? 40 : 120, height: small ? 34 : 40)
                 .overlay(RoundedRectangle(cornerRadius: 10).stroke(C.line))
+                .accessibilityLabel(L("COPIAR"))
         }
         .confirmationDialog("Pegar \(cb.clip?.label ?? "") en \(strip.title)", isPresented: $confirmHere, titleVisibility: .visible) {
             Button(L("Pegar")) { cb.paste(strip); msg = "✓ Pegado en \(strip.title)" }
@@ -1539,8 +1555,11 @@ struct MusicianChip: View {
     var body: some View {
         let n = (name.value?.stringValue ?? "").trimmingCharacters(in: .whitespaces)
         Button(action: onTap) {
-            Text(n.isEmpty ? "🎧 MONITOR \(bus)" : "🎧 MONITOR \(bus) · \(n.uppercased())")
-                .font(bf(small ? 11 : 14)).foregroundColor(C.on(C.sends)).lineLimit(1).minimumScaleFactor(0.7)
+            HStack(spacing: 6) {
+                Icon(kind: .headphones, size: small ? 13 : 16, color: C.on(C.sends))
+                Text(n.isEmpty ? "MONITOR \(bus)" : "MONITOR \(bus) · \(n.uppercased())")
+                    .font(bf(small ? 11 : 14)).foregroundColor(C.on(C.sends)).lineLimit(1).minimumScaleFactor(0.7)
+            }
                 .padding(.horizontal, 10).frame(height: small ? 32 : 38)
                 .background(RoundedRectangle(cornerRadius: 10).fill(C.sends))
         }
@@ -1565,5 +1584,108 @@ struct BusNameText: View {
         let n = (name.value?.stringValue ?? "").trimmingCharacters(in: .whitespaces)
         Text(n.isEmpty ? "MONITOR \(bus)" : "MONITOR \(bus)  ·  \(n.uppercased())")
             .foregroundColor(BusColor.ink(color.int ?? 0))
+    }
+}
+
+/// Aviso de "hay más capas" arriba o abajo del riel: flechita sobre un degradé del color del riel. Igual que railMore() en Android.
+struct RailMore: View {
+    let up: Bool
+    let small: Bool
+    var body: some View {
+        Text(up ? "▲" : "▼").font(bf(small ? 11 : 13)).foregroundColor(C.text)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: up ? .top : .bottom)
+            .frame(height: small ? 16 : 22)
+            .background(LinearGradient(colors: [C.top, C.top.opacity(0.8), C.top.opacity(0)], startPoint: up ? .top : .bottom, endPoint: up ? .bottom : .top))
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+    }
+}
+
+/// ⚙ AJUSTES: si está abierto, si se pidió el RUTEO (lo abre ESCENAS) y la hoja de ACERCA DE.
+final class SettingsPanel: ObservableObject {
+    static let shared = SettingsPanel()
+    @Published var open = UserDefaults.standard.string(forKey: "debugScreen")?.hasSuffix("ajustes") == true
+    /// ⇄ RUTEO abierto (las capturas de CI lo abren con debugScreen "ruteo…").
+    @Published var routing = UserDefaults.standard.string(forKey: "debugScreen")?.contains("ruteo") == true
+    @Published var about = false
+}
+
+/// Panel de ⚙ AJUSTES (arriba a la derecha, tablet y celular): idioma, tema, ⇄ RUTEO, tutorial, novedades,
+/// buscar actualización y ACERCA DE. En MÚSICO no está RUTEO. Igual que showSettings() en Android.
+struct SettingsOverlay: View {
+    let small: Bool
+    let musician: Bool
+    @Binding var tab: Tab
+    @Binding var detail: Strip?
+    @ObservedObject private var panel = SettingsPanel.shared
+    @ObservedObject private var updater = Updater.shared
+    @ObservedObject private var lang = Lang.shared
+    @State private var pickLang = false
+
+    private struct Item: Identifiable {
+        let id: String
+        let icon: IconKind?
+        let text: String
+        let act: () -> Void
+    }
+
+    private func close() { panel.open = false }
+
+    private var items: [Item] {
+        let i = max(0, Lang.codes.firstIndex(of: lang.code) ?? 0)
+        var l: [Item] = [
+            Item(id: "lang", icon: .globe, text: L("IDIOMA") + " · " + Lang.names[i].uppercased()) { pickLang = true },
+            Item(id: "theme", icon: C.isLight ? .sun : .moon, text: C.isLight ? "TEMA CLARO" : "TEMA OSCURO") { close(); Theme.shared.set(!C.isLight) },
+        ]
+        if !musician {
+            l.append(Item(id: "routing", icon: .routing, text: "RUTEO") { close(); detail = nil; panel.routing = true; tab = .scenes })
+        }
+        l.append(Item(id: "tutorial", icon: nil, text: "?  VER TUTORIAL") {
+            close()
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                if musician { Guide.shared.showScreenTour("mus") } else { tab = .mix; detail = nil; Guide.shared.startMix() }
+            }
+        })
+        l.append(Item(id: "news", icon: .star, text: "VER NOVEDADES") { close(); DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { Guide.shared.showNews() } })
+        l.append(Item(id: "update", icon: nil, text: "BUSCAR ACTUALIZACIÓN") { updater.check(manual: true) { true } })
+        l.append(Item(id: "about", icon: nil, text: "ACERCA DE") { close(); panel.about = true })
+        return l
+    }
+
+    var body: some View {
+        ZStack(alignment: .topTrailing) {
+            Color.black.opacity(0.43).ignoresSafeArea()
+                .onTapGesture { close() }
+            VStack(alignment: .leading, spacing: small ? 6 : 10) {
+                HStack(spacing: 8) {
+                    Icon(kind: .gear, size: small ? 16 : 20, color: C.text)
+                    Text(L("AJUSTES")).font(bf(small ? 15 : 18)).foregroundColor(C.text)
+                    Spacer(minLength: 4)
+                    Text(L("Tocá afuera para cerrar")).font(bf(small ? 10 : 11)).foregroundColor(C.dim).lineLimit(1)
+                }
+                .frame(height: small ? 28 : 36)
+                LazyVGrid(columns: [GridItem(.flexible(), spacing: small ? 6 : 10), GridItem(.flexible(), spacing: small ? 6 : 10)], spacing: small ? 6 : 10) {
+                    ForEach(items) { it in
+                        Pill(text: it.text, style: .outline, size: small ? 13 : 16, icon: it.icon, action: it.act)
+                            .frame(height: small ? 44 : 54)
+                    }
+                }
+                if let m = updater.manualResult {
+                    Text(L(m)).font(bf(small ? 11 : 13)).foregroundColor(C.dim).lineLimit(2)
+                }
+            }
+            .padding(.horizontal, small ? 12 : 16).padding(.vertical, small ? 8 : 12)
+            .frame(width: small ? 460 : 540)
+            .background(RoundedRectangle(cornerRadius: 14).fill(C.surface))
+            .overlay(RoundedRectangle(cornerRadius: 14).stroke(C.line))
+            .padding(.top, small ? 44 : 60).padding(.trailing, small ? 8 : 12)
+            .confirmationDialog(L("Idioma"), isPresented: $pickLang, titleVisibility: .visible) {
+                ForEach(0..<Lang.codes.count, id: \.self) { i in
+                    Button((Lang.codes[i] == lang.code ? "✓ " : "") + Lang.names[i]) { close(); Lang.shared.set(Lang.codes[i]) }
+                }
+                Button(L("Cancelar"), role: .cancel) {}
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }

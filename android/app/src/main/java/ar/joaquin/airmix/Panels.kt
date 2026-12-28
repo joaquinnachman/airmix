@@ -74,7 +74,7 @@ fun Context.stripView(s: Strip, target: SendTarget, framed: Boolean = false, ope
     val info = row()
     info.gravity = Gravity.CENTER_VERTICAL
     info.setPadding(dp(sz(8, 3)), 0, dp(sz(8, 3)), 0)
-    if (!mus) info.addView(toggle("S", s.soloAddr, BtnStyle.SMALL, color = C.SOLO, sp = sz(15f, 11f)), lp(dp(sz(38, 24)), dp(sz(32, 22))))
+    if (!mus) info.addView(toggle("S", s.soloAddr, BtnStyle.SMALL, color = C.SOLO, sp = sz(15f, 11f)).also { it.contentDescription = T("SOLO ${s.title}") }, lp(dp(sz(38, 24)), dp(sz(32, 22))))
     if (k && s.kind != Kind.LR) {
         title.maxLines = 1
         title.fitOneLine(7)
@@ -95,6 +95,7 @@ fun Context.stripView(s: Strip, target: SendTarget, framed: Boolean = false, ope
     fader.fillColor = if (sendAddr != null) C.SENDS else Sector.of(s.kind)
     // MAIN LR: el fader se protege de roces (hay que mantenerlo apretado ~0,6 s para moverlo).
     fader.guarded = s.kind == Kind.LR && faderAddr == s.faderAddr
+    fader.a11yName = { s.title + " " + (App.store.get(s.nameAddr)?.toString()?.trim() ?: "") }
     fader.bind(faderAddr) { v ->
         val f = v.asF()
         fader.setValue(f)
@@ -127,6 +128,7 @@ fun Context.stripView(s: Strip, target: SendTarget, framed: Boolean = false, ope
     // MAIN LR: mutear exige mantener apretado 2 s (para no mutear el PA sin querer). Desmutear: un toque.
     val mute: View = if (s.kind == Kind.LR) HoldMuteBtn(this, s.onAddr, sz(18f, 13f))
     else toggle("MUTE", s.onAddr, BtnStyle.MUTE, invert = true, color = C.MUTE, sp = sz(18f, 13f))
+    mute.contentDescription = T("MUTE ${s.title}")
     col.addView(mute, lp(MATCH, dp(sz(48, 30))).m(dp(sz(8, 3)), dp(sz(6, 2)), dp(sz(8, 3)), dp(sz(10, 3))))
     if (k) col.setPadding(0, 0, 0, 0)
     return col
@@ -925,25 +927,68 @@ object StripSends {
         for (f in 1..App.console.fxSends) t.add(SendTarget(fx = f))
         return t.filter { s.sendAddr(it) != null }
     }
+
+    /**
+     * Tira anterior / siguiente para las flechas ‹ › del panel (mismo orden que las del detalle;
+     * un par linkeado cuenta como una sola tira). Da la vuelta al llegar al final.
+     */
+    fun neighbor(s: Strip, dir: Int): Strip {
+        val links = if (s.kind == Kind.CH) linkedPairs() else emptySet()
+        val list = ArrayList<Strip>()
+        for (x in stripsOfKind(s.kind)) {
+            if (s.kind == Kind.CH && x.idx % 2 == 0 && (x.idx - 1) in links) continue
+            list.add(if (s.kind == Kind.CH && x.idx % 2 == 1 && x.idx in links && x.idx < App.console.channels) x.copy(pair = true) else x)
+        }
+        var i = list.indexOfFirst { it.idx == s.idx || (it.pair && it.idx + 1 == s.idx) }
+        if (i < 0 || list.isEmpty()) return s
+        for (k in 1..list.size) {
+            i = (i + dir + list.size) % list.size
+            if (targets(list[i]).isNotEmpty()) return list[i]
+        }
+        return s
+    }
 }
 
 /**
  * Mini panel con los envíos de una tira (canal, AUX o FX RTN) a cada bus y FX, con nombre y color del bus
  * y un fader para moverlos ahí mismo. Igual que StripSendsPanel en iOS.
  */
-fun Context.stripSendsPanel(s: Strip): View {
+fun Context.stripSendsPanel(s: Strip, onStep: ((Int) -> Unit)? = null): View {
     val list = StripSends.targets(s)
     val box = col()
     box.background = rounded(C.SURFACE, 14, C.LINE)
-    box.setPadding(dp(10), dp(8), dp(10), dp(10))
+    box.setPadding(dp(10), dp(4), dp(4), dp(10))
     box.isClickable = true // los toques adentro no cierran el panel
     val head = label("ENVÍOS · ${s.title}", sz(16f, 13f), Sector.of(s.kind), Gravity.START or Gravity.CENTER_VERTICAL)
+    // El nombre largo se achica (y si no entra se corta) antes de llegar a las flechas.
+    head.fitOneLine(9)
+    head.ellipsize = android.text.TextUtils.TruncateAt.END
     head.bind(s.nameAddr) { v ->
         val n = v.toString().trim()
         head.text = if (n.isEmpty()) T("ENVÍOS · ${s.title}") else T("ENVÍOS · ${s.title} · $n")
     }
-    box.addView(head, lp(MATCH, dp(sz(26, 20))))
-    box.addView(label("Tocá afuera para cerrar", sz(11f, 10f), C.TEXT_DIM, Gravity.START or Gravity.CENTER_VERTICAL), lp(MATCH, dp(sz(16, 14))))
+    val top = row()
+    top.gravity = Gravity.CENTER_VERTICAL
+    val titles = col()
+    titles.addView(head, lp(MATCH, dp(sz(24, 20))))
+    titles.addView(label("Tocá afuera para cerrar", sz(11f, 10f), C.TEXT_DIM, Gravity.START or Gravity.CENTER_VERTICAL), lp(MATCH, dp(sz(16, 14))))
+    top.addView(titles, lp(0, WRAP, 1f))
+    if (onStep != null) {
+        // ‹ › chiquitas, pero con zona de toque de 44 dp; tocarlas no cierra el panel.
+        for ((glyph, dir) in listOf("‹" to -1, "›" to 1)) {
+            val hit = FrameLayout(this)
+            hit.isClickable = true
+            hit.contentDescription = Lang.t(if (dir < 0) "Canal anterior" else "Canal siguiente")
+            val b = Btn(this, glyph, BtnStyle.OUTLINE, sz(18f, 16f))
+            b.isClickable = false
+            b.isFocusable = false
+            b.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            hit.addView(b, FrameLayout.LayoutParams(dp(sz(34, 30)), dp(sz(30, 28)), Gravity.CENTER))
+            hit.setOnClickListener { onStep(dir) }
+            top.addView(hit, lp(dp(44), dp(44)))
+        }
+    }
+    box.addView(top, lp(MATCH, dp(44)))
 
     val r = row()
     r.gravity = Gravity.TOP

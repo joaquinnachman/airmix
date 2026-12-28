@@ -2,7 +2,16 @@
 
 | Función | Android | iOS |
 |---|---|---|
-| Tema OSCURO / CLARO (ESCENAS → ☾ / ☀; guardado, sin cortar la conexión) — C.light / Theme.shared | ✅ | ✅ |
+| ⚙ AJUSTES (arriba a la derecha): idioma, tema, RUTEO, tutorial, novedades, buscar actualización, ACERCA DE; sin RUTEO en MÚSICO; no abre con candado — showSettings() / SettingsOverlay | ✅ | ✅ |
+| Panel de ENVÍOS con ‹ › para pasar de canal sin cerrarlo (par linkeado = una tira) — StripSends.neighbor | ✅ | ✅ |
+| Íconos dibujados (engranaje, candado, copiar, estrella, notas, auriculares, idioma, sol/luna, ruteo) que siguen el tema — Icons.kt / Icons.swift | ✅ | ✅ |
+| Rótulos y valores de EFECTOS enteros (se achica la letra antes de cortar) — RackKnobView / RackKnob | ✅ | ✅ |
+| Riel con flechita ▲ / ▼ cuando las capas no entran (X32 en celular) — railMore / RailMore | ✅ | ✅ |
+| Elegir modo: CONTROL TOTAL con la lista de lo que trae — FULL_FEATURES / fullFeatures | ✅ | ✅ |
+| Lector de pantalla: faders (canal y dB, ajustable), MUTE, SOLO, perillas, candado, wifi, engranaje, flechas; botones prendidos = "seleccionado" | ✅ | ✅ |
+| Nombre de escena sugerido: solo la fecha | ✅ | ✅ |
+| Android 16 (targetSdk 36, apaisado fijo en tablets) | ✅ | — |
+| Tema OSCURO / CLARO (⚙ AJUSTES → TEMA; guardado, sin cortar la conexión) — C.light / Theme.shared | ✅ | ✅ |
 | Canal abierto (o último abierto) con fondo suave de su color de la consola — stripView(open) / StripView(open:) | ✅ | ✅ |
 | Franja de corte de conexión sin tapar reloj, nombres ni faders; un toque la saca | ✅ | ✅ |
 | Rótulos de MEDIDORES que no se enciman (se saltean los que no entran) | ✅ | ✅ |
@@ -11,17 +20,17 @@
 | GAIN de entradas de línea X Air con su rango real -12…+20 dB (XR12 CH 5-12, XR16 CH 9-16) — Console.gainMaxDb | ✅ | ✅ |
 | MAIN LR con CONFIG como un canal (nombre, color, mute, solo) + compresor y EQ de 6 bandas | ✅ | ✅ |
 | dB de pico de cada tira (abajo del dB del fader; sostiene 2 s) y rayita de pico en el medidor — Clip.peak / PeakView | ✅ | ✅ |
-| RUTEO (ESCENAS → ⇄ RUTEO): entradas de canal, MAIN OUT / auriculares, AUX OUT; XR18: retornos USB, USB a la compu y Ultranet; X32: bloques de entrada y fuente por canal — Routing.kt / Routing.swift | ✅ | ✅ |
+| RUTEO (⚙ AJUSTES → RUTEO): entradas de canal, MAIN OUT / auriculares, AUX OUT; XR18: retornos USB, USB a la compu y Ultranet; X32: bloques de entrada y fuente por canal — Routing.kt / Routing.swift | ✅ | ✅ |
 | EFECTOS: cada equipo con la cara del efecto que emula (FxLook: reverb, placa, delay, modulación, EQ a válvulas, vari-mu, óptico, FET, amp…) | ✅ | ✅ |
 | Orden compresor/EQ (X32/M32 `/…/dyn/pos`); en X Air se avisa que es fijo | ✅ | ✅ |
-| Idiomas: español, inglés, francés, alemán y portugués (ESCENAS → 🌐; tabla i18n.tsv idéntica en las dos apps) — Lang.kt / Lang.swift | ✅ | ✅ |
+| Idiomas: español, inglés, francés, alemán y portugués (⚙ AJUSTES → IDIOMA; tabla i18n.tsv idéntica en las dos apps) — Lang.kt / Lang.swift | ✅ | ✅ |
 | Pantalla de inicio: conexión (radar, consolas encontradas, última usada, IP a mano, DEMO) | ✅ | ✅ |
 | MAIN LR con recuadro fino (blanco apagado, fondo un toque más claro); en SENDS ON FADER / MÚSICO, la tira de la derecha con el color de su bus (stripView framed / StripView framed) | ✅ | ✅ |
 | Conexión sin repetidos: una tarjeta por consola (IP normalizada y nombre); la última usada, si no contesta, en una línea chica "Última vez … probar" | ✅ | ✅ |
 | Tutorial de primera vez: bienvenida + 8 pasos por MEZCLA (recuadro coral, tarjeta con miniatura, OMITIR TODO / ANTERIOR / SIGUIENTE) | ✅ | ✅ |
 | Recorridos cortos la primera vez en EFECTOS, MEDIDORES, SALA, ESCENAS y MÚSICO | ✅ | ✅ |
 | Novedades después de actualizar (una vez por versión, tabla en Guide.kt / Guide.swift) | ✅ | ✅ |
-| Tutorial y novedades a mano: ESCENAS → "? VER TUTORIAL"; ACERCA DE → VER TUTORIAL / VER NOVEDADES | ✅ | ✅ |
+| Tutorial y novedades a mano: ⚙ AJUSTES → VER TUTORIAL / VER NOVEDADES | ✅ | ✅ |
 | Elegir modo al conectar: CONTROL TOTAL / MÚSICO con los monitores de la consola (nombre y color) | ✅ | ✅ |
 | MODO MÚSICO: envíos a su monitor, volumen y mute del monitor, mute y EQ/comp/gate de canales; sin main, sala, ganancia, efectos, escenas ni solo | ✅ | ✅ |
 | Celular: MEZCLA compacta (sin fila de arriba, TAP/SENDS en el riel, cap angosto) y letra del sistema grande controlada | ✅ | ✅ |
@@ -58,7 +67,7 @@
 | NOTAS/TEMAS corre las tiras en tablet (encima en celular) | ✅ | ✅ |
 | MUTE del MAIN LR manteniendo 2 s (desmutear: un toque) | ✅ | ✅ |
 | LINK STEREO de canales (/config/chlink/N-M), par en una sola tira, capas dinámicas | ✅ | ✅ |
-| ACERCA DE (ESCENAS) | ✅ | ✅ |
+| ACERCA DE (⚙ AJUSTES) | ✅ | ✅ |
 | Capturas automáticas en CI (Robolectric / simulador) adjuntas al Release | ✅ | ✅ |
 | Acentos de color por sector (Sector en Ui.kt / Theme.swift) | ✅ | ✅ |
 | Cargar escena: links (chlink/buslink) y 48V según la escena, lo que falta en OFF; aviso de 48V | ✅ | ✅ |

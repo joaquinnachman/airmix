@@ -23,7 +23,7 @@ import android.widget.TextView
  * - Instalación nueva: después de elegir CONTROL TOTAL, bienvenida + recorrido de 8 pasos por MEZCLA;
  *   cada pantalla grande (EFECTOS, MEDIDORES, SALA, ESCENAS y el modo MÚSICO) tiene su recorrido corto la primera vez.
  * - Después de actualizar: solo las novedades de la versión, una vez (se guarda la última versión vista).
- * - Todo omitible; lo omitido no vuelve a salir solo. A mano: ESCENAS → "? VER TUTORIAL", ACERCA DE → VER TUTORIAL / VER NOVEDADES.
+ * - Todo omitible; lo omitido no vuelve a salir solo. A mano: ⚙ AJUSTES → VER TUTORIAL / VER NOVEDADES.
  */
 object Guide {
     class Step(val target: String, val art: String, val title: String, val text: String)
@@ -31,11 +31,11 @@ object Guide {
     class News(val art: String, val title: String, val text: String)
 
     /** Versión de las novedades de abajo (= versionName). Se completa en cada update junto con LEEME.md. */
-    const val NEWS_VERSION = "0.6.5"
+    const val NEWS_VERSION = "0.6.6"
     val NEWS = listOf(
-        News("nombre", "CANAL ABIERTO PINTADO", "La tira del canal que tenés abierto (o el último que abriste) queda pintada suave con su color de la consola: al volver a MEZCLA lo encontrás enseguida."),
-        News("fader", "TEMA CLARO PARA EL SOL", "En ESCENAS, abajo a la izquierda: ☾ OSCURO / ☀ CLARO. Cambia toda la app sin cortar la conexión y queda guardado."),
-        News("capas", "TODO MÁS PROLIJO", "En el celular entran todas las capas y las pestañas del detalle. El aviso de corte ya no tapa los nombres ni el reloj: un toque lo saca."),
+        News("derecha", "⚙ AJUSTES", "Arriba a la derecha, el engranaje: idioma, tema, RUTEO, tutorial, novedades, buscar actualización y ACERCA DE. ESCENAS quedó para guardar y cargar."),
+        News("nombre", "ENVÍOS CANAL POR CANAL", "Mantené apretado el nombre de una tira para ver sus envíos: con ‹ › (arriba a la derecha del panel) pasás al canal anterior o al siguiente sin cerrarlo."),
+        News("capas", "ÍCONOS Y TEXTOS ENTEROS", "Íconos dibujados que siguen el tema, rótulos de EFECTOS enteros y una flechita en las capas cuando hay más. La escena nueva se llama con la fecha."),
     )
 
     val MIX = Tour("mix", "", listOf(
@@ -44,7 +44,7 @@ object Guide {
         Step("mix.fader", "fader", "FADER, S Y MUTE", "Arrastrá el fader para subir o bajar. S es el solo para escuchar ese canal; MUTE lo corta. Las marcas rojas avisan que clipeó."),
         Step("mix.main", "main", "MAIN LR", "El volumen general. El fader está protegido: mantenelo apretado medio segundo y recién ahí se mueve. Para mutearlo hay que mantener MUTE 2 segundos."),
         Step("mix.tabs", "tabs", "PANTALLAS", "MEZCLA es esta. EFECTOS es el rack; MEDIDORES, todos los niveles y el LINE CHECK; SALA mide dónde puede acoplar; ESCENAS guarda y carga."),
-        Step("mix.derecha", "derecha", "CANDADO, WIFI Y CONEXIÓN", "Candado: mantenelo apretado y la pantalla no responde a toques (sigue mostrando todo). La luz del wifi va de verde a rojo según la conexión."),
+        Step("mix.derecha", "derecha", "AJUSTES, CANDADO Y CONEXIÓN", "⚙ abre AJUSTES (idioma, tema, RUTEO, tutorial). Candado: mantenelo apretado y la pantalla no responde a toques. La luz del wifi va de verde a rojo según la conexión."),
         Step("mix.reloj", "reloj", "RELOJ DEL SHOW", "Tocalo para arrancar o pausar. Mantenelo apretado para verlo gigante y mostrárselo a los músicos desde lejos."),
         Step("mix.herramientas", "herramientas", "TAP, SENDS Y MUTE FX", "TAP marca el tempo de los delays. SENDS ON FADER convierte los faders en la mezcla de un monitor. MUTE FX (abajo a la izquierda) corta todos los efectos entre temas."),
     ))
@@ -66,7 +66,7 @@ object Guide {
         "scenes" to Tour("scenes", "ESCENAS", listOf(
             Step("scenes.save", "escenas", "GUARDAR LA MEZCLA", "LEER CONSOLA Y GUARDAR copia toda la mezcla en el dispositivo, sin internet. Se abre también en X-Air Edit."),
             Step("scenes.list", "escenas", "CARGAR UNA ESCENA", "Tocá CARGAR para mandarla a la consola. Antes te avisa qué entradas quedan con 48V."),
-            Step("scenes.help", "tutorial", "VOLVER A VER EL TUTORIAL", "Con ? VER TUTORIAL (o desde ACERCA DE) repasás todo cuando quieras."),
+            Step("ajustes", "tutorial", "VOLVER A VER EL TUTORIAL", "En ⚙ AJUSTES (arriba a la derecha) → VER TUTORIAL repasás todo cuando quieras."),
         )),
         "mus" to Tour("mus", "MÚSICO", listOf(
             Step("mix.header", "musico", "TU MONITOR", "Los faders son lo que te llega a vos: subí o bajá cada canal en tu monitor. La sala no se toca. CAMBIAR MONITOR te lleva a elegir otro."),
@@ -515,7 +515,7 @@ class GuideOverlay(ctx: Context) : FrameLayout(ctx) {
         val logo = GuideLogo(this)
         c.addView(logo, lp(dp(sz(96, 64)), dp(sz(50, 32))))
         c.addView(txt("BIENVENIDO A AIRMIX", sz(40f, 26f), G.TEXT).also { it.letterSpacing = 0.05f; it.gravity = Gravity.CENTER }, lp(MATCH, WRAP).m(t = dp(sz(12, 6))))
-        val body = txt("Te mostramos en un minuto todo lo que hay en pantalla.\nLo podés saltear y volver a verlo cuando quieras desde ESCENAS → ACERCA DE.", sz(16f, 12f), G.BODY, bold = false, lines = 4)
+        val body = txt("Te mostramos en un minuto todo lo que hay en pantalla.\nLo podés saltear y volver a verlo cuando quieras desde ⚙ AJUSTES → VER TUTORIAL.", sz(16f, 12f), G.BODY, bold = false, lines = 4)
         body.gravity = Gravity.CENTER
         body.setLineSpacing(0f, 1.3f)
         c.addView(body, lp(MATCH, WRAP).m(t = dp(sz(12, 6))))

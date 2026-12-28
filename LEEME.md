@@ -1,5 +1,17 @@
 # AirMix — control liviano para Behringer XR12 / XR16 / XR18 / X32
 
+## Novedades 0.6.6
+- **⚙ AJUSTES:** un engranajecito arriba a la derecha (tablet y celular), al lado del candado, abre un panel con IDIOMA, TEMA OSCURO / CLARO, ⇄ RUTEO, VER TUTORIAL, VER NOVEDADES, BUSCAR ACTUALIZACIÓN y ACERCA DE. Esas opciones salieron de ESCENAS, que quedó para guardar, cargar y abrir escenas. En MÚSICO no aparece RUTEO; con el candado puesto no abre. Tocar afuera lo cierra.
+- **Envíos canal por canal:** en el panel de ENVÍOS (mantener apretado el nombre de una tira) hay flechitas ‹ › arriba a la derecha: pasan al canal anterior / siguiente sin cerrar el panel y sin que se mueva de lugar. Un par linkeado cuenta como una sola tira.
+- **Íconos dibujados** en lugar de los emojis: engranaje, candado abierto / cerrado, copiar, estrella de FAVS y NOVEDADES, notas, auriculares de MÚSICO, idioma, sol / luna y ruteo. Toman el color del texto, así siguen el tema claro / oscuro.
+- **Textos enteros:**
+  - EFECTOS: si un rótulo o un valor no entra ("FEED LO CUT", "32.3 Hz", "BASS MULT"), se achica la letra antes de cortarlo, en todos los efectos;
+  - celular con X32: cuando las capas del riel no entran (MATRIX, DCA, FAVS), una flechita ▼ / ▲ con degradé avisa que se desplaza;
+  - elegir modo: la tarjeta de CONTROL TOTAL muestra lo que trae, en vez del hueco vacío.
+- **Accesibilidad:** el lector de pantalla (TalkBack / VoiceOver) dice el canal y los dB de cada fader, MUTE y SOLO con su canal, el nombre y valor de cada perilla, el candado, el wifi, el engranaje y las flechas; los botones prendidos se anuncian como "seleccionado" (no solo por el color). Con el lector, deslizar arriba / abajo mueve faders y perillas de a poco (el fader del MAIN sigue protegido).
+- **Nombre de escena sugerido:** solo la fecha ("28-12").
+- **Android 16:** targetSdk 36, apaisado fijo también en tablets y VOLVER como siempre. Repaso de traducciones.
+
 ## Novedades 0.6.5
 - **Canal abierto pintado:** la tira del canal cuyo detalle está abierto (o el último que abriste) queda con un fondo suave de su color de la consola, para encontrarlo enseguida al volver a MEZCLA.
 - **Tema claro, para shows de día al sol:** en ESCENAS, abajo a la izquierda, "☾ OSCURO" / "☀ CLARO". Cambia toda la app sin cortar la conexión y queda guardado. El oscuro sigue siendo el de siempre.
@@ -70,7 +82,7 @@
 - **RTA del canal (X Air).** Al abrir el EQ, el espectro es el de esa tira (canal, bus o MAIN) y no siempre el MAIN LR; arriba dice "RTA: CH 01". Al salir, la fuente del RTA vuelve a como estaba. El detector de acople ahora marca en el canal implicado, y en el EQ del MAIN detecta el acople general.
 
 ## Novedades 0.5.2
-- **Aviso de actualización.** Al abrir la app con internet, si hay una versión nueva aparece "Hay una versión nueva de AirMix · ACTUALIZAR". En Android la baja y abre el instalador: tocás "Actualizar" y se instala encima. La primera vez Android pide habilitar "Permitir de esta fuente". Nunca avisa conectada a la consola ni con el candado puesto. También: ESCENAS → ACERCA DE → "Buscar actualización". En iPhone/iPad avisa y abre la página del Release.
+- **Aviso de actualización.** Al abrir la app con internet, si hay una versión nueva aparece "Hay una versión nueva de AirMix · ACTUALIZAR". En Android la baja y abre el instalador: tocás "Actualizar" y se instala encima. La primera vez Android pide habilitar "Permitir de esta fuente". Nunca avisa conectada a la consola ni con el candado puesto. También: ⚙ AJUSTES → "BUSCAR ACTUALIZACIÓN" (hasta 0.6.5: ESCENAS → ACERCA DE). En iPhone/iPad avisa y abre la página del Release.
 
 ## Novedades 0.5.1
 - **EFECTOS como rack.** Cada efecto es un equipo de rack, con un display con el nombre (tocalo para cambiar el efecto) y todas sus perillas para editar ahí mismo, más RETORNO y MUTE.
