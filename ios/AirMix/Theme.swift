@@ -291,6 +291,10 @@ struct Pill: View {
     var size: CGFloat = 15
     /// Color del texto cuando no está activo (nil = el del estilo).
     var idleColor: Color? = nil
+    /// Ícono dibujado antes del texto (o solo, si el texto está vacío). Toma el color del texto.
+    var icon: IconKind? = nil
+    /// Ícono después del texto (FAVS ★).
+    var trailingIcon: IconKind? = nil
     let action: () -> Void
 
     private var fg: Color {
@@ -323,18 +327,26 @@ struct Pill: View {
 
     var body: some View {
         Button(action: action) {
-            Text(L(text))
-                .font(bf(size))
-                .multilineTextAlignment(.center)
-                .lineLimit(2)
-                .minimumScaleFactor(0.5)
-                .foregroundColor(fg)
+            HStack(spacing: size * 0.4) {
+                if let i = icon { Icon(kind: i, size: size * 1.15, color: fg) }
+                if !text.isEmpty {
+                    Text(L(text))
+                        .font(bf(size))
+                        .multilineTextAlignment(.center)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.5)
+                        .foregroundColor(fg)
+                }
+                if let i = trailingIcon { Icon(kind: i, size: size * 1.1, color: fg) }
+            }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background(RoundedRectangle(cornerRadius: style == .tab ? 8 : 10).fill(bg))
                 .overlay(RoundedRectangle(cornerRadius: style == .tab ? 8 : 10).stroke(stroke, lineWidth: 1))
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        // Lector de pantalla: el estado prendido / apagado no depende solo del color.
+        .accessibilityAddTraits(active ? .isSelected : [])
     }
 }
 

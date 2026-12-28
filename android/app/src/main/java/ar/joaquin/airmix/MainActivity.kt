@@ -77,6 +77,7 @@ class MainActivity : Activity() {
     private var everConnected = false
     private lateinit var lostBanner: TextView
     private lateinit var lockBtn: Btn
+    private lateinit var settingsBtn: Btn
     private lateinit var start: StartScreen
     private lateinit var musChip: Btn
     private var discoverTick = 0
@@ -432,7 +433,8 @@ class MainActivity : Activity() {
         musChip.visibility = View.GONE
         musChip.setOnClickListener { openStart(connection = false) }
         top.addView(musChip, lp(dp(sz(230, 150)), dp(sz(40, 32))).m(r = dp(sz(8, 4))))
-        lockBtn = Btn(this, "🔓", BtnStyle.OUTLINE, sz(18f, 15f))
+        lockBtn = Btn(this, "", BtnStyle.OUTLINE, sz(18f, 15f))
+        setLockIcon(false)
         lockBtn.activeColor = C.ACCENT
         lockBtn.setOnClickListener {
             Toast.makeText(this, if (locked) T("Mantené apretado para desbloquear") else T("Mantené apretado para bloquear la pantalla"), Toast.LENGTH_SHORT).show()
@@ -441,6 +443,13 @@ class MainActivity : Activity() {
             setLocked(!locked)
             true
         }
+        // ⚙ AJUSTES: idioma, tema, RUTEO, tutorial, novedades, actualización y ACERCA DE (antes estaban en ESCENAS).
+        settingsBtn = Btn(this, "", BtnStyle.OUTLINE, sz(18f, 15f))
+        settingsBtn.text = Icons.text(Icons.Kind.GEAR)
+        settingsBtn.contentDescription = T("Ajustes")
+        settingsBtn.tag = "tour:ajustes"
+        settingsBtn.setOnClickListener { showSettings() }
+        top.addView(settingsBtn, lp(dp(sz(52, 42)), dp(sz(40, 34))).m(r = dp(sz(8, 4))))
         top.addView(lockBtn, lp(dp(sz(52, 42)), dp(sz(40, 34))).m(r = dp(sz(8, 4))))
         conn = Btn(this, "", BtnStyle.OUTLINE, sz(14f, 12f))
         conn.maxLines = 1
@@ -570,6 +579,10 @@ class MainActivity : Activity() {
     }
 
     /** Aplica CONTROL TOTAL o MÚSICO a toda la interfaz. */
+    /** Auriculares dibujados + texto (chip de MÚSICO). */
+    private fun headText(t: String): CharSequence =
+        android.text.SpannableStringBuilder(Icons.text(Icons.Kind.HEADPHONES)).append("  ").append(t)
+
     private fun applyMode() {
         val m = Mode.musician
         if (m && Mode.musicianBus > App.console.buses) Mode.musicianBus = 1
@@ -578,11 +591,11 @@ class MainActivity : Activity() {
         musChip.visibility = if (m) View.VISIBLE else View.GONE
         if (m) {
             val bus = Mode.musicianBus
-            musChip.text = T("🎧 MONITOR $bus")
+            musChip.text = headText("MONITOR $bus")
             musChip.bind(Strip(Kind.BUS, bus).nameAddr) { v ->
                 if (Mode.musicianBus == bus) {
                     val n = v.toString().trim()
-                    musChip.text = if (n.isEmpty()) T("🎧 MONITOR $bus") else T("🎧 MONITOR $bus · ${n.uppercase()}")
+                    musChip.text = headText(if (n.isEmpty()) "MONITOR $bus" else "MONITOR $bus · ${n.uppercase()}")
                 }
             }
         }
@@ -678,7 +691,7 @@ class MainActivity : Activity() {
         "mix.main" -> winRect(masterStrip)
         "mix.header" -> winRect(homeHeader)
         "mix.tabs" -> union(tabBtns.values.filter { it.visibility == View.VISIBLE })
-        "mix.derecha" -> union(listOf(lockBtn, wifi, conn))
+        "mix.derecha" -> union(listOf(settingsBtn, lockBtn, wifi, conn))
         "mix.reloj" -> winRect(timerView)
         "mix.herramientas" -> union(if (Layout.compact) railTools else toolViews)
         else -> winRect(window.decorView.findViewWithTag<View>("tour:$key"))
@@ -710,7 +723,9 @@ class MainActivity : Activity() {
         val maxW = resources.displayMetrics.widthPixels - dp(32)
         val w = minOf(n * colW + dp(24), maxW).coerceAtLeast(dp(220))
         val h = dp(sz(380, 280)).coerceAtMost(resources.displayMetrics.heightPixels - dp(sz(80, 56)))
-        overlay.addView(stripSendsPanel(s), FrameLayout.LayoutParams(w, h, Gravity.CENTER))
+        // Las flechas rearman el panel con la tira vecina en el mismo lugar (las suscripciones
+        // de la anterior se sueltan solas al sacar sus vistas).
+        overlay.addView(stripSendsPanel(s) { d -> showSends(StripSends.neighbor(s, d)) }, FrameLayout.LayoutParams(w, h, Gravity.CENTER))
         overlay.visibility = View.VISIBLE
     }
 
@@ -777,6 +792,16 @@ class MainActivity : Activity() {
             "inicio-ultima" -> {
                 start.lastIp = "192.168.1.1"
                 start.showConnection()
+            }
+            // 0.6.6: ⚙ AJUSTES abierto (idioma, tema, RUTEO, tutorial, novedades, actualización, ACERCA DE).
+            "ajustes" -> {
+                start.hide()
+                bigTimer.visibility = View.GONE
+                guide.cancel()
+                tab = Tab.MIX
+                detail = null
+                render()
+                showSettings()
             }
             "escenas" -> {
                 start.hide()
@@ -877,13 +902,21 @@ class MainActivity : Activity() {
                 bigTimer.visibility = View.GONE
                 locked = false
                 lockBtn.active = false
-                lockBtn.text = "🔓"
+                setLockIcon(false)
                 startDemo()
             }
             "envios" -> {
+                start.hide()
                 bigTimer.visibility = View.GONE
                 if (!Demo.on) startDemo()
                 showSends(Strip(Kind.CH, 1))
+            }
+            // 0.6.6: el panel de envíos después de tocar › (pasa al CH 02 en el mismo lugar).
+            "envios-siguiente" -> {
+                start.hide()
+                bigTimer.visibility = View.GONE
+                if (!Demo.on) startDemo()
+                showSends(StripSends.neighbor(Strip(Kind.CH, 1), 1))
             }
             // 0.7.0: RUTEO (XR12 y XR18 de demo), demo de X32, capa DCA y CONFIG del MAIN.
             "ruteo", "ruteo-xr18" -> {
@@ -913,12 +946,12 @@ class MainActivity : Activity() {
                 render()
             }
             // 0.7.0: la app en inglés (y de vuelta a castellano).
-            "ingles", "castellano" -> {
+            "ingles", "aleman", "castellano" -> {
                 start.hide()
                 guide.cancel()
                 bigTimer.visibility = View.GONE
                 hideSends()
-                Lang.set(this, if (name == "ingles") "en" else "es")
+                Lang.set(this, when (name) { "ingles" -> "en"; "aleman" -> "de"; else -> "es" })
                 applyLanguage()
                 tab = Tab.MIX
                 detail = null
@@ -965,16 +998,22 @@ class MainActivity : Activity() {
                 lostBanner.visibility = View.VISIBLE
                 locked = true
                 lockBtn.active = true
-                lockBtn.text = "🔒"
+                setLockIcon(true)
             }
         }
+    }
+
+    /** Candado dibujado (abierto / cerrado) y su descripción para el lector de pantalla. */
+    private fun setLockIcon(on: Boolean) {
+        lockBtn.text = Icons.text(if (on) Icons.Kind.LOCK else Icons.Kind.UNLOCK)
+        lockBtn.contentDescription = T(if (on) "Candado puesto: mantené apretado para desbloquear" else "Candado: mantené apretado para bloquear la pantalla")
     }
 
     /** CANDADO: mantener apretado para bloquear / desbloquear. La pantalla sigue prendida y mostrando todo. */
     private fun setLocked(on: Boolean) {
         locked = on
         lockBtn.active = on
-        lockBtn.text = if (on) "🔒" else "🔓"
+        setLockIcon(on)
         vibrate(longArrayOf(0, 60))
         Toast.makeText(this, if (on) T("Pantalla bloqueada. Mantené el candado para desbloquear.") else T("Pantalla desbloqueada"), Toast.LENGTH_SHORT).show()
     }
@@ -1021,6 +1060,20 @@ class MainActivity : Activity() {
      * Celular: todo más chico, y TAP / SENDS ON FADER vienen acá abajo (así la fila de arriba de MEZCLA no existe).
      * MÚSICO: solo canales, AUX y FX RTN (su monitor va fijo a la derecha); sin MUTE FX, TAP ni SENDS.
      */
+    /** Aviso de "hay más capas" arriba o abajo del riel: flechita sobre un degradé del color del riel. */
+    private fun railMore(up: Boolean): View {
+        val t = label(if (up) "▲" else "▼", sz(11f, 9f), C.TEXT_DIM)
+        val bg = C.NAV_BG
+        t.background = android.graphics.drawable.GradientDrawable(
+            if (up) android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM else android.graphics.drawable.GradientDrawable.Orientation.BOTTOM_TOP,
+            intArrayOf(bg, (bg and 0x00FFFFFF) or (0xCC shl 24), bg and 0x00FFFFFF)
+        )
+        t.gravity = if (up) Gravity.CENTER_HORIZONTAL or Gravity.TOP else Gravity.CENTER_HORIZONTAL or Gravity.BOTTOM
+        t.visibility = View.INVISIBLE
+        t.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        return t
+    }
+
     private fun rebuildRail() {
         val mus = Mode.musician
         layers = if (mus) buildLayers().filter { it.kind == Kind.CH || it.kind == Kind.AUX || it.kind == Kind.RTN }
@@ -1062,6 +1115,8 @@ class MainActivity : Activity() {
             b.activeColor = if (l.fav) C.YELLOW else Sector.of(l.kind)
             b.idleText = if (l.fav) C.YELLOW else Sector.of(l.kind)
             b.refresh()
+            // FAVS con la estrella dibujada: toma el color del texto (se ve también con el botón prendido).
+            if (l.fav) b.text = android.text.SpannableStringBuilder("FAVS  ").append(Icons.text(Icons.Kind.STAR))
             b.setOnClickListener {
                 layerIdx = i
                 tab = Tab.MIX
@@ -1075,12 +1130,27 @@ class MainActivity : Activity() {
         val sv = ScrollView(this)
         sv.isVerticalScrollBarEnabled = false
         sv.addView(list, FrameLayout.LayoutParams(MATCH, WRAP))
-        rail.addView(sv, lp(MATCH, 0, 1f))
+        // Si las capas no entran (X32 en el celular), una flechita con degradé avisa que hay más arriba / abajo.
+        val railBox = FrameLayout(this)
+        railBox.addView(sv, FrameLayout.LayoutParams(MATCH, MATCH))
+        val moreUp = railMore(true)
+        val moreDown = railMore(false)
+        railBox.addView(moreUp, FrameLayout.LayoutParams(MATCH, dp(sz(22, 16)), Gravity.TOP))
+        railBox.addView(moreDown, FrameLayout.LayoutParams(MATCH, dp(sz(22, 16)), Gravity.BOTTOM))
+        val more = {
+            moreUp.visibility = if (sv.canScrollVertically(-1)) View.VISIBLE else View.INVISIBLE
+            moreDown.visibility = if (sv.canScrollVertically(1)) View.VISIBLE else View.INVISIBLE
+        }
+        sv.setOnScrollChangeListener { _, _, _, _, _ -> more() }
+        sv.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> more() }
+        rail.addView(railBox, lp(MATCH, 0, 1f))
         railLayers = list
         railScroll = sv
         railTools = emptyList()
 
-        val notesBtn = Btn(this, if (k) "✎" else "✎ NOTAS", BtnStyle.OUTLINE, sz(15f, 14f))
+        val notesBtn = Btn(this, "", BtnStyle.OUTLINE, sz(15f, 14f))
+        notesBtn.text = if (k) Icons.text(Icons.Kind.NOTES) else Icons.text(Icons.Kind.NOTES, "NOTAS")
+        notesBtn.contentDescription = T("NOTAS")
         notesBtn.setOnClickListener { toggleNotes() }
         if (mus) {
             rail.addView(notesBtn, lp(MATCH, dp(sz(44, 32))).m(dp(sz(10, 5)), dp(sz(8, 4)), dp(sz(10, 5)), dp(sz(14, 6))))
@@ -1136,7 +1206,6 @@ class MainActivity : Activity() {
         for (i in layerBtns.indices) {
             layerBtns[i].active = tab == Tab.MIX && i == layerIdx
             // La estrella de emoji es amarilla: sobre el botón prendido (amarillo) no se veía.
-            if (layers.getOrNull(i)?.fav == true) layerBtns[i].text = if (layerBtns[i].active) "FAVS ★" else "FAVS ⭐️"
         }
         val v: View = when (tab) {
             Tab.MIX -> {
@@ -1460,16 +1529,20 @@ class MainActivity : Activity() {
         if (mus) {
             bar.addView(label("⚠ cambia también lo que suena en la sala", sz(13f, 11f), C.YELLOW, Gravity.END or Gravity.CENTER_VERTICAL).also { it.maxLines = 1 }, lp(WRAP, dp(42)).m(r = dp(10)))
         } else {
-            val cp = Btn(this, if (Layout.compact) "📋" else "📋 COPIAR", BtnStyle.OUTLINE, sz(15f, 16f))
+            val cp = Btn(this, "", BtnStyle.OUTLINE, sz(15f, 16f))
+            cp.text = if (Layout.compact) Icons.text(Icons.Kind.COPY) else Icons.text(Icons.Kind.COPY, "COPIAR")
+            cp.contentDescription = T("COPIAR")
             cp.maxLines = 1
             cp.setOnClickListener { clipMenu(cp, s) }
             bar.addView(cp, lp(dp(sz(120, 42)), dp(sz(42, 36))).m(r = dp(sz(6, 4))))
         }
         val prev = Btn(this, "‹", BtnStyle.OUTLINE, 24f)
         prev.setOnClickListener { step(s, -1) }
+        prev.contentDescription = T("Canal anterior")
         bar.addView(prev, lp(dp(sz(54, 40)), dp(sz(42, 36))).m(r = dp(sz(6, 4))))
         val next = Btn(this, "›", BtnStyle.OUTLINE, 24f)
         next.setOnClickListener { step(s, 1) }
+        next.contentDescription = T("Canal siguiente")
         bar.addView(next, lp(dp(sz(54, 40)), dp(sz(42, 36))))
         root.addView(bar, lp(MATCH, dp(sz(60, 48))))
 
@@ -1495,7 +1568,8 @@ class MainActivity : Activity() {
         if (!::clipChip.isInitialized) return
         val c = Clipboard.clip
         clipChip.visibility = if (c == null) View.GONE else View.VISIBLE
-        clipChip.text = if (c == null) "" else if (Layout.compact) "📋" else T("📋 ${c.label}")
+        clipChip.text = if (c == null) "" else if (Layout.compact) Icons.text(Icons.Kind.COPY) else android.text.SpannableStringBuilder(Icons.text(Icons.Kind.COPY)).append("  ").append(T(c.label))
+        clipChip.contentDescription = if (c == null) null else T("Copiado: ${c.label}")
     }
 
     private fun clipInfo() {
@@ -2021,7 +2095,7 @@ class MainActivity : Activity() {
         name.setTextColor(C.TEXT)
         name.setHintTextColor(C.TICK)
         name.hint = T("Nombre de la escena")
-        name.setText("GYP " + java.text.SimpleDateFormat("dd-MM", java.util.Locale.US).format(java.util.Date()))
+        name.setText(java.text.SimpleDateFormat("dd-MM", java.util.Locale.US).format(java.util.Date()))
         name.setSingleLine()
         name.background = rounded(C.BG, 10, C.LINE)
         name.setPadding(dp(14), 0, dp(14), 0)
@@ -2052,29 +2126,10 @@ class MainActivity : Activity() {
         status.maxLines = 8
         statusCard.addView(status, lp(MATCH, WRAP).m(t = dp(6)))
         left.addView(statusCard, lp(MATCH, WRAP).m(t = dp(14)))
-        left.addView(View(this), lp(MATCH, 0, 1f))
-        val about = Btn(this, "ACERCA DE", BtnStyle.OUTLINE, 13f)
-        about.setTextColor(C.TEXT_DIM)
-        about.setOnClickListener { showAbout() }
-        val bottom = row()
-        bottom.addView(about, lp(dp(sz(130, 80)), dp(38)))
-        // RUTEO (como en MX-Mix): entradas, salidas, AUX OUT, USB y Ultranet.
-        val routing = Btn(this, "⇄ RUTEO", BtnStyle.OUTLINE, 13f)
-        routing.setOnClickListener { routingOpen = true; render() }
-        bottom.addView(routing, lp(dp(sz(110, 76)), dp(38)).m(l = dp(sz(8, 5))))
-        // IDIOMA de la app (español, inglés, francés, alemán, portugués).
-        val lang = Btn(this, "🌐 " + Lang.code.uppercase(), BtnStyle.OUTLINE, 13f)
-        lang.setOnClickListener { pickLanguage() }
-        bottom.addView(lang, lp(dp(sz(90, 58)), dp(38)).m(l = dp(sz(8, 5))))
-        // TEMA: oscuro (el de siempre) o claro, para shows de día al sol. Se rearma la pantalla sin cortar la conexión.
-        val theme = Btn(this, if (C.light) "☀ CLARO" else "☾ OSCURO", BtnStyle.OUTLINE, 13f)
-        theme.maxLines = 1
-        theme.setOnClickListener { setLight(!C.light) }
-        bottom.addView(theme, lp(dp(sz(118, 88)), dp(38)).m(l = dp(sz(8, 5))))
-        left.addView(bottom, lp(MATCH, WRAP).m(t = dp(10)))
+        // ACERCA DE, RUTEO, idioma, tema y tutorial pasaron a ⚙ AJUSTES (arriba a la derecha): acá queda guardar, cargar y abrir.
         Scenes.onStatus = { msg -> status.text = T(msg) }
         Scenes.onSaveReady = { n, text -> onSceneRead(n, text) }
-        // Celular: la columna de la izquierda se desplaza (si no, ACERCA DE / RUTEO / 🌐 quedan fuera de la pantalla).
+        // Celular: la columna de la izquierda se desplaza (si no, el estado queda fuera de la pantalla).
         root.addView(if (Layout.compact) scroll(left) else left, lp(0, MATCH, 1f).m(r = dp(14)))
 
         // --- cargar
@@ -2084,13 +2139,6 @@ class MainActivity : Activity() {
         val open = Btn(this, "ABRIR .scn…", BtnStyle.OUTLINE, 15f)
         open.setOnClickListener { openDocument() }
         head.addView(open, lp(dp(sz(140, 110)), dp(40)))
-        // Tutorial a mano, siempre arriba a la derecha de ESCENAS.
-        val help = Btn(this, if (Layout.compact) "? TUTORIAL" else "?  VER TUTORIAL", BtnStyle.OUTLINE, sz(15f, 12f))
-        help.setTextColor(C.ACCENT)
-        help.background = rounded(0, 10, C.ACCENT).also { it.setStroke(dp(2), C.ACCENT) }
-        help.tag = "tour:scenes.help"
-        help.setOnClickListener { startMixTour() }
-        head.addView(help, lp(dp(sz(160, 104)), dp(40)).m(l = dp(8)))
         loadCard.tag = "tour:scenes.list"
         loadCard.addView(head)
         val list = col()
@@ -2168,11 +2216,86 @@ class MainActivity : Activity() {
             .show()
     }
 
-    /** ESCENAS → 🌐: elegir el idioma de la app. Se rearma la pantalla en el lugar (no corta la conexión). */
+    /**
+     * ⚙ AJUSTES (arriba a la derecha, tablet y celular): idioma, tema, ⇄ RUTEO, tutorial, novedades,
+     * buscar actualización y ACERCA DE. En MÚSICO no está RUTEO; con el candado puesto no abre.
+     */
+    private fun showSettings() {
+        if (locked) return
+        hideSends()
+        val mus = Mode.musician
+        val items = ArrayList<Pair<CharSequence, () -> Unit>>()
+        fun add(t: CharSequence, a: () -> Unit) { items.add(Pair(t, a)) }
+        val langName = Lang.NAMES.getOrElse(Lang.CODES.indexOf(Lang.code)) { "Español" }
+        add(android.text.SpannableStringBuilder(Icons.text(Icons.Kind.GLOBE, "IDIOMA")).append(" · ").append(langName.uppercase())) { pickLanguage() }
+        add(if (C.light) Icons.text(Icons.Kind.SUN, "TEMA CLARO") else Icons.text(Icons.Kind.MOON, "TEMA OSCURO")) { setLight(!C.light) }
+        if (!mus) add(Icons.text(Icons.Kind.ROUTING, "RUTEO")) {
+            tab = Tab.SCENES
+            detail = null
+            routingOpen = true
+            render()
+        }
+        add(T("?  VER TUTORIAL")) { if (mus) startMusicianTour() else startMixTour() }
+        add(Icons.text(Icons.Kind.STAR, "VER NOVEDADES")) { showNews() }
+        add(T("BUSCAR ACTUALIZACIÓN")) { Updater.check(this, manual = true) { true } }
+        add(T("ACERCA DE")) { showAbout() }
+
+        // Panel arriba a la derecha, abajo del engranaje (mismo fondo oscuro que ENVÍOS: tocar afuera cierra).
+        val box = col()
+        box.background = rounded(C.SURFACE, 14, C.LINE)
+        box.setPadding(dp(sz(16, 12)), dp(sz(10, 6)), dp(sz(16, 12)), dp(sz(14, 10)))
+        box.isClickable = true
+        val head = row()
+        head.gravity = Gravity.CENTER_VERTICAL
+        val title = label("", sz(18f, 15f), C.TEXT, Gravity.START or Gravity.CENTER_VERTICAL)
+        title.text = Icons.text(Icons.Kind.GEAR, "AJUSTES")
+        head.addView(title, lp(0, WRAP, 1f))
+        head.addView(label("Tocá afuera para cerrar", sz(11f, 10f), C.TEXT_DIM, Gravity.END or Gravity.CENTER_VERTICAL), lp(WRAP, WRAP))
+        box.addView(head, lp(MATCH, dp(sz(36, 28))))
+        val cols = 2
+        var r: LinearLayout? = null
+        items.forEachIndexed { i, (text, act) ->
+            if (i % cols == 0) {
+                val nr = row()
+                r = nr
+                box.addView(nr, lp(MATCH, dp(sz(54, 44))).m(t = dp(sz(10, 6))))
+            }
+            val b = Btn(this, "", BtnStyle.OUTLINE, sz(16f, 13f))
+            b.text = text
+            b.fitOneLine(9)
+            b.setPadding(dp(8), 0, dp(8), 0)
+            b.setOnClickListener {
+                hideSends()
+                act()
+            }
+            r!!.addView(b, lp(0, MATCH, 1f).m(l = if (i % cols == 0) 0 else dp(sz(10, 6))))
+        }
+        if (items.size % cols != 0) r?.addView(View(this), lp(0, MATCH, 1f).m(l = dp(sz(10, 6))))
+        overlay.removeAllViews()
+        val w = minOf(dp(sz(540, 460)), resources.displayMetrics.widthPixels - dp(24))
+        overlay.addView(box, FrameLayout.LayoutParams(w, WRAP, Gravity.TOP or Gravity.END).also {
+            it.topMargin = dp(sz(58, 44))
+            it.rightMargin = dp(sz(12, 8))
+        })
+        overlay.visibility = View.VISIBLE
+    }
+
+    /** VER TUTORIAL en MÚSICO: el recorrido corto de su pantalla (el de MEZCLA muestra cosas que en MÚSICO no están). */
+    private fun startMusicianTour() {
+        if (locked) return
+        tab = Tab.MIX
+        detail = null
+        layerIdx = 0
+        render()
+        val t = Guide.SCREENS["mus"] ?: return
+        guide.showTour(t, onDone = { Guide.done(prefs(), "mus") }, onSkip = {})
+    }
+
+    /** ⚙ AJUSTES → IDIOMA: elegir el idioma de la app. Se rearma la pantalla en el lugar (no corta la conexión). */
     private fun pickLanguage() {
         val cur = Lang.CODES.indexOf(Lang.code)
         AlertDialog.Builder(this, C.DIALOG)
-            .setTitle("🌐  " + T("Idioma"))
+            .setTitle(Icons.text(Icons.Kind.GLOBE, "Idioma"))
             .setSingleChoiceItems(Lang.NAMES.toTypedArray(), cur) { d, i ->
                 d.dismiss()
                 if (i != cur) {
@@ -2185,7 +2308,7 @@ class MainActivity : Activity() {
             .show()
     }
 
-    /** Tema claro / oscuro (☾ / ☀ en ESCENAS). */
+    /** Tema claro / oscuro (⚙ AJUSTES → TEMA). */
     private fun setLight(on: Boolean) {
         C.set(this, on)
         applyActivityTheme()
@@ -2199,12 +2322,15 @@ class MainActivity : Activity() {
 
     private fun applyLanguage() {
         val keepDetail = detail
+        val keepTab = tab
+        val keepRouting = routingOpen
         setContentView(buildRoot())
         watchLinks()
         rebuildRail()
         detail = keepDetail
-        tab = Tab.SCENES
-        routingOpen = false
+        // Se queda en la pantalla donde estaba (idioma y tema ahora se cambian desde ⚙ AJUSTES, en cualquier pestaña).
+        tab = keepTab
+        routingOpen = keepRouting
         applyMode()
         render()
         updateConn()
@@ -2268,26 +2394,12 @@ class MainActivity : Activity() {
             "Errores y sugerencias: joaquinnachman@gmail.com\n\n" +
             "App independiente, compatible con consolas Behringer X Air y X32. No está afiliada a Behringer ni a Music Tribe.\n\n" +
             "Tablas de efectos y formato de escenas basados en el trabajo de Patrick-Gilles Maillot. Tipografía del logo: Unbounded (SIL OFL)."
-        // Tutorial y novedades, a mano.
-        val box = row()
-        box.setPadding(dp(20), dp(4), dp(20), dp(4))
-        var dlg: AlertDialog? = null
-        val tut = Btn(this, "▶  VER TUTORIAL", BtnStyle.OUTLINE, 15f)
-        tut.setTextColor(C.ACCENT)
-        tut.background = rounded(0, 12, C.ACCENT).also { it.setStroke(dp(2), C.ACCENT) }
-        tut.setOnClickListener { dlg?.dismiss(); startMixTour() }
-        box.addView(tut, lp(0, dp(52), 1f).m(r = dp(10)))
-        val nov = Btn(this, "★  VER NOVEDADES", BtnStyle.OUTLINE, 15f)
-        nov.setTextColor(C.SENDS)
-        nov.background = rounded(0, 12, C.SENDS).also { it.setStroke(dp(2), C.SENDS) }
-        nov.setOnClickListener { dlg?.dismiss(); showNews() }
-        box.addView(nov, lp(0, dp(52), 1f))
-        dlg = AlertDialog.Builder(this, C.DIALOG)
+        // Tutorial, novedades y buscar actualización están en ⚙ AJUSTES, al lado de ACERCA DE.
+        AlertDialog.Builder(this, C.DIALOG)
             .setTitle(T("Acerca de"))
             .setMessage(msg)
-            .setView(box)
-            // Se cierra tocando afuera; los tres botones son acciones.
-            .setPositiveButton(T("Buscar actualización")) { _, _ -> Updater.check(this, manual = true) { true } }
+            // Se cierra tocando afuera o con Cerrar.
+            .setPositiveButton(T("Cerrar"), null)
             .setNeutralButton(T("Reportar error")) { _, _ ->
                 val i = Intent(Intent.ACTION_SENDTO, android.net.Uri.parse("mailto:joaquinnachman@gmail.com"))
                     .putExtra(Intent.EXTRA_SUBJECT, "AirMix $ver: error / sugerencia")

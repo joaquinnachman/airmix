@@ -23,10 +23,14 @@ struct FaderView: View {
     private static let marks: [(Float, String)] = [(10, "+10"), (5, "+5"), (0, "0"), (-5, "-5"), (-10, "-10"), (-20, "-20"), (-30, "-30"), (-40, "-40"), (-60, "-60")]
     private static let labelOrder = [2, 8, 0, 5, 4, 7, 1, 6, 3]
 
-    init(addr: String, fill: Color, guarded: Bool = false) {
+    /// Lector de pantalla: de qué tira es ("CH 01 VOZ 1").
+    var a11yName = ""
+
+    init(addr: String, fill: Color, guarded: Bool = false, a11yName: String = "") {
         _p = ObservedObject(wrappedValue: Store.shared.param(addr))
         self.fill = fill
         self.guarded = guarded
+        self.a11yName = a11yName
     }
 
     var body: some View {
@@ -125,6 +129,15 @@ struct FaderView: View {
                     }
             )
         }
+        // Lector de pantalla: canal y dB; deslizar arriba / abajo lo mueve de a poco (el MAIN protegido no se mueve así).
+        .accessibilityElement()
+        .accessibilityLabel(a11yName.isEmpty ? L("Fader") : a11yName + " · " + L("Fader"))
+        .accessibilityValue(Fmt.faderDb(p.float ?? 0) + " dB")
+        .accessibilityAdjustableAction { dir in
+            guard !guarded else { return }
+            let v = min(max((p.float ?? 0) + (dir == .increment ? 0.02 : -0.02), 0), 1)
+            Store.shared.set(p.address, .f(v))
+        }
     }
 }
 
@@ -169,6 +182,19 @@ struct KnobView: View {
     }
 
     var body: some View {
+        knobBody
+            // Lector de pantalla: nombre y valor; deslizar arriba / abajo lo mueve de a poco.
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(L(spec.label))
+            .accessibilityValue(spec.steps > 1 ? spec.fmt((pos * Float(spec.steps - 1)).rounded()) : spec.fmt(pos))
+            .accessibilityAdjustableAction { dir in
+                let step: Float = spec.steps > 1 ? 1 / Float(spec.steps - 1) : 0.02
+                lastSent = -1
+                send(min(max(pos + (dir == .increment ? step : -step), 0), 1))
+            }
+    }
+
+    @ViewBuilder private var knobBody: some View {
         let pos = self.pos
         let text = spec.steps > 1 ? spec.fmt((pos * Float(spec.steps - 1)).rounded()) : spec.fmt(pos)
         HStack(spacing: 14) {

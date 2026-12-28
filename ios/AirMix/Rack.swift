@@ -142,7 +142,9 @@ struct RackKnob: View {
         let pos = self.pos
         let text = spec.steps > 1 ? spec.fmt((pos * Float(spec.steps - 1)).rounded()) : spec.fmt(pos)
         VStack(spacing: 2) {
-            Text(L(spec.label)).font(bf(10)).foregroundColor(look?.label ?? labelColor).lineLimit(1).minimumScaleFactor(0.6)
+            // Si no entra, se achica la letra antes de cortar ("FEED LO CUT", "32.3 Hz", "BASS MULT" enteros).
+            Text(L(spec.label)).font(bf(10)).foregroundColor(look?.label ?? labelColor).lineLimit(1).minimumScaleFactor(0.5)
+                .allowsTightening(true).frame(maxWidth: .infinity).padding(.horizontal, 1)
             Canvas { ctx, size in
                 let c = CGPoint(x: size.width / 2, y: size.height / 2)
                 let r = min(size.width, size.height) / 2 - 2
@@ -167,7 +169,15 @@ struct RackKnob: View {
                 ctx.stroke(ptr, with: .color(.white), style: StrokeStyle(lineWidth: 3, lineCap: .round))
             }
             Text(text).font(.system(size: 11, weight: .bold, design: .monospaced)).foregroundColor(look?.value ?? RackColors.lcdText)
-                .lineLimit(1).minimumScaleFactor(0.6)
+                .lineLimit(1).minimumScaleFactor(0.5).allowsTightening(true).frame(maxWidth: .infinity)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(L(spec.label))
+        .accessibilityValue(text)
+        .accessibilityAdjustableAction { dir in
+            let step: Float = spec.steps > 1 ? 1 / Float(spec.steps - 1) : 0.02
+            lastSent = -1
+            send(min(max(pos + (dir == .increment ? step : -step), 0), 1))
         }
         .padding(.vertical, 4)
         .contentShape(Rectangle())

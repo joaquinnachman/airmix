@@ -18,7 +18,7 @@ import android.widget.TextView
  * CLARO, para shows de día al sol. Mismos valores que C en Theme.swift. Sin asignaciones: son enteros fijos.
  */
 object C {
-    /** Tema claro. Se elige en ESCENAS (☾ / ☀), queda guardado y se rearma la pantalla sin cortar la conexión. */
+    /** Tema claro. Se elige en ⚙ AJUSTES → TEMA, queda guardado y se rearma la pantalla sin cortar la conexión. */
     var light = false
         private set
 
@@ -268,6 +268,8 @@ open class Btn(ctx: Context, label: String, private val style: BtnStyle = BtnSty
         bg.setColor(b)
         bg.setStroke(if (stroke != 0) strokeW else 0, stroke)
         setTextColor(if (!active && idleText != 0) idleText else t)
+        // Lector de pantalla: el estado prendido / apagado no depende solo del color.
+        isSelected = active
     }
 }
 

@@ -4,7 +4,7 @@ import android.content.Context
 
 /**
  * Idioma de la interfaz (pedido de Joaquín, 14/12/2026): español, inglés, francés, alemán y portugués.
- * Se elige en ESCENAS → 🌐 IDIOMA. La tabla está en assets/i18n.tsv y es IDÉNTICA a ios/AirMix/i18n.tsv:
+ * Se elige en ⚙ AJUSTES → IDIOMA. La tabla está en assets/i18n.tsv y es IDÉNTICA a ios/AirMix/i18n.tsv:
  * una fila por texto, columnas es / en / fr / de / pt (con \n para saltos de línea).
  * La clave es el texto en castellano tal como está en el código ("{}" = una parte que cambia: un número, un nombre);
  * si un texto no está en la tabla, queda en castellano.

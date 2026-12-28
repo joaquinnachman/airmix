@@ -204,12 +204,52 @@ class RackKnobView(ctx: Context, private val spec: Spec, private val accent: Int
         }
     })
 
+    // Rótulo y valor ya medidos (se recalculan al cambiar el tamaño o el valor, nunca en onDraw):
+    // si no entran, se achica la letra antes de cortar ("FEED LO CUT", "32.3 Hz", "BASS MULT" enteros).
+    private var lblText = ""
+    private var lblSize = 0f
+    private var valText = ""
+    private var valSize = 0f
+    private val measure = Paint(Paint.ANTI_ALIAS_FLAG)
+
     init {
         bind(spec.addr) { v ->
             val n = v.asF()
             pos = if (spec.steps > 1) (n / (spec.steps - 1)).coerceIn(0f, 1f) else n.coerceIn(0f, 1f)
+            fitValue()
             invalidate()
         }
+        contentDescription = Lang.t(spec.label)
+    }
+
+    override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) {
+        super.onSizeChanged(w, h, ow, oh)
+        measure.typeface = FONT
+        val fit = fit(Lang.t(spec.label), dpf(10.5f), w - dpf(4f))
+        lblText = fit.first
+        lblSize = fit.second
+        fitValue()
+    }
+
+    private fun fitValue() {
+        if (width == 0) return
+        measure.typeface = RackColors.LCD_FONT
+        val fit = fit(valueText(), dpf(11.5f), width - dpf(2f))
+        valText = fit.first
+        valSize = fit.second
+        contentDescription = Lang.t(spec.label) + ": " + valText
+    }
+
+    /** Achica la letra hasta 65 % para que entre; recién ahí corta. Usa `measure` con la tipografía ya puesta. */
+    private fun fit(text: String, base: Float, avail: Float): Pair<String, Float> {
+        measure.textSize = base
+        val w = measure.measureText(text)
+        if (w <= avail || avail <= 0f) return text to base
+        val size = maxOf(base * avail / w, base * 0.65f)
+        measure.textSize = size
+        var t = text
+        while (t.length > 2 && measure.measureText(t) > avail) t = t.dropLast(1)
+        return t to size
     }
 
     private fun sendNorm(v: Float) {
@@ -249,11 +289,9 @@ class RackKnobView(ctx: Context, private val spec: Spec, private val accent: Int
         val h = height.toFloat()
         p.typeface = FONT
         p.textAlign = Paint.Align.CENTER
-        p.textSize = dpf(10.5f)
+        p.textSize = lblSize
         p.color = look?.label ?: labelColor
-        var lbl = Lang.t(spec.label)
-        while (lbl.length > 3 && p.measureText(lbl) > w - dpf(4f)) lbl = lbl.dropLast(1)
-        c.drawText(lbl, w / 2f, dpf(12f), p)
+        c.drawText(lblText, w / 2f, dpf(12f), p)
 
         val top = dpf(18f)
         val bottom = h - dpf(22f)
@@ -295,11 +333,9 @@ class RackKnobView(ctx: Context, private val spec: Spec, private val accent: Int
         )
         // valor
         p.typeface = RackColors.LCD_FONT
-        p.textSize = dpf(11.5f)
+        p.textSize = valSize
         p.color = look?.value ?: RackColors.LCD_TEXT
-        var v = valueText()
-        while (v.length > 2 && p.measureText(v) > w - dpf(2f)) v = v.dropLast(1)
-        c.drawText(v, cx, h - dpf(6f), p)
+        c.drawText(valText, cx, h - dpf(6f), p)
     }
 }
 

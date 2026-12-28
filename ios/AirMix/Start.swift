@@ -4,6 +4,8 @@ import SwiftUI
 ///  1) CONEXIÓN: radar buscando consolas, las encontradas en una lista, conectar a mano por IP y DEMO.
 ///  2) ¿CÓMO VAS A USAR AIRMIX HOY?: CONTROL TOTAL o MÚSICO (con la lista de monitores de la consola conectada).
 struct StartView: View {
+    /// Lo que trae CONTROL TOTAL (tarjeta de elegir modo). Igual que StartScreen.FULL_FEATURES en Android.
+    static let fullFeatures = ["MEZCLA, EFECTOS y MEDIDORES", "SALA: dónde puede acoplar", "Envíos a los monitores", "ESCENAS de X-Air Edit y X32-Edit"]
     @ObservedObject private var core = Core.shared
     let small: Bool
     @State private var ip = UserDefaults.standard.string(forKey: "ip") ?? ""
@@ -184,6 +186,13 @@ struct StartView: View {
                     ConsoleArt().frame(width: small ? 92 : 190, height: small ? 48 : 100)
                     texts("CONTROL TOTAL", "OPERADOR · SONIDISTA · TÉCNICO", "Toda la consola: la sala, los monitores, efectos, escenas y SALA.",
                           C.accent, C.warmSub, C.warmText)
+                    // Lo que trae, en el lugar que quedaba vacío (la tarjeta tiene el alto de la de MÚSICO).
+                    Spacer(minLength: 0)
+                    VStack(spacing: small ? 2 : 6) {
+                        ForEach(Array(StartView.fullFeatures.prefix(small ? 3 : 4)), id: \.self) { f in
+                            Text("✓  " + L(f)).font(.system(size: small ? 11 : 16, weight: .medium)).foregroundColor(C.warmText).lineLimit(1).minimumScaleFactor(0.7)
+                        }
+                    }
                     Spacer(minLength: 0)
                     Button { core.musicianBus = 0; core.startPage = 0 } label: {
                         Text(L("ENTRAR  →")).font(bf(small ? 19 : 26)).foregroundColor(C.on(C.accent))

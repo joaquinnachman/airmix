@@ -60,6 +60,7 @@ struct StripView: View {
             HStack(spacing: 2) {
                 if !mus {
                     ParamToggle("S", addr: strip.soloAddr, color: C.solo, style: .small, size: k ? 11 : 14).frame(minWidth: 24, maxWidth: k ? 24 : 34).frame(height: k ? 22 : 28)
+                        .accessibilityLabel("SOLO " + strip.title)
                 }
                 if k && strip.kind != .lr {
                     Text(strip.title).font(bf(9)).foregroundColor(open && !framed ? C.text : Sector.of(strip.kind)).lineLimit(1).minimumScaleFactor(0.6)
@@ -82,7 +83,7 @@ struct StripView: View {
             }
             HStack(spacing: 2) {
                 // MAIN LR: el fader se protege de roces (hay que mantenerlo apretado ~0,6 s para moverlo).
-                FaderView(addr: faderAddr, fill: send != nil ? sendColor : Sector.of(strip.kind), guarded: strip.kind == .lr && faderAddr == strip.faderAddr)
+                FaderView(addr: faderAddr, fill: send != nil ? sendColor : Sector.of(strip.kind), guarded: strip.kind == .lr && faderAddr == strip.faderAddr, a11yName: strip.title)
                 if strip.meterL >= 0 {
                     // A la derecha de la barra, su propia escala en dBFS (no la del fader).
                     MeterView(l: strip.meterL, r: strip.meterR, scaleW: k ? 16 : 20, compact: k)
@@ -97,6 +98,7 @@ struct StripView: View {
                     HoldMuteButton(addr: strip.onAddr, size: k ? 13 : 16)
                 } else {
                     ParamToggle("MUTE", addr: strip.onAddr, invert: true, color: C.mute, style: .mute, size: k ? 13 : 16)
+                        .accessibilityLabel("MUTE " + strip.title)
                 }
             }
             .frame(height: k ? 28 : 46)
@@ -886,6 +888,28 @@ final class StripSends: ObservableObject {
         return t.filter { s.sendAddr($0) != nil }
     }
 
+    /// Tira anterior / siguiente para las flechas ‹ › del panel (mismo orden que las del detalle;
+    /// un par linkeado cuenta como una sola tira). Da la vuelta al llegar al final. Igual que neighbor() en Android.
+    static func neighbor(_ s: Strip, _ dir: Int) -> Strip {
+        let links: Set<Int> = s.kind == .ch ? linkedPairs() : []
+        let nCh = Core.shared.console.channels
+        var list: [Strip] = []
+        for x in stripsOfKind(s.kind) {
+            if s.kind == .ch && x.idx % 2 == 0 && links.contains(x.idx - 1) { continue }
+            if s.kind == .ch && x.idx % 2 == 1 && links.contains(x.idx) && x.idx < nCh {
+                list.append(Strip(kind: .ch, idx: x.idx, pair: true))
+            } else {
+                list.append(x)
+            }
+        }
+        guard var i = list.firstIndex(where: { $0.idx == s.idx || ($0.pair && $0.idx + 1 == s.idx) }), !list.isEmpty else { return s }
+        for _ in 0..<list.count {
+            i = (i + dir + list.count) % list.count
+            if !targets(list[i]).isEmpty { return list[i] }
+        }
+        return s
+    }
+
     func show(_ s: Strip) {
         guard !StripSends.targets(s).isEmpty else { return }
         UIImpactFeedbackGenerator(style: .medium).impactOccurred()
@@ -909,9 +933,20 @@ struct StripSendsPanel: View {
     var body: some View {
         let n = (name.value?.stringValue ?? "").trimmingCharacters(in: .whitespaces)
         VStack(alignment: .leading, spacing: 4) {
-            Text("ENVÍOS · \(strip.title)" + (n.isEmpty ? "" : " · \(n)"))
-                .font(bf(small ? 13 : 16)).foregroundColor(Sector.of(strip.kind)).lineLimit(1).minimumScaleFactor(0.6)
-            Text(L("Tocá afuera para cerrar")).font(bf(small ? 10 : 11)).foregroundColor(C.dim)
+            HStack(spacing: 0) {
+                // El nombre largo se achica (y si no entra se corta) antes de llegar a las flechas.
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("ENVÍOS · \(strip.title)" + (n.isEmpty ? "" : " · \(n)"))
+                        .font(bf(small ? 13 : 16)).foregroundColor(Sector.of(strip.kind)).lineLimit(1).minimumScaleFactor(0.6)
+                        .truncationMode(.tail)
+                    Text(L("Tocá afuera para cerrar")).font(bf(small ? 10 : 11)).foregroundColor(C.dim).lineLimit(1)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                // ‹ › chiquitas, pero con zona de toque de 44 pt; tocarlas no cierra el panel.
+                SendsArrow(glyph: "‹", label: L("Canal anterior"), small: small) { StripSends.shared.strip = StripSends.neighbor(strip, -1) }
+                SendsArrow(glyph: "›", label: L("Canal siguiente"), small: small) { StripSends.shared.strip = StripSends.neighbor(strip, 1) }
+            }
+            .frame(height: 44)
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 4) {
                     ForEach(StripSends.targets(strip), id: \.label) { t in
@@ -921,9 +956,28 @@ struct StripSendsPanel: View {
                 }
             }
         }
-        .padding(10)
+        .padding(.leading, 10).padding(.trailing, 4).padding(.top, 4).padding(.bottom, 10)
         .background(RoundedRectangle(cornerRadius: 14).fill(C.surface))
         .overlay(RoundedRectangle(cornerRadius: 14).stroke(C.line))
+    }
+}
+
+/// Flechita del panel de envíos: dibujo chico, zona de toque de 44 × 44.
+private struct SendsArrow: View {
+    let glyph: String
+    let label: String
+    let small: Bool
+    let action: () -> Void
+    var body: some View {
+        Button(action: action) {
+            Text(glyph).font(bf(small ? 16 : 18)).foregroundColor(C.text)
+                .frame(width: small ? 30 : 34, height: small ? 28 : 30)
+                .overlay(RoundedRectangle(cornerRadius: 8).stroke(C.line))
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(label)
     }
 }
 
