@@ -5,12 +5,12 @@ plugins {
 
 android {
     namespace = "ar.joaquin.airmix"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "ar.joaquin.airmix"
         minSdk = 26
-        targetSdk = 35
+        targetSdk = 36
         // versionCode = número de build del CI (tag build-NN): el aviso de actualización compara contra eso.
         versionCode = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 15
         versionName = "0.6.5"
@@ -48,6 +48,6 @@ android {
 // Solo para las capturas automáticas en CI (no van dentro del APK).
 dependencies {
     testImplementation("junit:junit:4.13.2")
-    testImplementation("org.robolectric:robolectric:4.14.1")
+    testImplementation("org.robolectric:robolectric:4.16")
 }
 // La app no tiene dependencias externas: solo el SDK de Android + Kotlin stdlib (las de test no se empaquetan).

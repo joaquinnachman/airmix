@@ -300,10 +300,10 @@ final class Scenes: ObservableObject {
                 } else {
                     busy = false
                     var extra = ""
-                    if skipped > 0 { extra += "\n• \(skipped) campos sin verificar quedaron como estaban." }
-                    if unknown > 0 { extra += "\n• \(unknown) bloques no soportados todavía (parámetros de FX, ruteo, etc.)." }
+                    if skipped > 0 { extra += L("\n• \(skipped) campos sin verificar quedaron como estaban.") }
+                    if unknown > 0 { extra += L("\n• \(unknown) bloques no soportados todavía (parámetros de FX, ruteo, etc.).") }
                     let ph = Scenes.phantomOn(scene)
-                    if !ph.isEmpty { extra += "\n• 48V prendido en: entrada \(ph.map(String.init).joined(separator: ", "))." }
+                    if !ph.isEmpty { extra += L("\n• 48V prendido en: entrada \(ph.map(String.init).joined(separator: ", ")).") }
                     status = "✓ Escena \"\(scene.name)\" cargada: \(writes.count) parámetros.\(extra)"
                 }
             }

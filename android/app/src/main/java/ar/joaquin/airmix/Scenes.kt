@@ -325,10 +325,10 @@ object Scenes {
                     } else {
                         loading = false
                         val extra = StringBuilder()
-                        if (skippedFields > 0) extra.append("\n• $skippedFields campos sin verificar quedaron como estaban.")
-                        if (unknownBlocks > 0) extra.append("\n• $unknownBlocks bloques no soportados todavía (parámetros de FX, ruteo, etc.).")
+                        if (skippedFields > 0) extra.append(T("\n• $skippedFields campos sin verificar quedaron como estaban."))
+                        if (unknownBlocks > 0) extra.append(T("\n• $unknownBlocks bloques no soportados todavía (parámetros de FX, ruteo, etc.)."))
                         val ph = phantomOn(scene)
-                        if (ph.isNotEmpty()) extra.append("\n• 48V prendido en: entrada ${ph.joinToString(", ")}.")
+                        if (ph.isNotEmpty()) extra.append(T("\n• 48V prendido en: entrada ${ph.joinToString(", ")}."))
                         onStatus?.invoke("✓ Escena \"${scene.name}\" cargada: ${writes.size} parámetros.$extra")
                     }
                 }

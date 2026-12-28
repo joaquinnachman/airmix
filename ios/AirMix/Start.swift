@@ -182,7 +182,7 @@ struct StartView: View {
                 // CONTROL TOTAL
                 VStack(spacing: small ? 2 : 8) {
                     ConsoleArt().frame(width: small ? 92 : 190, height: small ? 48 : 100)
-                    texts("CONTROL TOTAL", "OPERADOR · SONIDISTA · TÉCNICO", "Toda la consola: la sala, los monitores, efectos, escenas y SALA. La app de siempre.",
+                    texts("CONTROL TOTAL", "OPERADOR · SONIDISTA · TÉCNICO", "Toda la consola: la sala, los monitores, efectos, escenas y SALA.",
                           C.accent, C.warmSub, C.warmText)
                     Spacer(minLength: 0)
                     Button { core.musicianBus = 0; core.startPage = 0 } label: {
