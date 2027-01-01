@@ -29,6 +29,13 @@ Todo va en Android e iOS a la vez. Lo de "Próxima versión" se implementa en la
 
 ## Próxima versión
 
+- **Publicar la 0.7.0: juntar la rama `v070-skins` a `main`** (Joaquín, 01/01/2027: "Oka hace las 4 pero mejorá el aspecto y skins, que sean más distintas entre sí, fuerte"). Ya está programada y compilada en Android e iOS, con LEEME, FEATURES, novedades, traducciones y versión 0.7.0. Trae:
+  - 5 skins (GRAFITO, CLARO, VINTAGE, BRINDIS, NEÓN) en ⚙ AJUSTES → SKIN: cambian colores y formas. Paletas en `tools/skins/gen.py`.
+  - Cambios confirmados: si se pierde un fader, envío, paneo, MUTE, SOLO o 48V, se reenvía (con pruebas en StoreTest.kt).
+  - Al reconectar se vuelve a leer todo, no solo lo que está en pantalla. En Android, el socket se ata al wifi aunque aparezca después.
+  - EQ de fábrica para canales (COPIAR → "EQ de fábrica…").
+  - Arreglo: en iPhone la flechita ▼ tapaba FAVS (desde 0.6.6).
+  - Para probar en la XR12: MUTE y faders con el wifi flojo; cortar el wifi, mover otra capa desde X-Air Edit, volver y ver que se actualice; cada EQ de fábrica a oído; cada skin con las luces del show y al sol.
 - **Preparar la app para todos: lo que quedó de 0.6.6** (Joaquín, 27/12/2026). Todo en Android e iOS:
   - **Accesibilidad, lo que falta:** textos chicos más grandes donde entren (escalas, rótulos de CH, "Tocá afuera para cerrar"); zonas de toque de 44-48 dp en los botones chicos que todavía no llegan (S de cada tira, ✎ de TEMAS, flechas del detalle en celular, pestañas de celular). Nada de asignaciones en onDraw ni en los medidores.
   - **Íconos, lo que falta:** los ★ / 📋 / ✎ que quedan dentro de textos de menús y avisos (presets, pegar, editar tema).
@@ -40,7 +47,7 @@ Todo va en Android e iOS a la vez. Lo de "Próxima versión" se implementa en la
   - `android/airmix-debug.keystore` está en el historial público. Moverla a un secreto de GitHub no alcanza: hace falta una clave nueva.
   - Obliga a desinstalar una vez en cada Android y se pierde lo guardado en la app (presets, salas).
   - Lo decide Joaquín. **La tarea de los lunes no la hace ni la menciona.**
-- **Ideas de MX-MIX y Mixing Station para elegir** (revisado el 22/12/2026: MX-MIX 3.0 y Mixing Station 3.3.0; la 2.9 de MX-MIX también sumó, para X32/M32, Gain Assist, Automix, copia de mezclas, delay y buscador de acoples):
+- **Ideas de MX-MIX y Mixing Station para elegir** (MX-MIX 3.1 revisada el 01/01/2027: lo que servía va en la 0.7.0; antes, el 22/12/2026: MX-MIX 3.0 y Mixing Station 3.3.0; la 2.9 de MX-MIX también sumó, para X32/M32, Gain Assist, Automix, copia de mezclas, delay y buscador de acoples):
   - RTA detrás del EQ gráfico en EFECTOS, para cazar acoples.
   - Editar varios canales juntos (nombre, color, ícono).
   - Delay por canal en X32/M32.
