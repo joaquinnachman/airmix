@@ -6,8 +6,9 @@ extension Color {
     }
 }
 
-/// Un juego de colores (oscuro o claro). Se crean una sola vez: nada de asignaciones al dibujar.
+/// Un juego de colores por SKIN. Se crean una sola vez: nada de asignaciones al dibujar.
 struct Palette {
+    // SKINS:BEGIN paletas (generado por tools/skins/gen.py: no editar a mano)
     let bg: Color
     let top: Color
     let panel: Color
@@ -16,6 +17,8 @@ struct Palette {
     let line: Color
     let graph: Color
     let strip: Color
+    let stripHi: Color
+    let stripLo: Color
     let stripMaster: Color
     let accent: Color
     let sends: Color
@@ -37,6 +40,7 @@ struct Palette {
     let cap: Color
     let capShade: Color
     let capDrag: Color
+    let panDot: Color
     let knobBg: Color
     let knobFace: Color
     let chipOff: Color
@@ -57,7 +61,9 @@ struct Palette {
     let radarEdge: Color
     let sector: [Color]
 
-    static let dark = Palette(
+    /// GRAFITO, CLARO, VINTAGE, BRINDIS, NEÓN.
+    static let all: [Palette] = [graphite, light, vintage, toast, neon]
+    static let graphite = Palette(
         bg: Color(hex: 0x0F1216),
         top: Color(hex: 0x0B0E11),
         panel: Color(hex: 0x161B21),
@@ -66,6 +72,8 @@ struct Palette {
         line: Color(hex: 0x2E3743),
         graph: Color(hex: 0x0C0F13),
         strip: Color(hex: 0x141920),
+        stripHi: Color(hex: 0x1C232C),
+        stripLo: Color(hex: 0x10141A),
         stripMaster: Color(hex: 0x181E26),
         accent: Color(hex: 0xFF7A45),
         sends: Color(hex: 0x4CC9F0),
@@ -87,6 +95,7 @@ struct Palette {
         cap: Color(hex: 0xE8EDF2),
         capShade: Color(hex: 0xB9C2CC),
         capDrag: Color(hex: 0xFFFFFF),
+        panDot: Color(hex: 0xE8EDF2),
         knobBg: Color(hex: 0x2A323C),
         knobFace: Color(hex: 0x1C222A),
         chipOff: Color(hex: 0x2E3743),
@@ -105,12 +114,8 @@ struct Palette {
         radarBg: Color(hex: 0x121519),
         radarGrid: Color(hex: 0x23272F),
         radarEdge: Color(hex: 0x2A2F38),
-        // canales, AUX, FX RTN, buses, matrices, FX sends, DCA, MAIN
-        sector: [Color(hex: 0xFF7A45), Color(hex: 0xC764E8), Color(hex: 0x2EC4B6), Color(hex: 0x4CC9F0),
-                 Color(hex: 0x8C9EFF), Color(hex: 0xFFB547), Color(hex: 0xF06292), Color(hex: 0xE8EDF2)]
+        sector: [Color(hex: 0xFF7A45), Color(hex: 0xC764E8), Color(hex: 0x2EC4B6), Color(hex: 0x4CC9F0), Color(hex: 0x8C9EFF), Color(hex: 0xFFB547), Color(hex: 0xF06292), Color(hex: 0xE8EDF2)]
     )
-
-    /// Para shows de día al sol: los mismos tonos, más oscuros, sobre blanco.
     static let light = Palette(
         bg: Color(hex: 0xE9EDF1),
         top: Color(hex: 0xDCE2E8),
@@ -120,6 +125,8 @@ struct Palette {
         line: Color(hex: 0xAEB9C4),
         graph: Color(hex: 0xFFFFFF),
         strip: Color(hex: 0xF8FAFB),
+        stripHi: Color(hex: 0xFFFFFF),
+        stripLo: Color(hex: 0xF4F7F9),
         stripMaster: Color(hex: 0xFFFFFF),
         accent: Color(hex: 0xC2410C),
         sends: Color(hex: 0x0A6E94),
@@ -141,6 +148,7 @@ struct Palette {
         cap: Color(hex: 0x2B333D),
         capShade: Color(hex: 0x12161B),
         capDrag: Color(hex: 0x000000),
+        panDot: Color(hex: 0x161B21),
         knobBg: Color(hex: 0xCFD7DE),
         knobFace: Color(hex: 0xEEF1F4),
         chipOff: Color(hex: 0xC6CFD8),
@@ -159,37 +167,232 @@ struct Palette {
         radarBg: Color(hex: 0xFFFFFF),
         radarGrid: Color(hex: 0xDAE0E6),
         radarEdge: Color(hex: 0xB9C3CD),
-        sector: [Color(hex: 0xC2410C), Color(hex: 0x8E2DB0), Color(hex: 0x0B776C), Color(hex: 0x0A6E94),
-                 Color(hex: 0x4454C4), Color(hex: 0x965300), Color(hex: 0xB81F56), Color(hex: 0x161B21)]
+        sector: [Color(hex: 0xC2410C), Color(hex: 0x8E2DB0), Color(hex: 0x0B776C), Color(hex: 0x0A6E94), Color(hex: 0x4454C4), Color(hex: 0x965300), Color(hex: 0xB81F56), Color(hex: 0x161B21)]
     )
+    static let vintage = Palette(
+        bg: Color(hex: 0xD9C49C),
+        top: Color(hex: 0xD1B988),
+        panel: Color(hex: 0xE6D5B2),
+        surface: Color(hex: 0xF5EBD3),
+        surface2: Color(hex: 0xE3D0A8),
+        line: Color(hex: 0xA98A58),
+        graph: Color(hex: 0xFFF8E6),
+        strip: Color(hex: 0xF0E3C6),
+        stripHi: Color(hex: 0xFAF1DC),
+        stripLo: Color(hex: 0xE4D2AA),
+        stripMaster: Color(hex: 0xFAF2DF),
+        accent: Color(hex: 0x9E2C14),
+        sends: Color(hex: 0x1D4F85),
+        mute: Color(hex: 0xC0271D),
+        solo: Color(hex: 0xF0AE1A),
+        text: Color(hex: 0x2B1A0E),
+        dim: Color(hex: 0x55402A),
+        grid: Color(hex: 0xE2D2AE),
+        green: Color(hex: 0x2A5A1C),
+        yellow: Color(hex: 0x704500),
+        red: Color(hex: 0xA52017),
+        meterGreen: Color(hex: 0x6DBE45),
+        meterYellow: Color(hex: 0xF2B632),
+        meterRed: Color(hex: 0xE23B24),
+        meterBg: Color(hex: 0x2A1C10),
+        meterScale: Color(hex: 0x4A6420),
+        tick: Color(hex: 0x75593A),
+        fill: Color(hex: 0x75593A),
+        cap: Color(hex: 0x3A322B),
+        capShade: Color(hex: 0x0E0B08),
+        capDrag: Color(hex: 0x000000),
+        panDot: Color(hex: 0x2B1A0E),
+        knobBg: Color(hex: 0xC9B083),
+        knobFace: Color(hex: 0xF5EBD3),
+        chipOff: Color(hex: 0xCDB78C),
+        badge: Color(hex: 0xD3E0D4),
+        okBg: Color(hex: 0xE2E8C4),
+        okLine: Color(hex: 0x8BA35A),
+        warmBg: Color(hex: 0xF8E9D2),
+        warmSub: Color(hex: 0x8A3A1C),
+        warmText: Color(hex: 0x5F4630),
+        coolBg: Color(hex: 0xE6E9DC),
+        coolSub: Color(hex: 0x1D4F85),
+        coolText: Color(hex: 0x4A5650),
+        tile: Color(hex: 0xFAF2DF),
+        tileLine: Color(hex: 0xBFA677),
+        tileOn: Color(hex: 0xCFDED2),
+        radarBg: Color(hex: 0xF5EBD3),
+        radarGrid: Color(hex: 0xDCC9A0),
+        radarEdge: Color(hex: 0xB99C6A),
+        sector: [Color(hex: 0x9E2C14), Color(hex: 0x7B2D6B), Color(hex: 0x155845), Color(hex: 0x1D4F85), Color(hex: 0x4A4A9A), Color(hex: 0x754200), Color(hex: 0x9E2350), Color(hex: 0x2B1A0E)]
+    )
+    static let toast = Palette(
+        bg: Color(hex: 0x050505),
+        top: Color(hex: 0x000000),
+        panel: Color(hex: 0x0D0C09),
+        surface: Color(hex: 0x14120D),
+        surface2: Color(hex: 0x1D1A12),
+        line: Color(hex: 0x5C4A22),
+        graph: Color(hex: 0x050505),
+        strip: Color(hex: 0x0B0A08),
+        stripHi: Color(hex: 0x1A160C),
+        stripLo: Color(hex: 0x000000),
+        stripMaster: Color(hex: 0x15120A),
+        accent: Color(hex: 0xE3B94F),
+        sends: Color(hex: 0x9CCBE0),
+        mute: Color(hex: 0xE5484D),
+        solo: Color(hex: 0xFFE45C),
+        text: Color(hex: 0xFBF3DC),
+        dim: Color(hex: 0xA3946F),
+        grid: Color(hex: 0x1D1A12),
+        green: Color(hex: 0x3DD68C),
+        yellow: Color(hex: 0xF5C542),
+        red: Color(hex: 0xE5484D),
+        meterGreen: Color(hex: 0x3DD68C),
+        meterYellow: Color(hex: 0xF5C542),
+        meterRed: Color(hex: 0xE5484D),
+        meterBg: Color(hex: 0x1F1B11),
+        meterScale: Color(hex: 0x4F9E78),
+        tick: Color(hex: 0x7D6F4C),
+        fill: Color(hex: 0x6B5D3A),
+        cap: Color(hex: 0xF6DC8E),
+        capShade: Color(hex: 0xA87B22),
+        capDrag: Color(hex: 0xFFF2C0),
+        panDot: Color(hex: 0xF6DC8E),
+        knobBg: Color(hex: 0x2A2414),
+        knobFace: Color(hex: 0x14120D),
+        chipOff: Color(hex: 0x3A3018),
+        badge: Color(hex: 0x1F2A30),
+        okBg: Color(hex: 0x0F1F17),
+        okLine: Color(hex: 0x1F5A3D),
+        warmBg: Color(hex: 0x120E05),
+        warmSub: Color(hex: 0xE6CF94),
+        warmText: Color(hex: 0xB5A47A),
+        coolBg: Color(hex: 0x0A0D0F),
+        coolSub: Color(hex: 0xBFDCE8),
+        coolText: Color(hex: 0x8E9FA6),
+        tile: Color(hex: 0x0F0E0A),
+        tileLine: Color(hex: 0x4A3C1C),
+        tileOn: Color(hex: 0x1B2B33),
+        radarBg: Color(hex: 0x0D0C09),
+        radarGrid: Color(hex: 0x2A2414),
+        radarEdge: Color(hex: 0x5C4A22),
+        sector: [Color(hex: 0xE3B94F), Color(hex: 0xD59AE0), Color(hex: 0x7FD1B5), Color(hex: 0x9CCBE0), Color(hex: 0xB3B4F0), Color(hex: 0xF0965A), Color(hex: 0xF08FAE), Color(hex: 0xFBF3DC)]
+    )
+    static let neon = Palette(
+        bg: Color(hex: 0x0A0420),
+        top: Color(hex: 0x06021A),
+        panel: Color(hex: 0x120832),
+        surface: Color(hex: 0x1A0D45),
+        surface2: Color(hex: 0x261262),
+        line: Color(hex: 0x5B2FB8),
+        graph: Color(hex: 0x05021A),
+        strip: Color(hex: 0x100730),
+        stripHi: Color(hex: 0x200E5C),
+        stripLo: Color(hex: 0x0A0420),
+        stripMaster: Color(hex: 0x1B0C4A),
+        accent: Color(hex: 0xFF2FD0),
+        sends: Color(hex: 0x19E3FF),
+        mute: Color(hex: 0xFF3355),
+        solo: Color(hex: 0xFFE600),
+        text: Color(hex: 0xF4EEFF),
+        dim: Color(hex: 0xA996DD),
+        grid: Color(hex: 0x1D0F4D),
+        green: Color(hex: 0x2BFF9E),
+        yellow: Color(hex: 0xFFE53D),
+        red: Color(hex: 0xFF3355),
+        meterGreen: Color(hex: 0x1CFF8F),
+        meterYellow: Color(hex: 0xFFE53D),
+        meterRed: Color(hex: 0xFF3355),
+        meterBg: Color(hex: 0x03010F),
+        meterScale: Color(hex: 0x2FB98A),
+        tick: Color(hex: 0x7E69BE),
+        fill: Color(hex: 0x5B2FB8),
+        cap: Color(hex: 0x0A0420),
+        capShade: Color(hex: 0x0A0420),
+        capDrag: Color(hex: 0x2A1468),
+        panDot: Color(hex: 0x19E3FF),
+        knobBg: Color(hex: 0x2E1778),
+        knobFace: Color(hex: 0x120832),
+        chipOff: Color(hex: 0x35208A),
+        badge: Color(hex: 0x0B2A5A),
+        okBg: Color(hex: 0x06302B),
+        okLine: Color(hex: 0x14A37A),
+        warmBg: Color(hex: 0x220733),
+        warmSub: Color(hex: 0xFF9BE8),
+        warmText: Color(hex: 0xC9A3D8),
+        coolBg: Color(hex: 0x071642),
+        coolSub: Color(hex: 0x8FEFFF),
+        coolText: Color(hex: 0x94A9E0),
+        tile: Color(hex: 0x140A3C),
+        tileLine: Color(hex: 0x4527A0),
+        tileOn: Color(hex: 0x0B3A66),
+        radarBg: Color(hex: 0x0E0630),
+        radarGrid: Color(hex: 0x2A1670),
+        radarEdge: Color(hex: 0x5B2FB8),
+        sector: [Color(hex: 0xFF2FD0), Color(hex: 0xB26BFF), Color(hex: 0x1CFFC4), Color(hex: 0x19E3FF), Color(hex: 0x8C9BFF), Color(hex: 0xFFB300), Color(hex: 0xFF7A9E), Color(hex: 0xF4EEFF)]
+    )
+    // SKINS:END paletas
 }
 
-/// Tema (Joaquín, 22/12/2026): OSCURO (por defecto) o CLARO. Se elige en ESCENAS (☾ / ☀) y queda guardado.
-/// Al cambiar se rearma la pantalla (ContentView) sin cortar la conexión.
+/// SKIN (Joaquín, 01/01/2027: "que sean más distintas entre sí, fuerte"): además de los colores cambian las formas
+/// (redondeo, botones, tiras, tapa del fader, riel y medidores). Mismos valores que Skin en Ui.kt.
+enum Skin {
+    static let graphite = 0
+    static let light = 1
+    static let vintage = 2
+    static let toast = 3
+    static let neon = 4
+    static let names = ["GRAFITO", "CLARO", "VINTAGE", "BRINDIS", "NEÓN"]
+    private static let radius: [CGFloat] = [1, 1.7, 0.35, 0.1, 1.4]
+    private static let stripRadii: [CGFloat] = [8, 14, 3, 0, 14]
+    private static let tracks: [CGFloat] = [6, 9, 5, 2.5, 4]
+
+    static func r(_ v: CGFloat) -> CGFloat { v * radius[C.skin] }
+    static var stripRadius: CGFloat { stripRadii[C.skin] }
+    /// Ancho del riel del fader.
+    static var track: CGFloat { tracks[C.skin] }
+    /// Botones apagados con contorno en vez de relleno.
+    static var outline: Bool { C.skin >= toast }
+    /// Medidores en segmentos (LED).
+    static var led: Bool { C.skin == vintage || C.skin == neon }
+}
+
+/// Skin elegido (⚙ AJUSTES → SKIN); queda guardado. Al cambiar se rearma la pantalla (ContentView) sin cortar la conexión.
 final class Theme: ObservableObject {
     static let shared = Theme()
-    @Published private(set) var light = false
+    @Published private(set) var skin = 0
 
     private init() {
-        light = UserDefaults.standard.bool(forKey: "light")
-        C.p = light ? .light : .dark
+        let d = UserDefaults.standard
+        // Hasta 0.6.6 había solo oscuro / claro ("light").
+        let s = d.object(forKey: "skin") != nil ? d.integer(forKey: "skin") : (d.bool(forKey: "light") ? Skin.light : Skin.graphite)
+        skin = min(max(s, 0), Skin.names.count - 1)
+        C.use(skin)
     }
 
-    func set(_ on: Bool) {
-        UserDefaults.standard.set(on, forKey: "light")
-        C.p = on ? .light : .dark
-        if on != light { light = on }
+    func set(_ s: Int) {
+        UserDefaults.standard.set(s, forKey: "skin")
+        C.use(s)
+        if s != skin { skin = s }
     }
 }
 
 /// Paleta AirMix según el tema (mismos valores que C en Ui.kt).
 enum C {
-    static var p = Palette.dark
-    static var isLight: Bool { Theme.shared.light }
+    static var p = Palette.graphite
+    private(set) static var skin = 0
+    static func use(_ s: Int) { skin = s; p = Palette.all[s] }
+    /// Dibuja algo con los colores y formas de otro skin (las muestras del selector). Solo en el hilo principal.
+    static func with(_ s: Int, _ draw: () -> Void) {
+        let keep = skin
+        use(s)
+        draw()
+        use(keep)
+    }
+    /// Skins de fondo claro (texto oscuro): CLARO y VINTAGE.
+    static var isLight: Bool { skin == Skin.light || skin == Skin.vintage }
     static var scheme: ColorScheme { isLight ? .light : .dark }
     /// Tinta oscura para escribir sobre los colores de la consola (igual en los dos temas).
     static let ink = Color(hex: 0x0B0E11)
 
+    // SKINS:BEGIN accesos (generado por tools/skins/gen.py: no editar a mano)
     static var bg: Color { p.bg }
     static var top: Color { p.top }
     static var panel: Color { p.panel }
@@ -198,6 +401,8 @@ enum C {
     static var line: Color { p.line }
     static var graph: Color { p.graph }
     static var strip: Color { p.strip }
+    static var stripHi: Color { p.stripHi }
+    static var stripLo: Color { p.stripLo }
     static var stripMaster: Color { p.stripMaster }
     static var accent: Color { p.accent }
     static var sends: Color { p.sends }
@@ -219,6 +424,7 @@ enum C {
     static var cap: Color { p.cap }
     static var capShade: Color { p.capShade }
     static var capDrag: Color { p.capDrag }
+    static var panDot: Color { p.panDot }
     static var knobBg: Color { p.knobBg }
     static var knobFace: Color { p.knobFace }
     static var chipOff: Color { p.chipOff }
@@ -237,6 +443,7 @@ enum C {
     static var radarBg: Color { p.radarBg }
     static var radarGrid: Color { p.radarGrid }
     static var radarEdge: Color { p.radarEdge }
+    // SKINS:END accesos
 
     /// Texto legible encima de un color de relleno (botones prendidos).
     static func on(_ bg: Color) -> Color {
@@ -311,6 +518,8 @@ struct Pill: View {
 
     private var bg: Color {
         if active { return style == .tab ? .clear : activeColor }
+        // BRINDIS y NEÓN: los botones apagados van con contorno, sin relleno.
+        if Skin.outline { return .clear }
         switch style {
         case .light, .mute, .small: return C.surface2
         default: return .clear
@@ -320,6 +529,7 @@ struct Pill: View {
     private var stroke: Color {
         if active { return style == .tab ? activeColor : .clear }
         switch style {
+        case .light, .small: return Skin.outline || C.skin == Skin.vintage ? C.line : .clear
         case .mute, .outline: return C.line
         default: return .clear
         }
@@ -340,8 +550,8 @@ struct Pill: View {
                 if let i = trailingIcon { Icon(kind: i, size: size * 1.1, color: fg) }
             }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(RoundedRectangle(cornerRadius: style == .tab ? 8 : 10).fill(bg))
-                .overlay(RoundedRectangle(cornerRadius: style == .tab ? 8 : 10).stroke(stroke, lineWidth: 1))
+                .background(RoundedRectangle(cornerRadius: Skin.r(style == .tab ? 8 : 10)).fill(bg))
+                .overlay(RoundedRectangle(cornerRadius: Skin.r(style == .tab ? 8 : 10)).stroke(stroke, lineWidth: 1))
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -410,7 +620,7 @@ struct Choice: View {
             }
         }
         .padding(3)
-        .background(RoundedRectangle(cornerRadius: 10).fill(C.surface2))
+        .background(RoundedRectangle(cornerRadius: Skin.r(10)).fill(C.surface2))
     }
 }
 
@@ -436,7 +646,7 @@ struct ListSelector: View {
             }
             .padding(.horizontal, 14)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: 10).fill(C.surface2))
+            .background(RoundedRectangle(cornerRadius: Skin.r(10)).fill(C.surface2))
         }
     }
 }
@@ -477,6 +687,7 @@ struct NameChip: View {
         let c = min(max(color.int ?? 0, 0), 15)
         let base = C.scribbleText(c)
         let filled = c < 8
+        let tube = C.skin == Skin.neon && c >= 1 && c <= 7
         let n = name.value?.stringValue ?? ""
         Text(n.isEmpty ? fallback : n)
             .font(bf(height < 30 ? 12 : 14))
@@ -484,9 +695,10 @@ struct NameChip: View {
             .minimumScaleFactor(0.5)
             .padding(.horizontal, 4)
             .frame(maxWidth: .infinity, minHeight: height, maxHeight: height)
-            .foregroundColor(filled ? C.scribbleInk(c) : (c == 8 ? C.text : base))
-            .background(RoundedRectangle(cornerRadius: 8).fill(filled ? C.scribbleFill(c) : Color.clear))
-            .overlay(RoundedRectangle(cornerRadius: 8).stroke(filled ? (C.isLight && c == 7 ? C.line : Color.clear) : (c == 8 ? C.dim : base), lineWidth: 1.5))
+            // NEÓN: cartel de tubo, borde y letra del color de la consola sobre fondo oscuro.
+            .foregroundColor(tube ? base : filled ? C.scribbleInk(c) : (c == 8 ? C.text : base))
+            .background(RoundedRectangle(cornerRadius: Skin.r(8)).fill(tube ? base.opacity(0.24) : filled ? C.scribbleFill(c) : Color.clear))
+            .overlay(RoundedRectangle(cornerRadius: Skin.r(8)).stroke(tube ? base : filled ? (C.isLight && c == 7 ? C.line : Color.clear) : (c == 8 ? C.dim : base), lineWidth: tube ? 2 : 1.5))
     }
 }
 
@@ -513,6 +725,6 @@ struct Card<Content: View>: View {
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 14).fill(C.surface))
+        .background(RoundedRectangle(cornerRadius: Skin.r(14)).fill(C.surface))
     }
 }

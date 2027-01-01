@@ -82,6 +82,37 @@ enum Presets {
         }
     }
 
+    /// PRESETS DE FÁBRICA: punto de partida de EQ y filtro de graves para un canal. Ajustes suaves, que más bien sacan
+    /// (poco riesgo de acople). No tocan ganancia, compresor, gate ni envíos. Mismos valores que en Presets.kt.
+    /// Banda = tipo (1 LShv, 2 PEQ, 4 HShv), Hz, dB, Q.
+    private static let factoryData: [(String, Float, [(Int32, Float, Float, Float)])] = [
+        ("VOZ GRAVE", 100, [(2, 250, -3, 1.4), (2, 500, -1.5, 1.4), (2, 3500, 2, 1), (4, 10000, 2, 1)]),
+        ("VOZ AGUDA", 120, [(2, 300, -2.5, 1.4), (2, 900, -1.5, 1.6), (2, 4500, 1.5, 1), (4, 11000, 2, 1)]),
+        ("GUITARRA ACÚSTICA", 90, [(2, 200, -3, 1.4), (2, 800, -2, 1.6), (2, 5000, 1.5, 1.2), (4, 10000, 1.5, 1)]),
+        ("GUITARRA ELÉCTRICA", 90, [(2, 250, -2, 1.4), (2, 1200, 1, 1), (2, 3500, -1.5, 2), (4, 7000, -2, 1)]),
+        ("BAJO", 40, [(1, 80, 2, 1), (2, 250, -3, 1.2), (2, 900, 2, 1.2), (4, 5000, -2, 1)]),
+        ("TECLADO / PIANO", 40, [(2, 300, -2, 1.2), (2, 1000, 0, 1), (2, 4000, 1, 1), (4, 10000, 1.5, 1)]),
+        ("BOMBO", 30, [(2, 60, 3, 1.2), (2, 350, -5, 1.2), (2, 3500, 3, 1.4), (4, 8000, 0, 1)]),
+        ("REDOBLANTE", 90, [(2, 200, 2, 1.4), (2, 450, -3, 1.6), (2, 4500, 2.5, 1.2), (4, 9000, 1.5, 1)]),
+    ]
+
+    /// Solo para canales (EQ de 4 bandas y filtro de graves, en X Air y X32).
+    static func factory(_ s: Strip) -> [Preset] {
+        guard s.kind == .ch else { return [] }
+        return factoryData.map { name, hpf, bands in
+            var v: [(String, OscArg)] = [("preamp/hpf", .f(Fmt.logInv(20, 400, hpf))), ("preamp/hpon", .i(1))]
+            for (i, b) in bands.enumerated() {
+                let e = "eq/\(i + 1)"
+                v.append((e + "/type", .i(b.0)))
+                v.append((e + "/f", .f(Fmt.logInv(20, 20000, b.1))))
+                v.append((e + "/g", .f((b.2 + 15) / 30)))
+                v.append((e + "/q", .f(Fmt.logInv(10, 0.3, b.3))))
+            }
+            v.append(("eq/on", .i(1)))
+            return Preset(name: name, kind: kindKey(s), type: -1, values: v)
+        }
+    }
+
     @discardableResult
     static func applyStrip(_ p: Preset, _ s: Strip) -> Int {
         for (rel, v) in p.values { Store.shared.set("\(s.prefix)/\(rel)", v) }

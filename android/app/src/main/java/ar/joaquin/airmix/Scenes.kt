@@ -221,7 +221,9 @@ object Scenes {
         return Scene(name, notes, lines)
     }
 
-    private var loading = false
+    /** Cargando una escena (los cambios confirmados no se meten en el medio). */
+    var loading = false
+        private set
 
     fun load(scene: Scene) {
         if (busy()) return

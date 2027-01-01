@@ -31,11 +31,11 @@ object Guide {
     class News(val art: String, val title: String, val text: String)
 
     /** Versión de las novedades de abajo (= versionName). Se completa en cada update junto con LEEME.md. */
-    const val NEWS_VERSION = "0.6.6"
+    const val NEWS_VERSION = "0.7.0"
     val NEWS = listOf(
-        News("derecha", "⚙ AJUSTES", "Arriba a la derecha, el engranaje: idioma, tema, RUTEO, tutorial, novedades, buscar actualización y ACERCA DE. ESCENAS quedó para guardar y cargar."),
-        News("nombre", "ENVÍOS CANAL POR CANAL", "Mantené apretado el nombre de una tira para ver sus envíos: con ‹ › (arriba a la derecha del panel) pasás al canal anterior o al siguiente sin cerrarlo."),
-        News("capas", "ÍCONOS Y TEXTOS ENTEROS", "Íconos dibujados que siguen el tema, rótulos de EFECTOS enteros y una flechita en las capas cuando hay más. La escena nueva se llama con la fecha."),
+        News("fader", "CINCO SKINS", "⚙ AJUSTES → SKIN: GRAFITO, CLARO, VINTAGE, BRINDIS y NEÓN. Cambian los colores y también los faders, botones y medidores. Se aplica sin cortar la conexión."),
+        News("main", "CAMBIOS CONFIRMADOS", "Si el wifi pierde un MUTE o un movimiento de fader, la app se da cuenta y lo reenvía. Después de un corte se vuelve a leer toda la consola."),
+        News("nombre", "EQ DE FÁBRICA", "En el detalle de un canal, botón COPIAR → EQ de fábrica: voz, guitarra, bajo, teclado, bombo y redoblante como punto de partida."),
     )
 
     val MIX = Tour("mix", "", listOf(
@@ -44,7 +44,7 @@ object Guide {
         Step("mix.fader", "fader", "FADER, S Y MUTE", "Arrastrá el fader para subir o bajar. S es el solo para escuchar ese canal; MUTE lo corta. Las marcas rojas avisan que clipeó."),
         Step("mix.main", "main", "MAIN LR", "El volumen general. El fader está protegido: mantenelo apretado medio segundo y recién ahí se mueve. Para mutearlo hay que mantener MUTE 2 segundos."),
         Step("mix.tabs", "tabs", "PANTALLAS", "MEZCLA es esta. EFECTOS es el rack; MEDIDORES, todos los niveles y el LINE CHECK; SALA mide dónde puede acoplar; ESCENAS guarda y carga."),
-        Step("mix.derecha", "derecha", "AJUSTES, CANDADO Y CONEXIÓN", "⚙ abre AJUSTES (idioma, tema, RUTEO, tutorial). Candado: mantenelo apretado y la pantalla no responde a toques. La luz del wifi va de verde a rojo según la conexión."),
+        Step("mix.derecha", "derecha", "AJUSTES, CANDADO Y CONEXIÓN", "⚙ abre AJUSTES (idioma, skin, RUTEO, tutorial). Candado: mantenelo apretado y la pantalla no responde a toques. La luz del wifi va de verde a rojo según la conexión."),
         Step("mix.reloj", "reloj", "RELOJ DEL SHOW", "Tocalo para arrancar o pausar. Mantenelo apretado para verlo gigante y mostrárselo a los músicos desde lejos."),
         Step("mix.herramientas", "herramientas", "TAP, SENDS Y MUTE FX", "TAP marca el tempo de los delays. SENDS ON FADER convierte los faders en la mezcla de un monitor. MUTE FX (abajo a la izquierda) corta todos los efectos entre temas."),
     ))

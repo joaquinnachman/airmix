@@ -50,6 +50,7 @@ class FaderView(ctx: Context) : View(ctx) {
     }
 
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val art = FaderArt(resources.displayMetrics.density)
     private val r = RectF()
     private var lastY = 0f
     private var dragging = false
@@ -113,7 +114,7 @@ class FaderView(ctx: Context) : View(ctx) {
         val travel = travel()
         val bottom = top + travel
         val cx = width * 0.62f
-        val tw = dpf(6f)
+        val tw = dpf(Skin.track)
 
         // escala
         p.style = Paint.Style.FILL
@@ -137,34 +138,12 @@ class FaderView(ctx: Context) : View(ctx) {
             }
         }
 
-        // riel
-        p.color = C.METER_BG
-        r.set(cx - tw / 2f, top - dpf(4f), cx + tw / 2f, bottom + dpf(4f))
-        c.drawRoundRect(r, tw / 2f, tw / 2f, p)
-        // relleno hasta la posición
         val y = bottom - value * travel
-        if (value > 0f) {
-            p.color = fillColor
-            r.set(cx - tw / 2f, y, cx + tw / 2f, bottom + dpf(4f))
-            c.drawRoundRect(r, tw / 2f, tw / 2f, p)
-        }
-
         // cap (en celular, más angosto: no tapa los números de la escala)
         val hw = if (Layout.compact) minOf(dpf(15f), width * 0.22f) else minOf(dpf(24f), width * 0.3f)
         val ch = capH()
-        p.color = Color.BLACK
-        p.alpha = 90
-        r.set(cx - hw, y - ch / 2f + dpf(3f), cx + hw, y + ch / 2f + dpf(3f))
-        c.drawRoundRect(r, dpf(7f), dpf(7f), p)
-        p.alpha = 255
-        p.color = if (dragging) C.CAP_DRAG else C.CAP
-        r.set(cx - hw, y - ch / 2f, cx + hw, y + ch / 2f)
-        c.drawRoundRect(r, dpf(7f), dpf(7f), p)
-        p.color = C.CAP_SHADE
-        r.set(cx - hw, y, cx + hw, y + ch / 2f)
-        c.drawRoundRect(r, dpf(7f), dpf(7f), p)
-        p.color = fillColor
-        c.drawRect(cx - hw + dpf(6f), y - dpf(1.5f), cx + hw - dpf(6f), y + dpf(1.5f), p)
+        art.track(c, p, cx, top - dpf(4f), bottom + dpf(4f), y, fillColor, value > 0f)
+        art.cap(c, p, cx, y, hw, ch, fillColor, dragging)
         // Fader protegido: barrita que se llena mientras se mantiene apretado (arriba del cap).
         if (guarded && holding) {
             val above = y - ch / 2f - dpf(9f)
@@ -381,8 +360,9 @@ class PanView(ctx: Context, private val addr: String) : View(ctx) {
         c.drawRect(minOf(cx, x), cy - dpf(2f), maxOf(cx, x), cy + dpf(2f), p)
         p.color = C.TICK
         c.drawRect(cx - dpf(1f), cy - dpf(6f), cx + dpf(1f), cy + dpf(6f), p)
-        p.color = C.TEXT
-        c.drawCircle(x, cy, dpf(7f), p)
+        p.color = C.PAN_DOT
+        if (C.skin == Skin.VINTAGE || C.skin == Skin.BRINDIS) c.drawRect(x - dpf(4f), cy - dpf(7f), x + dpf(4f), cy + dpf(7f), p)
+        else c.drawCircle(x, cy, dpf(7f), p)
     }
 
     override fun onTouchEvent(e: MotionEvent): Boolean {
@@ -525,6 +505,20 @@ object MeterDraw {
         }
     }
 
+    /** Líneas (x0, y, x1, y) que cortan la barra en segmentos. */
+    fun gaps(w: Float, h: Float, step: Float): FloatArray {
+        val n = (h / step).toInt().coerceAtLeast(0)
+        val a = FloatArray(n * 4)
+        for (i in 0 until n) {
+            val y = h - (i + 1) * step
+            a[i * 4] = 0f
+            a[i * 4 + 1] = y
+            a[i * 4 + 2] = w
+            a[i * 4 + 3] = y
+        }
+        return a
+    }
+
     /** Texto de una marca de la escala (precalculado). */
     fun label(d: Float): String {
         val di = d.toInt()
@@ -572,6 +566,16 @@ object MeterDraw {
 class MeterView(ctx: Context, private val l: Int, private val r: Int = -1, private val scaleW: Float = 0f) : View(ctx) {
     private val p = Paint()
     private val tp = Paint(Paint.ANTI_ALIAS_FLAG)
+    /** Separación de los segmentos LED (VINTAGE y NEÓN): una sola tanda de líneas, armada al cambiar el tamaño. */
+    private var gaps: FloatArray? = null
+    private val gp = Paint()
+
+    override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) {
+        super.onSizeChanged(w, h, ow, oh)
+        gaps = if (Skin.led) MeterDraw.gaps(w - scaleW, h.toFloat(), dpf(if (C.skin == Skin.VINTAGE) 7f else 5f)) else null
+        gp.color = C.METER_BG
+        gp.strokeWidth = dpf(if (C.skin == Skin.VINTAGE) 2f else 1.5f)
+    }
 
     init {
         tp.typeface = FONT
@@ -601,11 +605,13 @@ class MeterView(ctx: Context, private val l: Int, private val r: Int = -1, priva
         val now = android.os.SystemClock.uptimeMillis()
         if (r < 0 || r !in m.indices) {
             MeterDraw.bar(c, p, 0f, 0f, w, h, m[l], Clip.on(l, now))
+            gaps?.let { c.drawLines(it, gp) }
             MeterDraw.peak(c, p, 0f, w, h, Clip.peak[l])
         } else {
             val half = w / 2f
             MeterDraw.bar(c, p, 0f, 0f, half - 1f, h, m[l], Clip.on(l, now))
             MeterDraw.bar(c, p, half + 1f, 0f, w, h, m[r], Clip.on(r, now))
+            gaps?.let { c.drawLines(it, gp) }
             MeterDraw.peak(c, p, 0f, half - 1f, h, Clip.peak[l])
             MeterDraw.peak(c, p, half + 1f, w, h, Clip.peak[r])
         }

@@ -15,11 +15,11 @@ final class Guide: ObservableObject {
     struct News { let art: String; let title: String; let text: String }
 
     /// Versión de las novedades de abajo (= CFBundleShortVersionString). Se completa en cada update junto con LEEME.md.
-    static let newsVersion = "0.6.6"
+    static let newsVersion = "0.7.0"
     static let news: [News] = [
-        News(art: "derecha", title: "⚙ AJUSTES", text: "Arriba a la derecha, el engranaje: idioma, tema, RUTEO, tutorial, novedades, buscar actualización y ACERCA DE. ESCENAS quedó para guardar y cargar."),
-        News(art: "nombre", title: "ENVÍOS CANAL POR CANAL", text: "Mantené apretado el nombre de una tira para ver sus envíos: con ‹ › (arriba a la derecha del panel) pasás al canal anterior o al siguiente sin cerrarlo."),
-        News(art: "capas", title: "ÍCONOS Y TEXTOS ENTEROS", text: "Íconos dibujados que siguen el tema, rótulos de EFECTOS enteros y una flechita en las capas cuando hay más. La escena nueva se llama con la fecha."),
+        News(art: "fader", title: "CINCO SKINS", text: "⚙ AJUSTES → SKIN: GRAFITO, CLARO, VINTAGE, BRINDIS y NEÓN. Cambian los colores y también los faders, botones y medidores. Se aplica sin cortar la conexión."),
+        News(art: "main", title: "CAMBIOS CONFIRMADOS", text: "Si el wifi pierde un MUTE o un movimiento de fader, la app se da cuenta y lo reenvía. Después de un corte se vuelve a leer toda la consola."),
+        News(art: "nombre", title: "EQ DE FÁBRICA", text: "En el detalle de un canal, botón COPIAR → EQ de fábrica: voz, guitarra, bajo, teclado, bombo y redoblante como punto de partida."),
     ]
 
     static let mix = Tour(id: "mix", name: "", steps: [
@@ -28,7 +28,7 @@ final class Guide: ObservableObject {
         Step(target: "mix.fader", art: "fader", title: "FADER, S Y MUTE", text: "Arrastrá el fader para subir o bajar. S es el solo para escuchar ese canal; MUTE lo corta. Las marcas rojas avisan que clipeó."),
         Step(target: "mix.main", art: "main", title: "MAIN LR", text: "El volumen general. El fader está protegido: mantenelo apretado medio segundo y recién ahí se mueve. Para mutearlo hay que mantener MUTE 2 segundos."),
         Step(target: "mix.tabs", art: "tabs", title: "PANTALLAS", text: "MEZCLA es esta. EFECTOS es el rack; MEDIDORES, todos los niveles y el LINE CHECK; SALA mide dónde puede acoplar; ESCENAS guarda y carga."),
-        Step(target: "mix.derecha", art: "derecha", title: "AJUSTES, CANDADO Y CONEXIÓN", text: "⚙ abre AJUSTES (idioma, tema, RUTEO, tutorial). Candado: mantenelo apretado y la pantalla no responde a toques. La luz del wifi va de verde a rojo según la conexión."),
+        Step(target: "mix.derecha", art: "derecha", title: "AJUSTES, CANDADO Y CONEXIÓN", text: "⚙ abre AJUSTES (idioma, skin, RUTEO, tutorial). Candado: mantenelo apretado y la pantalla no responde a toques. La luz del wifi va de verde a rojo según la conexión."),
         Step(target: "mix.reloj", art: "reloj", title: "RELOJ DEL SHOW", text: "Tocalo para arrancar o pausar. Mantenelo apretado para verlo gigante y mostrárselo a los músicos desde lejos."),
         Step(target: "mix.herramientas", art: "herramientas", title: "TAP, SENDS Y MUTE FX", text: "TAP marca el tempo de los delays. SENDS ON FADER convierte los faders en la mezcla de un monitor. MUTE FX (abajo a la izquierda) corta todos los efectos entre temas."),
     ])

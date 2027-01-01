@@ -246,6 +246,7 @@ class MainActivity : Activity() {
                 if (c.port != 0) prefs().edit().putInt("port", c.port).apply()
                 App.store.requeryObserved()
             } else {
+                App.store.dropChecks()
                 java.util.Arrays.fill(c.meters, -100f)
                 Clip.reset()
                 for (v in App.meterViews) v.invalidate()
@@ -281,6 +282,7 @@ class MainActivity : Activity() {
                 render()
             }
         }
+        if (connected) App.store.confirmTick()
         if (connected && ++requeryTick >= 45) {
             requeryTick = 0
             App.store.requeryMissing()
@@ -959,6 +961,23 @@ class MainActivity : Activity() {
                 render()
             }
             // 0.6.5: tema claro (y de vuelta al oscuro) y el canal abierto pintado al volver a MEZCLA.
+            // 0.7.0: selector de skins y cada skin aplicado (MEZCLA del demo).
+            "skins" -> {
+                start.hide()
+                guide.cancel()
+                showSkins()
+            }
+            "skin-vintage", "skin-brindis", "skin-neon" -> {
+                start.hide()
+                guide.cancel()
+                hideSends()
+                setSkin(if (name == "skin-vintage") Skin.VINTAGE else if (name == "skin-brindis") Skin.BRINDIS else Skin.NEON)
+                if (!Demo.on) startDemo("XR12")
+                tab = Tab.MIX
+                detail = null
+                layerIdx = 0
+                render()
+            }
             "claro", "oscuro" -> {
                 start.hide()
                 guide.cancel()
@@ -1600,8 +1619,10 @@ class MainActivity : Activity() {
         // PRESETS de canal: guardados en el dispositivo, se cargan en cualquier tira del mismo tipo.
         pm.menu.add(2, 200, 200, T("★ Guardar como preset…"))
         if (Presets.stripPresets(this, s).isNotEmpty()) pm.menu.add(2, 201, 201, T("★ Cargar preset…"))
+        if (s.kind == Kind.CH) pm.menu.add(2, 203, 203, T("EQ de fábrica…"))
         pm.setOnMenuItemClickListener { item ->
             when (item.itemId) {
+                203 -> loadFactoryPreset(s)
                 100 -> confirmPaste(listOf(s))
                 101 -> pasteMany()
                 102 -> Clipboard.clear()
@@ -1637,6 +1658,30 @@ class MainActivity : Activity() {
                 Presets.saveStrip(this, s, name) { n ->
                     Toast.makeText(this, if (n > 0) T("★ Preset \"$name\" guardado") else T("No se pudo leer de la consola: ¿está conectada?"), Toast.LENGTH_SHORT).show()
                 }
+            }
+            .setNegativeButton(T("Cancelar"), null)
+            .setOnDismissListener { hideBars() }
+            .show()
+    }
+
+    /** EQ DE FÁBRICA: punto de partida para un canal (EQ y filtro de graves). */
+    private fun loadFactoryPreset(s: Strip) {
+        val list = Presets.factory(s)
+        AlertDialog.Builder(this, C.DIALOG)
+            .setTitle(T("EQ de fábrica para ${s.title}"))
+            .setItems(list.map { T(it.name) }.toTypedArray()) { _, i ->
+                val p = list[i]
+                AlertDialog.Builder(this, C.DIALOG)
+                    .setTitle(T(p.name))
+                    .setMessage(T("Reemplaza el EQ y el filtro de graves de ${s.title}. No toca GAIN, compresor, gate ni envíos. Es un punto de partida: ajustalo de oído."))
+                    .setPositiveButton(T("Cargar")) { _, _ ->
+                        Presets.applyStrip(p, s)
+                        Toast.makeText(this, T("✓ Cargado en ${s.title}"), Toast.LENGTH_SHORT).show()
+                        render()
+                    }
+                    .setNegativeButton(T("Cancelar"), null)
+                    .setOnDismissListener { hideBars() }
+                    .show()
             }
             .setNegativeButton(T("Cancelar"), null)
             .setOnDismissListener { hideBars() }
@@ -2228,7 +2273,7 @@ class MainActivity : Activity() {
         fun add(t: CharSequence, a: () -> Unit) { items.add(Pair(t, a)) }
         val langName = Lang.NAMES.getOrElse(Lang.CODES.indexOf(Lang.code)) { "Español" }
         add(android.text.SpannableStringBuilder(Icons.text(Icons.Kind.GLOBE, "IDIOMA")).append(" · ").append(langName.uppercase())) { pickLanguage() }
-        add(if (C.light) Icons.text(Icons.Kind.SUN, "TEMA CLARO") else Icons.text(Icons.Kind.MOON, "TEMA OSCURO")) { setLight(!C.light) }
+        add(android.text.SpannableStringBuilder(Icons.text(if (C.light) Icons.Kind.SUN else Icons.Kind.MOON, "SKIN")).append(" · ").append(T(Skin.NAMES[C.skin]))) { showSkins() }
         if (!mus) add(Icons.text(Icons.Kind.ROUTING, "RUTEO")) {
             tab = Tab.SCENES
             detail = null
@@ -2280,6 +2325,45 @@ class MainActivity : Activity() {
         overlay.visibility = View.VISIBLE
     }
 
+    /** ⚙ AJUSTES → SKIN: las cinco muestras dibujadas; tocar una la aplica en el momento (sin cortar la conexión) y deja elegir otra. */
+    private fun showSkins() {
+        if (locked) return
+        hideSends()
+        val box = col()
+        box.background = rounded(C.SURFACE, 14, C.LINE)
+        box.setPadding(dp(sz(16, 10)), dp(sz(10, 6)), dp(sz(16, 10)), dp(sz(16, 10)))
+        box.isClickable = true
+        val head = row()
+        head.gravity = Gravity.CENTER_VERTICAL
+        head.addView(label("ELEGÍ EL SKIN", sz(18f, 15f), C.TEXT, Gravity.START or Gravity.CENTER_VERTICAL), lp(0, WRAP, 1f))
+        head.addView(label("Tocá afuera para cerrar", sz(11f, 10f), C.TEXT_DIM, Gravity.END or Gravity.CENTER_VERTICAL), lp(WRAP, WRAP))
+        box.addView(head, lp(MATCH, dp(sz(36, 26))).m(b = dp(sz(8, 4))))
+        val r = row()
+        Skin.NAMES.forEachIndexed { i, name ->
+            val on = i == C.skin
+            val card = col()
+            val pad = dp(4)
+            card.setPadding(pad, pad, pad, pad)
+            card.background = rounded(C.PANEL, 8).also { it.setStroke(dp(if (on) 3 else 1), if (on) C.ACCENT else C.LINE) }
+            card.addView(SkinPreview(this, i), lp(MATCH, 0, 1f))
+            val t = label(name, sz(16f, 12f), if (on) C.ACCENT else C.TEXT)
+            if (on) t.text = "✓ " + T(name)
+            t.fitOneLine(8)
+            card.addView(t, lp(MATCH, dp(sz(34, 26))))
+            card.contentDescription = "SKIN " + T(name)
+            card.isSelected = on
+            card.setOnClickListener {
+                if (i != C.skin) setSkin(i)
+                showSkins()
+            }
+            r.addView(card, lp(0, MATCH, 1f).m(l = if (i == 0) 0 else dp(sz(10, 6))))
+        }
+        box.addView(r, lp(MATCH, dp(sz(300, 214))))
+        overlay.removeAllViews()
+        overlay.addView(box, FrameLayout.LayoutParams(minOf(dp(sz(980, 760)), resources.displayMetrics.widthPixels - dp(16)), WRAP, Gravity.CENTER))
+        overlay.visibility = View.VISIBLE
+    }
+
     /** VER TUTORIAL en MÚSICO: el recorrido corto de su pantalla (el de MEZCLA muestra cosas que en MÚSICO no están). */
     private fun startMusicianTour() {
         if (locked) return
@@ -2308,9 +2392,11 @@ class MainActivity : Activity() {
             .show()
     }
 
-    /** Tema claro / oscuro (⚙ AJUSTES → TEMA). */
-    private fun setLight(on: Boolean) {
-        C.set(this, on)
+    /** Solo para las capturas: GRAFITO o CLARO. */
+    private fun setLight(on: Boolean) = setSkin(if (on) Skin.CLARO else Skin.GRAFITO)
+
+    private fun setSkin(i: Int) {
+        C.set(this, i)
         applyActivityTheme()
         applyLanguage()
     }

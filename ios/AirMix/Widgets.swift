@@ -43,7 +43,7 @@ struct FaderView: View {
             Canvas { ctx, size in
                 let bottom = top + travel
                 let cx = size.width * 0.62
-                let tw: CGFloat = 6
+                let tw = Skin.track
                 let lx = cx - 16
                 // Etiquetas por prioridad: si el fader es corto solo entran algunas (no se enciman).
                 var drawnY: [CGFloat] = []
@@ -57,16 +57,10 @@ struct FaderView: View {
                         drawnY.append(y)
                     }
                 }
-                ctx.fill(Path(roundedRect: CGRect(x: cx - tw / 2, y: top - 4, width: tw, height: travel + 8), cornerRadius: tw / 2), with: .color(C.meterBg))
                 let y = bottom - CGFloat(value) * travel
-                if value > 0 {
-                    ctx.fill(Path(roundedRect: CGRect(x: cx - tw / 2, y: y, width: tw, height: bottom + 4 - y), cornerRadius: tw / 2), with: .color(fill))
-                }
                 let hw = small ? min(15, size.width * 0.22) : min(24, size.width * 0.3)
-                ctx.fill(Path(roundedRect: CGRect(x: cx - hw, y: y - capH / 2 + 3, width: hw * 2, height: capH), cornerRadius: 7), with: .color(.black.opacity(0.35)))
-                ctx.fill(Path(roundedRect: CGRect(x: cx - hw, y: y - capH / 2, width: hw * 2, height: capH), cornerRadius: 7), with: .color(dragging ? C.capDrag : C.cap))
-                ctx.fill(Path(roundedRect: CGRect(x: cx - hw, y: y, width: hw * 2, height: capH / 2), cornerRadius: 7), with: .color(C.capShade))
-                ctx.fill(Path(CGRect(x: cx - hw + 6, y: y - 1.5, width: hw * 2 - 12, height: 3)), with: .color(fill))
+                FaderArt.track(ctx, cx: cx, top: top - 4, bottom: bottom + 4, y: y, fill: fill, filled: value > 0)
+                FaderArt.cap(ctx, cx: cx, y: y, hw: hw, ch: capH, fill: fill, drag: dragging)
             }
             .overlay(alignment: .topLeading) {
                 // Fader protegido: barrita que se llena mientras se mantiene apretado (arriba del cap).
@@ -268,7 +262,11 @@ struct PanView: View {
                 let x = 10 + CGFloat(pos) * w
                 ctx.fill(Path(CGRect(x: min(cx, x), y: cy - 2, width: abs(x - cx), height: 4)), with: .color(C.accent))
                 ctx.fill(Path(CGRect(x: cx - 1, y: cy - 6, width: 2, height: 12)), with: .color(C.tick))
-                ctx.fill(Path(ellipseIn: CGRect(x: x - 7, y: cy - 7, width: 14, height: 14)), with: .color(C.text))
+                if C.skin == Skin.vintage || C.skin == Skin.toast {
+                    ctx.fill(Path(CGRect(x: x - 4, y: cy - 7, width: 8, height: 14)), with: .color(C.panDot))
+                } else {
+                    ctx.fill(Path(ellipseIn: CGRect(x: x - 7, y: cy - 7, width: 14, height: 14)), with: .color(C.panDot))
+                }
             }
             .contentShape(Rectangle())
             .gesture(
@@ -372,6 +370,16 @@ enum MeterDraw {
             ctx.draw(Text(label(d)).font(bf(font)).foregroundColor(C.meterScale), at: CGPoint(x: x + 2, y: ty), anchor: .leading)
         }
     }
+    /// Segmentos LED (VINTAGE y NEÓN): un solo trazo punteado del color del fondo encima de la barra.
+    static func segments(_ ctx: GraphicsContext, _ r: CGRect) {
+        guard Skin.led else { return }
+        let gap: CGFloat = C.skin == Skin.vintage ? 2 : 1.5
+        let step: CGFloat = C.skin == Skin.vintage ? 7 : 5
+        var p = Path()
+        p.move(to: CGPoint(x: r.midX, y: r.maxY - step + gap / 2))
+        p.addLine(to: CGPoint(x: r.midX, y: r.minY))
+        ctx.stroke(p, with: .color(C.meterBg), style: StrokeStyle(lineWidth: r.width, dash: [gap, step - gap]))
+    }
     /// Rayita del pico sostenido (mismo color que la zona donde cae).
     static func peak(_ ctx: GraphicsContext, _ r: CGRect, _ db: Float) {
         if db <= -60 { return }
@@ -412,6 +420,7 @@ struct MeterView: View {
                 let now = Date().timeIntervalSince1970
                 if r < 0 || r >= MixerClient.meterCount {
                     MeterDraw.bar(ctx, CGRect(origin: .zero, size: size), m[l], clip: Clip.on(l, now))
+                    MeterDraw.segments(ctx, CGRect(origin: .zero, size: size))
                     MeterDraw.peak(ctx, CGRect(origin: .zero, size: size), Clip.peak[l])
                 } else {
                     let half = size.width / 2
@@ -419,6 +428,7 @@ struct MeterView: View {
                     let b = CGRect(x: half + 1, y: 0, width: half - 1, height: size.height)
                     MeterDraw.bar(ctx, a, m[l], clip: Clip.on(l, now))
                     MeterDraw.bar(ctx, b, m[r], clip: Clip.on(r, now))
+                    MeterDraw.segments(ctx, CGRect(origin: .zero, size: size))
                     MeterDraw.peak(ctx, a, Clip.peak[l])
                     MeterDraw.peak(ctx, b, Clip.peak[r])
                 }

@@ -180,6 +180,22 @@ class ScreensTest {
         }
         act.debugScreen("castellano")
         idle()
+        // 0.7.0: selector de skins y los tres nuevos en las pantallas que más se usan.
+        for (skin in listOf("vintage", "brindis", "neon")) {
+            act.debugScreen("skin-$skin")
+            idle()
+            shoot(act, "$prefix-70-$skin-mezcla")
+            for ((i, name) in listOf("skins", "eq", "main-dyn", "efectos", "medidores", "sala", "escenas", "ruteo", "envios", "sends-bus", "modo").withIndex()) {
+                act.debugScreen(name)
+                idle()
+                shoot(act, "$prefix-${71 + i}-$skin-$name")
+            }
+            act.debugScreen("app")
+            act.debugScreen("sin-corte")
+            idle()
+        }
+        act.debugScreen("oscuro")
+        idle()
         act.debugScreen("sin-guia")
         idle()
         Mode.musicianBus = 0
