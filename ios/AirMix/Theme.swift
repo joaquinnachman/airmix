@@ -374,7 +374,7 @@ final class Theme: ObservableObject {
     }
 }
 
-/// Paleta AirMix según el tema (mismos valores que C en Ui.kt).
+/// Paleta OnMix según el tema (mismos valores que C en Ui.kt).
 enum C {
     static var p = Palette.graphite
     private(set) static var skin = 0
@@ -491,6 +491,14 @@ func bf(_ size: CGFloat) -> Font { .system(size: size, weight: .bold) }
 
 enum PillStyle { case nav, tab, light, mute, small, outline }
 
+/// Zona de toque que se pasa del dibujo hacia los costados, arriba o abajo.
+struct HitShape: Shape {
+    var side: CGFloat = 0
+    var up: CGFloat = 0
+    var down: CGFloat = 0
+    func path(in r: CGRect) -> Path { Path(CGRect(x: r.minX - side, y: r.minY - up, width: r.width + side * 2, height: r.height + up + down)) }
+}
+
 /// Botón base de toda la app.
 struct Pill: View {
     let text: String
@@ -504,6 +512,8 @@ struct Pill: View {
     var icon: IconKind? = nil
     /// Ícono después del texto (FAVS ★).
     var trailingIcon: IconKind? = nil
+    /// Zona de toque más grande que el dibujo (nil = el botón).
+    var hit: HitShape? = nil
     let action: () -> Void
 
     private var fg: Color {
@@ -554,7 +564,7 @@ struct Pill: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background(RoundedRectangle(cornerRadius: Skin.r(style == .tab ? 8 : 10)).fill(bg))
                 .overlay(RoundedRectangle(cornerRadius: Skin.r(style == .tab ? 8 : 10)).stroke(stroke, lineWidth: 1))
-                .contentShape(Rectangle())
+                .contentShape(hit ?? HitShape())
         }
         .buttonStyle(.plain)
         // Lector de pantalla: el estado prendido / apagado no depende solo del color.
@@ -570,8 +580,10 @@ struct ParamToggle: View {
     var color = C.accent
     var style: PillStyle = .light
     var size: CGFloat = 15
+    var hit: HitShape? = nil
 
-    init(_ text: String, addr: String, invert: Bool = false, color: Color = C.accent, style: PillStyle = .light, size: CGFloat = 15) {
+    init(_ text: String, addr: String, invert: Bool = false, color: Color = C.accent, style: PillStyle = .light, size: CGFloat = 15, hit: HitShape? = nil) {
+        self.hit = hit
         _p = ObservedObject(wrappedValue: Store.shared.param(addr))
         self.text = text
         self.invert = invert
@@ -583,7 +595,7 @@ struct ParamToggle: View {
     var body: some View {
         let x = p.int ?? (invert ? 1 : 0)
         let active = invert ? x == 0 : x != 0
-        Pill(text: text, active: active, activeColor: color, style: style, size: size) {
+        Pill(text: text, active: active, activeColor: color, style: style, size: size, hit: hit) {
             let cur = p.int ?? (invert ? 1 : 0)
             Store.shared.set(p.address, .i(cur != 0 ? 0 : 1))
         }

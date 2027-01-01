@@ -261,7 +261,7 @@ struct RackUnit: View {
                 }
                 // PRESETS de efecto: guardar el efecto tal como está y recuperarlo sin cargar la escena.
                 Menu {
-                    Button(L("★ Guardar FX \(n) como preset…")) { naming = true }
+                    Button { naming = true } label: { Label(L("Guardar FX \(n) como preset…"), systemImage: "star") }
                     let list = Presets.fxPresets().filter { $0.type >= 0 && $0.type < Fx.typeOptions(n).count }
                     ForEach(list) { p in
                         Button(L("Cargar: \(p.name)  ·  \(p.kind)")) { loadPreset(p) }
@@ -272,7 +272,10 @@ struct RackUnit: View {
                         }
                     }
                 } label: {
-                    Text(L("★ PRESETS")).font(bf(small ? 10 : 12)).foregroundColor(lk.label).lineLimit(1)
+                    HStack(spacing: 5) {
+                        Icon(kind: .star, size: small ? 12 : 14, color: lk.label)
+                        Text("PRESETS").font(bf(small ? 11 : 13)).foregroundColor(lk.label).lineLimit(1)
+                    }
                         .frame(maxWidth: .infinity).frame(height: small ? 24 : 30)
                         .overlay(RoundedRectangle(cornerRadius: 8).stroke(C.line))
                 }
@@ -284,7 +287,7 @@ struct RackUnit: View {
                 Button(L("Guardar")) {
                     let name = presetName.trimmingCharacters(in: .whitespaces).isEmpty ? "FX \(n)" : presetName.trimmingCharacters(in: .whitespaces)
                     Presets.saveFx(n, name: String(name.prefix(32))) { k in
-                        msg = k > 0 ? "★ Preset \"\(name)\" guardado" : "No se pudo leer el efecto: ¿está conectada la consola?"
+                        msg = k > 0 ? "Preset \"\(name)\" guardado" : "No se pudo leer el efecto: ¿está conectada la consola?"
                     }
                     presetName = ""
                 }

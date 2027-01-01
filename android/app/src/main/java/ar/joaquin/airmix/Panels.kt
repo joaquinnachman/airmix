@@ -48,7 +48,8 @@ fun Context.stripView(s: Strip, target: SendTarget, framed: Boolean = false, ope
     val mus = Mode.musician
 
     // Celular: el rótulo "CH 01" no ocupa una fila propia; va chiquito en la fila del S y los dB.
-    val title = label(s.title, sz(12f, 9f), if (open && !framed) C.TEXT else Sector.of(s.kind))
+    // Celular, par linkeado: "7-8" ("CH 07-08" no entra).
+    val title = label(if (k && s.pair) "${s.idx}-${s.idx + 1}" else s.title, sz(13f, 10f), if (open && !framed) C.TEXT else Sector.of(s.kind))
     if (!k) col.addView(title, lp(MATCH, dp(24)).m(t = dp(6)))
 
     val name = label(s.title, sz(15f, 12f))
@@ -75,7 +76,8 @@ fun Context.stripView(s: Strip, target: SendTarget, framed: Boolean = false, ope
     val info = row()
     info.gravity = Gravity.CENTER_VERTICAL
     info.setPadding(dp(sz(8, 3)), 0, dp(sz(8, 3)), 0)
-    if (!mus) info.addView(toggle("S", s.soloAddr, BtnStyle.SMALL, color = C.SOLO, sp = sz(15f, 11f)).also { it.contentDescription = T("SOLO ${s.title}") }, lp(dp(sz(38, 24)), dp(sz(32, 22))))
+    var solo: View? = null
+    if (!mus) info.addView(toggle("S", s.soloAddr, BtnStyle.SMALL, color = C.SOLO, sp = sz(15f, 11f)).also { it.contentDescription = T("SOLO ${s.title}"); solo = it }, lp(dp(sz(38, 24)), dp(sz(32, 22))))
     if (k && s.kind != Kind.LR) {
         title.maxLines = 1
         title.fitOneLine(7)
@@ -87,7 +89,7 @@ fun Context.stripView(s: Strip, target: SendTarget, framed: Boolean = false, ope
     col.addView(info, lp(MATCH, dp(sz(40, 24))))
     // dB de pico de lo que está sonando (el medidor verde), abajo del dB del fader.
     if (s.meterL >= 0) {
-        val pk = PeakView(this, s.meterL, s.meterR, sz(12f, 9f))
+        val pk = PeakView(this, s.meterL, s.meterR, sz(13f, 10f))
         col.addView(pk, lp(MATCH, dp(sz(16, 11))).m(l = dp(sz(8, 3)), r = dp(sz(8, 3))))
     } else col.addView(View(this), lp(MATCH, dp(sz(16, 11)))) // DCA: sin medidor, pero a la misma altura que el MAIN
 
@@ -132,6 +134,18 @@ fun Context.stripView(s: Strip, target: SendTarget, framed: Boolean = false, ope
     mute.contentDescription = T("MUTE ${s.title}")
     col.addView(mute, lp(MATCH, dp(sz(48, 30))).m(dp(sz(8, 3)), dp(sz(6, 2)), dp(sz(8, 3)), dp(sz(10, 3))))
     if (k) col.setPadding(0, 0, 0, 0)
+    // S: el dibujo es chico, pero responde en unos 44 dp (usa también el renglón del pico, que no se toca).
+    solo?.let { b ->
+        val r = android.graphics.Rect()
+        col.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+            r.set(0, 0, b.width, b.height)
+            col.offsetDescendantRectToMyCoords(b, r)
+            r.left = 0
+            r.right = maxOf(r.right, dp(44))
+            r.bottom = maxOf(r.bottom, r.top + dp(44))
+            col.touchDelegate = android.view.TouchDelegate(r, b)
+        }
+    }
     return col
 }
 
@@ -966,7 +980,7 @@ fun Context.stripSendsPanel(s: Strip, onStep: ((Int) -> Unit)? = null): View {
     top.gravity = Gravity.CENTER_VERTICAL
     val titles = col()
     titles.addView(head, lp(MATCH, dp(sz(24, 20))))
-    titles.addView(label("Tocá afuera para cerrar", sz(11f, 10f), C.TEXT_DIM, Gravity.START or Gravity.CENTER_VERTICAL), lp(MATCH, dp(sz(16, 14))))
+    titles.addView(label("Tocá afuera para cerrar", sz(13f, 12f), C.TEXT_DIM, Gravity.START or Gravity.CENTER_VERTICAL), lp(MATCH, dp(sz(18, 16))))
     top.addView(titles, lp(0, WRAP, 1f))
     if (onStep != null) {
         // ‹ › chiquitas, pero con zona de toque de 44 dp; tocarlas no cierra el panel.

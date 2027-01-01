@@ -32,11 +32,14 @@ jobs:
             done
           fi
           exit $code
-      - run: cp android/app/build/outputs/apk/debug/app-debug.apk AirMix.apk
+      # Mismo APK con los dos nombres: las versiones hasta 0.7.x y la web de Claraboya buscan AirMix.apk. No sacarlo.
+      - run: cp android/app/build/outputs/apk/debug/app-debug.apk AirMix.apk && cp AirMix.apk OnMix.apk
       - uses: actions/upload-artifact@v4
         with:
           name: android
-          path: AirMix.apk
+          path: |
+            AirMix.apk
+            OnMix.apk
       - name: Pruebas (cambios confirmados y recarga al reconectar)
         run: |
           cd android
@@ -89,11 +92,11 @@ jobs:
         run: |
           mkdir -p Payload
           cp -R ios/build/Build/Products/Release-iphoneos/AirMix.app Payload/
-          zip -qr AirMix-unsigned.ipa Payload
+          zip -qr OnMix-unsigned.ipa Payload
       - uses: actions/upload-artifact@v4
         with:
           name: ios
-          path: AirMix-unsigned.ipa
+          path: OnMix-unsigned.ipa
       - name: Capturas (iPhone y iPad, simulador)
         continue-on-error: true
         run: |
@@ -107,7 +110,7 @@ jobs:
             UDID=$(xcrun simctl create "$NAME" "$TYPE") || return 0
             xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b > /dev/null
             xcrun simctl install "$UDID" "$APP"
-            for S in mezcla notas link config favoritos linecheck reloj efectos sala corte demo envios inicio modo musico inicio-repetida inicio-ultima escenas tutorial tutorial-paso tutorial-main novedades sends-bus detalle-main ruteo ruteo-xr18 demo-x32 dca main-config main-dyn medidores ingles abierto eq claro-abierto claro-eq claro-main-dyn claro-config claro-efectos claro-demo claro-linecheck claro-sala claro-escenas claro-ruteo claro-envios claro-sends-bus claro-corte claro-modo claro-inicio-repetida claro-notas ajustes envios-siguiente en-ajustes en-efectos en-escenas en-modo en-envios de-mezcla de-ajustes de-efectos de-escenas de-modo de-envios skins vintage-demo vintage-skins vintage-eq vintage-efectos vintage-escenas vintage-modo brindis-demo brindis-eq brindis-efectos brindis-escenas brindis-modo neon-demo neon-eq neon-efectos neon-escenas neon-modo; do
+            for S in mezcla notas link config favoritos linecheck reloj efectos sala corte demo envios inicio modo musico inicio-repetida inicio-ultima escenas tutorial tutorial-paso tutorial-main novedades sends-bus detalle-main ruteo ruteo-xr18 demo-x32 dca main-config main-dyn medidores ingles abierto eq claro-abierto claro-eq claro-main-dyn claro-config claro-efectos claro-demo claro-linecheck claro-sala claro-escenas claro-ruteo claro-envios claro-sends-bus claro-corte claro-modo claro-inicio-repetida claro-notas ajustes envios-siguiente en-ajustes en-efectos en-escenas en-modo en-envios de-mezcla de-ajustes de-efectos de-escenas de-modo de-envios skins vintage-demo vintage-skins vintage-eq vintage-efectos vintage-escenas vintage-modo brindis-demo brindis-eq brindis-efectos brindis-escenas brindis-modo neon-demo neon-eq neon-efectos neon-escenas neon-modo sends-menu sends-menu-x32 brindis-sends-menu de-sends-menu-x32 legal; do
               xcrun simctl launch "$UDID" ar.joaquin.airmix -ip 10.255.255.1 -debugScreen "$S" > /dev/null
               sleep 7
               xcrun simctl io "$UDID" screenshot "../screens/ios-$NAME-$S.png"
@@ -134,7 +137,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
-      # La web de Claraboya lee el número de versión del nombre del Release ("AirMix 0.5.1 · build N")
+      # La web de Claraboya lee el número de versión del nombre del Release ("AirMix 0.5.1 · build N"),
+      # igual que las apps hasta 0.7.x: por eso sigue "AirMix X.Y.Z" en el nombre
       - uses: actions/checkout@v4
         with:
           path: src
@@ -149,10 +153,11 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
-          name: AirMix ${{ steps.ver.outputs.version }} · build ${{ github.run_number }}
+          name: OnMix (antes AirMix ${{ steps.ver.outputs.version }}) · build ${{ github.run_number }}
           make_latest: true
           files: |
             android/AirMix.apk
-            ios/AirMix-unsigned.ipa
+            android/OnMix.apk
+            ios/OnMix-unsigned.ipa
             screens-android/*.png
             screens-ios/*.png

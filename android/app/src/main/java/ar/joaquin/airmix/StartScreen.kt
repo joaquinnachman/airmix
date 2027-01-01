@@ -26,7 +26,7 @@ object Mode {
 /**
  * Pantallas de inicio (diseño aprobado por Joaquín el 26/11/2026):
  *  1) CONEXIÓN: radar buscando consolas, las encontradas en una lista, conectar a mano por IP y DEMO.
- *  2) ¿CÓMO VAS A USAR AIRMIX HOY?: CONTROL TOTAL o MÚSICO (con la lista de monitores de la consola conectada).
+ *  2) ¿CÓMO VAS A USAR ONMIX HOY?: CONTROL TOTAL o MÚSICO (con la lista de monitores de la consola conectada).
  * Va encima de todo; la actividad decide cuándo mostrarla y qué hacer con cada elección.
  */
 class StartScreen(ctx: Context) : FrameLayout(ctx) {
@@ -142,7 +142,7 @@ class StartScreen(ctx: Context) : FrameLayout(ctx) {
         val logo = ImageView(this)
         logo.setImageResource(if (C.light) R.drawable.logo_lockup_light else R.drawable.logo_lockup)
         logo.scaleType = ImageView.ScaleType.FIT_START
-        logo.contentDescription = T("AirMix")
+        logo.contentDescription = T("OnMix")
         top.addView(logo, lp(dp(sz(150, 96)), dp(sz(34, 22))))
         val ver = try { packageManager.getPackageInfo(packageName, 0).versionName ?: "" } catch (_: Exception) { "" }
         top.addView(label(ver, sz(14f, 11f), C.TEXT_DIM, Gravity.START or Gravity.BOTTOM), lp(dp(60), dp(sz(30, 20))).m(l = dp(6)))
@@ -293,7 +293,7 @@ class StartScreen(ctx: Context) : FrameLayout(ctx) {
         right.addView(change, lp(dp(sz(190, 130)), MATCH).m(l = dp(10)))
         root.addView(topBar(right), lp(MATCH, WRAP))
 
-        root.addView(label("¿CÓMO VAS A USAR AIRMIX HOY?", sz(32f, 18f), C.TEXT), lp(MATCH, WRAP).m(t = dp(sz(18, 4)), b = dp(sz(18, 6))))
+        root.addView(label("¿CÓMO VAS A USAR ONMIX HOY?", sz(32f, 18f), C.TEXT), lp(MATCH, WRAP).m(t = dp(sz(18, 4)), b = dp(sz(18, 6))))
 
         val cards = row()
         // CONTROL TOTAL
@@ -383,7 +383,7 @@ class StartScreen(ctx: Context) : FrameLayout(ctx) {
         val bg = rounded(if (isLast) C.TILE_ON else C.TILE, 14, if (isLast) C.SENDS else C.TILE_LINE)
         t.background = bg
         val big = total <= 6
-        val top = label(if (isLast && big) "MONITOR $bus  ·  ÚLTIMO" else "MONITOR $bus", if (big) sz(14f, 10f) else sz(11f, 9f), C.SENDS)
+        val top = label(if (isLast && big) "MONITOR $bus  ·  ÚLTIMO" else "MONITOR $bus", if (big) sz(14f, 10f) else sz(12f, 10f), C.SENDS)
         top.letterSpacing = 0.12f
         top.maxLines = 1
         t.addView(top, lp(MATCH, WRAP))

@@ -119,7 +119,7 @@ class FaderView(ctx: Context) : View(ctx) {
         // escala
         p.style = Paint.Style.FILL
         p.typeface = FONT
-        p.textSize = dpf(10f)
+        p.textSize = dpf(11f)
         p.textAlign = Paint.Align.RIGHT
         val lx = cx - dpf(18f)
         val minGap = p.textSize * 1.25f
@@ -580,7 +580,7 @@ class MeterView(ctx: Context, private val l: Int, private val r: Int = -1, priva
     init {
         tp.typeface = FONT
         tp.textAlign = Paint.Align.LEFT
-        tp.textSize = if (Layout.compact) dpf(7f) else dpf(9f)
+        tp.textSize = if (Layout.compact) dpf(8f) else dpf(10f)
         tp.color = C.METER_SCALE
     }
 

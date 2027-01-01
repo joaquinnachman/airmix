@@ -22,7 +22,7 @@ final class Updater: ObservableObject {
         lastCheck = Date()
         var req = URLRequest(url: URL(string: "https://api.github.com/repos/joaquinnachman/airmix/releases/latest")!, timeoutInterval: 8)
         req.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
-        req.setValue("AirMix", forHTTPHeaderField: "User-Agent")
+        req.setValue("OnMix", forHTTPHeaderField: "User-Agent")
         URLSession.shared.dataTask(with: req) { data, resp, _ in
             var rel: Release?
             if let data, (resp as? HTTPURLResponse)?.statusCode == 200,
@@ -30,8 +30,8 @@ final class Updater: ObservableObject {
                let tag = j["tag_name"] as? String, let build = Int(tag.replacingOccurrences(of: "build-", with: "")),
                let page = URL(string: j["html_url"] as? String ?? "") {
                 let name = j["name"] as? String ?? ""
-                let ver = name.range(of: #"AirMix\s+([0-9.]+)"#, options: .regularExpression)
-                    .map { String(name[$0]).replacingOccurrences(of: "AirMix", with: "").trimmingCharacters(in: .whitespaces) } ?? "build \(build)"
+                let ver = name.range(of: #"(On|Air)Mix\s+[0-9.]+"#, options: .regularExpression)
+                    .flatMap { name[$0].split(separator: " ").last.map(String.init) } ?? "build \(build)"
                 let notes = (j["body"] as? String ?? "").split(separator: "\n").first.map(String.init) ?? ""
                 rel = Release(build: build, version: ver, notes: String(notes.prefix(300)), page: page)
             }

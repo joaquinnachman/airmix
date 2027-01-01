@@ -361,7 +361,7 @@ fun Context.rackLcd(text: String, sp: Float): TextView {
 object Rack {
     private fun presetMenu(ctx: Context, anchor: View, n: Int) {
         val pm = PopupMenu(ctx, anchor)
-        pm.menu.add(0, 0, 0, T("★ Guardar FX $n como preset…"))
+        pm.menu.add(0, 0, 0, Icons.text(Icons.Kind.STAR, "Guardar FX $n como preset…"))
         val list = Presets.fxPresets(ctx).filter { it.type in Fx.typeOptions(n).indices }
         list.forEachIndexed { i, p -> pm.menu.add(1, 100 + i, 100 + i, T("Cargar: ${p.name}  ·  ${p.kind}")) }
         if (list.isNotEmpty()) pm.menu.add(2, 1, 999, T("Borrar un preset…"))
@@ -379,7 +379,7 @@ object Rack {
                         .setPositiveButton(T("Guardar")) { _, _ ->
                             val name = edit.text.toString().trim().ifEmpty { "FX $n" }
                             Presets.saveFx(ctx, n, name) { k ->
-                                android.widget.Toast.makeText(ctx, if (k > 0) T("★ Preset \"$name\" guardado") else T("No se pudo leer el efecto: ¿está conectada la consola?"), android.widget.Toast.LENGTH_SHORT).show()
+                                android.widget.Toast.makeText(ctx, if (k > 0) T("Preset \"$name\" guardado") else T("No se pudo leer el efecto: ¿está conectada la consola?"), android.widget.Toast.LENGTH_SHORT).show()
                             }
                         }
                         .setNegativeButton(T("Cancelar"), null)
@@ -465,7 +465,8 @@ object Rack {
         }
         left.addView(lcd, lp(MATCH, 0, 1f).m(t = dp(4)))
         // PRESETS de efecto: guardar el efecto tal como está y recuperarlo sin cargar la escena.
-        val pre = Btn(ctx, "★ PRESETS", BtnStyle.OUTLINE, sz(12f, 10f))
+        val pre = Btn(ctx, "", BtnStyle.OUTLINE, sz(13f, 11f))
+        pre.text = Icons.text(Icons.Kind.STAR, "PRESETS")
         pre.maxLines = 1
         pre.setOnClickListener { presetMenu(ctx, pre, n) }
         if (n == 1) pre.tag = "tour:fx.presets"

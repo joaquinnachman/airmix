@@ -160,6 +160,9 @@ class ScreensTest {
         act.debugScreen("ajustes")
         idle()
         shoot(act, "$prefix-55-ajustes")
+        act.debugScreen("legal")
+        idle()
+        shoot(act, "$prefix-87-legal")
         act.debugScreen("envios")
         idle()
         shoot(act, "$prefix-56-envios")
@@ -180,6 +183,12 @@ class ScreensTest {
         }
         act.debugScreen("castellano")
         idle()
+        // 0.7.1: panel para elegir la mezcla de SENDS.
+        for ((i, name) in listOf("sends-menu-x32", "sends-menu").withIndex()) {
+            act.debugScreen(name)
+            idle()
+            shoot(act, "$prefix-${85 + i}-$name")
+        }
         // 0.7.0: selector de skins y los tres nuevos en las pantallas que más se usan.
         for (skin in listOf("vintage", "brindis", "neon")) {
             act.debugScreen("skin-$skin")

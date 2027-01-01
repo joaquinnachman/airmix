@@ -1,7 +1,7 @@
 import SwiftUI
 
 @main
-struct AirMixApp: App {
+struct OnMixApp: App {
     init() {
         // Idioma antes que nada (decide según si ya se usaba la app), después tutorial o novedades.
         _ = Lang.shared

@@ -1,4 +1,4 @@
-# AirMix — pendientes
+# OnMix (antes AirMix) — pendientes
 
 Todo va en Android e iOS a la vez. Lo de "Próxima versión" se implementa en la compilación de los lunes (o cuando Joaquín diga "compilá"); "Futuro" y "No hacer", nunca solos.
 
@@ -29,12 +29,7 @@ Todo va en Android e iOS a la vez. Lo de "Próxima versión" se implementa en la
 
 ## Próxima versión
 
-- **0.8.0 OnMix (rama `v080-onmix`, incluye la 0.7.1): publicarla solo con el OK de Joaquín.** Trae el cambio de nombre a OnMix, ícono y logo D1, Privacidad y Términos en AJUSTES (texto aprobado el 01/01/2027) y todo lo de la 0.7.1. Si el lunes no hay OK, se publica solo la 0.7.1, como dice abajo.
-- **Publicar la 0.7.1: juntar la rama `v071-sends` a `main`** (si ya salió la 0.8.0, este punto está hecho). Ya está programada y compilada en Android e iOS, con LEEME, FEATURES, novedades, tutorial y traducciones. Trae:
-  - **SENDS arriba, en celular y en tablet** (Joaquín, 01/01/2027: "los sends dejalos donde estaban con el main out que era clarísimo"; "en el celular y en la tablet, no quiero que esté abajo"). En celular va en la barra de arriba, encima del MAIN LR, y el ⚙ bajó al lado de TAP; en tablet, en la fila de arriba de MEZCLA, encima del MAIN LR. El botón dice siempre qué mezcla mueven los faders. **No volver a moverlo abajo.**
-  - El menú es un panel grande con MAIN OUT, monitores / buses y efectos: entran todos en el celular, también los 16 buses de una X32.
-  - Accesibilidad e íconos que quedaban de 0.6.6: textos chicos más grandes, zonas de toque de unos 44 (S, pestañas, candado, flechas, copiar, botones de TEMAS) y menús sin emojis.
-  - Para probar: S en el celular (que no se toque sin querer al agarrar el fader o el paneo), pestañas y flechas; elegir MON 1 / MON 2 desde el botón y volver a MAIN OUT.
+- Nada por ahora: todo lo programado salió en la 0.8.0.
 
 ## Futuro
 - **Clave de firma fuera del repo público: antes de publicar en Play Store** o de repartir la app a mucha más gente (Joaquín, 21/12/2026).
@@ -51,8 +46,8 @@ Todo va en Android e iOS a la vez. Lo de "Próxima versión" se implementa en la
 
 - **Publicar para todos: lo que falta decidir o hacer Joaquín** (27/12/2026):
   - **Nombre nuevo: OnMix** (lo eligió Joaquín el 01/01/2027, para publicar en breve; Teradek ya tiene "Airmix" en las tiendas). Descartados: Palmix, XR-Mix, RemoteMix, RMix.
-    - Logo elegido: D1 (lienzo "OnMix — opciones de logo"). Aplicado en la rama `v080-onmix`.
-    - Falta buscar "OnMix" a mano en el App Store, Google Play e INPI (clases 9 y 42), y ver dominio e Instagram.
+    - Hecho en la 0.8.0, con el logo D1. Joaquín confirmó el 01/01/2027 que el nombre está libre.
+    - Web de Claraboya (otro repo): falta cambiar AirMix por OnMix. El link de descarga sigue andando igual.
   - Privacidad y términos: aprobados el 01/01/2027 (van en la 0.8.0; link público: `PRIVACIDAD.md` del repo).
   - Identificador para las tiendas: hoy es `ar.joaquin.airmix`. Después de publicar en una tienda no se puede cambiar; decidir antes si pasa a `ar.joaquin.onmix` (junto con la clave de firma nueva, porque los dos obligan a reinstalar).
   - Cuenta de Google Play y 12 personas probando 14 días. Para esa versión: AAB, sin el actualizador propio ni su permiso.
@@ -64,6 +59,13 @@ Todo va en Android e iOS a la vez. Lo de "Próxima versión" se implementa en la
   - subir a mano ese canal al MAIN, y bajarlo y desenchufar al terminar;
   - en SALA, destildar ese canal de la lista de micrófonos (se tilda solo si tiene señal);
   - tablet en no molestar: cualquier sonido suyo sale por las cajas.
+
+## Para probar en la XR12 (0.8.0, incluye la 0.7.1)
+- **Actualización desde la 0.7.0:** la app avisa, se instala encima, cambia de nombre e ícono y siguen escenas, presets, notas, salas y ajustes.
+- **Escenas (Android):** guardar una y ver que la copia queda en Descargas/OnMix. Las de antes siguen en Descargas/AirMix.
+- **SENDS:** elegir MON 1 / MON 2 desde el botón de arriba y volver a MAIN OUT, en celular y tablet.
+- **S en el celular:** que no se toque sin querer al agarrar el fader o el paneo.
+- **⚙ AJUSTES → PRIVACIDAD Y TÉRMINOS:** se abre, se desplaza y se cierra.
 
 ## Para probar en la XR12 (0.7.0)
 - **Cambios confirmados:** con el wifi flojo (lejos o con la red cargada), mover faders y tocar MUTE / SOLO: un segundo después la app y X-Air Edit tienen que decir lo mismo. Mover el mismo fader desde las dos a la vez: no se tienen que pelear.
@@ -135,6 +137,12 @@ Todo va en Android e iOS a la vez. Lo de "Próxima versión" se implementa en la
 - **GR:** con un compresor trabajando, la barrita amarilla al lado del gráfico tiene que bajar; con el gate, la verde. Dirección usada: X Air `/meters/6` (39 valores: 16 gate, 16 comp, 6 bus, main).
 - **AUX OUT:** en CONFIG de BUS 1 y 2, que "SALE" y "DESDE" muestren lo mismo que X-Air Edit (Routing → Aux Out). Direcciones: `/routing/aux/01..02/src` y `/pos` (Parameters.txt fw 1.14).
 - **Presets:** guardar el EQ/comp de la voz como preset y cargarlo en otro canal; guardar una reverb ajustada y cargarla en otro FX.
+
+## Hecho en 0.8.0 (01/01/2027, "publicá Onmix ahora" de Joaquín)
+- **AirMix pasa a llamarse OnMix:** nombre, ícono y logo D1 (tools/logo/gen.py), textos en los cinco idiomas. Qué sigue diciendo "airmix" y por qué: CLAUDE.md.
+- **Privacidad y Términos** en ⚙ AJUSTES (tools/legal → Legal.kt / Legal.swift / PRIVACIDAD.md).
+- **SENDS arriba, en celular y en tablet** (era la 0.7.1, no salió suelta): arriba a la derecha, encima del MAIN LR; panel grande con MAIN OUT, monitores / buses y efectos; el ⚙ del celular, abajo al lado de TAP. **No volver a moverlo abajo** (pedido de Joaquín).
+- **Accesibilidad:** textos chicos más grandes, zonas de toque de unos 44, menús sin emojis.
 
 ## Hecho en 0.7.0 (01/01/2027, "Compilá y publicá" de Joaquín)
 - **Cinco skins** (Skin / FaderArt / SkinPreview; ⚙ AJUSTES → SKIN): GRAFITO, CLARO, VINTAGE, BRINDIS, NEÓN. Cambian colores y formas: redondeo, botones, tiras, tapa y riel del fader, medidores en segmentos. Paletas generadas con `tools/skins/gen.py` para las dos apps. Tutorial y rack de EFECTOS quedan oscuros a propósito.

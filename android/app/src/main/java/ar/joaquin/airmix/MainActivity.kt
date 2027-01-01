@@ -5,7 +5,6 @@ import android.app.AlertDialog
 import android.content.Context
 import android.content.Intent
 import android.graphics.Color
-import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -19,7 +18,6 @@ import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
-import android.widget.PopupWindow
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
@@ -77,7 +75,9 @@ class MainActivity : Activity() {
     private var everConnected = false
     private lateinit var lostBanner: TextView
     private lateinit var lockBtn: Btn
-    private lateinit var settingsBtn: Btn
+    /** Celular: botón SENDS de la barra de arriba (ver updateSendsBtn). */
+    private lateinit var sendsSlot: FrameLayout
+    private var sendsShown: SendTarget? = null
     private lateinit var start: StartScreen
     private lateinit var musChip: Btn
     private var discoverTick = 0
@@ -368,7 +368,8 @@ class MainActivity : Activity() {
             conn.text = T("▶ MODO DEMO  ✕")
             conn.setTextColor(C.YELLOW)
         } else if (connected) {
-            conn.text = T("●  ${App.console.model}  $ip")
+            // Celular: solo el modelo (la IP se ve en la pantalla de conexión).
+            conn.text = if (Layout.compact) "●  ${App.console.model}" else T("●  ${App.console.model}  $ip")
             conn.setTextColor(C.GREEN)
         } else {
             conn.text = T("●  SIN CONEXIÓN")
@@ -378,18 +379,30 @@ class MainActivity : Activity() {
 
     // ------------------------------------------------------------------ layout base
 
+    /** ⚙ AJUSTES: arriba a la derecha en tablet, abajo del riel en celular. */
+    private fun gearButton(): Btn {
+        val b = Btn(this, "", BtnStyle.OUTLINE, sz(18f, 15f))
+        b.text = Icons.text(Icons.Kind.GEAR)
+        b.contentDescription = T("Ajustes")
+        b.tag = "tour:ajustes"
+        if (!Layout.compact) b.vInset = dp(2)
+        b.setOnClickListener { showSettings() }
+        return b
+    }
+
     private fun buildRoot(): View {
         val root = col()
         root.setBackgroundColor(C.BG)
 
         val top = row()
+        val k = Layout.compact
         top.setBackgroundColor(C.TOP)
         top.setPadding(dp(sz(16, 10)), 0, dp(sz(12, 8)), 0)
-        // Logo 8C (curva EQ + "airmix"), mismo vector que el ícono. Generado por tools/logo/gen.py.
+        // Logo D1 (perilla y faders + "mix"), mismo vector que el ícono. Generado por tools/logo/gen.py.
         val logo = ImageView(this)
         logo.setImageResource(if (C.light) R.drawable.logo_lockup_light else R.drawable.logo_lockup)
         logo.scaleType = ImageView.ScaleType.FIT_START
-        logo.contentDescription = T("AirMix")
+        logo.contentDescription = T("OnMix")
         top.addView(logo, lp(dp(sz(118, 88)), dp(sz(28, 21))))
         // Versión instalada (sale del versionName, así siempre coincide).
         val ver = try { packageManager.getPackageInfo(packageName, 0).versionName ?: "" } catch (_: Exception) { "" }
@@ -398,15 +411,17 @@ class MainActivity : Activity() {
         for (t in Tab.values()) {
             val b = Btn(this, t.label, BtnStyle.TAB, sz(16f, 12f))
             b.fitOneLine(8)
+            if (k) b.setPadding(dp(3), 0, dp(3), 0)
+            b.vInset = dp(sz(2, 5))
             b.setOnClickListener {
                 tab = t
                 routingOpen = false
                 render()
             }
             tabBtns[t] = b
-            top.addView(b, lp(dp(sz(112, 70)), dp(sz(40, 34))).m(r = dp(sz(6, 3))))
+            top.addView(b, lp(dp(sz(112, if (resources.configuration.screenWidthDp < 760) 58 else 67)), dp(44)).m(r = dp(sz(6, 2))))
         }
-        top.addView(View(this), lp(0, 1, 1f))
+        if (!k) top.addView(View(this), lp(0, 1, 1f))
         // Aviso de solo prendido (CLR SOLO ahora vive en MEDIDORES): tocarlo apaga todos los solos.
         soloChip = Btn(this, "● SOLO", BtnStyle.LIGHT, sz(14f, 12f))
         soloChip.activeColor = C.SOLO
@@ -414,7 +429,7 @@ class MainActivity : Activity() {
         soloChip.visibility = View.GONE
         soloChip.setOnClickListener { clearSolos() }
         soloChip.bind("/-stat/solo") { v -> soloChip.visibility = if (v.asI() != 0) View.VISIBLE else View.GONE }
-        top.addView(soloChip, lp(dp(sz(96, 74)), dp(sz(40, 32))).m(r = dp(sz(8, 4))))
+        top.addView(soloChip, lp(dp(sz(96, 54)), dp(sz(40, 32))).m(r = dp(sz(8, 4))))
         // Lo copiado (COPIAR / PEGAR): se ve hasta que se borra. En celular, solo el ícono.
         clipChip = Btn(this, "", BtnStyle.LIGHT, sz(13f, 14f))
         clipChip.activeColor = C.SENDS
@@ -423,7 +438,7 @@ class MainActivity : Activity() {
         clipChip.ellipsize = android.text.TextUtils.TruncateAt.END
         clipChip.visibility = View.GONE
         clipChip.setOnClickListener { clipInfo() }
-        top.addView(clipChip, lp(dp(sz(190, 52)), dp(sz(40, 32))).m(r = dp(sz(8, 4))))
+        top.addView(clipChip, lp(dp(sz(190, 36)), dp(sz(40, 32))).m(r = dp(sz(8, 4))))
         Clipboard.onChange = { updateClipChip() }
         updateClipChip()
         // MÚSICO: en qué monitor estás (tocar = volver a elegir).
@@ -446,13 +461,10 @@ class MainActivity : Activity() {
             true
         }
         // ⚙ AJUSTES: idioma, tema, RUTEO, tutorial, novedades, actualización y ACERCA DE (antes estaban en ESCENAS).
-        settingsBtn = Btn(this, "", BtnStyle.OUTLINE, sz(18f, 15f))
-        settingsBtn.text = Icons.text(Icons.Kind.GEAR)
-        settingsBtn.contentDescription = T("Ajustes")
-        settingsBtn.tag = "tour:ajustes"
-        settingsBtn.setOnClickListener { showSettings() }
-        top.addView(settingsBtn, lp(dp(sz(52, 42)), dp(sz(40, 34))).m(r = dp(sz(8, 4))))
-        top.addView(lockBtn, lp(dp(sz(52, 42)), dp(sz(40, 34))).m(r = dp(sz(8, 4))))
+        // En celular está abajo del riel (rebuildRail): arriba a la derecha va SENDS.
+        if (!k) top.addView(gearButton(), lp(dp(52), dp(44)).m(r = dp(8)))
+        lockBtn.vInset = dp(sz(2, 5))
+        top.addView(lockBtn, lp(dp(sz(52, 42)), dp(44)).m(r = dp(sz(8, 3))))
         conn = Btn(this, "", BtnStyle.OUTLINE, sz(14f, 12f))
         conn.maxLines = 1
         conn.ellipsize = android.text.TextUtils.TruncateAt.END
@@ -469,8 +481,18 @@ class MainActivity : Activity() {
             }
             Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
         }
-        top.addView(wifi, lp(dp(sz(40, 32)), dp(sz(40, 34))).m(r = dp(sz(6, 3))))
-        top.addView(conn, lp(dp(sz(240, 150)), dp(sz(40, 34))))
+        top.addView(wifi, lp(dp(sz(40, 32)), dp(44)).m(r = dp(sz(6, 3))))
+        conn.vInset = dp(sz(2, 5))
+        if (k) {
+            // Lo que sobra es para el estado de la conexión; a la derecha de todo, SENDS (encima del MAIN LR).
+            conn.setPadding(dp(5), 0, dp(5), 0)
+            conn.fitOneLine(8)
+            top.addView(conn, lp(0, dp(44), 1f))
+        } else top.addView(conn, lp(dp(240), dp(44)))
+        sendsSlot = FrameLayout(this)
+        sendsSlot.tag = "tour:mix.sends"
+        sendsShown = null
+        if (k) top.addView(sendsSlot, lp(dp(104), dp(44)).m(l = dp(4))) else sendsSlot.tag = null
         root.addView(top, lp(MATCH, dp(sz(60, 46))))
         updateConn()
 
@@ -512,7 +534,7 @@ class MainActivity : Activity() {
         frame.addView(lostBanner, FrameLayout.LayoutParams(MATCH, dp(sz(56, 46)), Gravity.TOP).also {
             it.topMargin = dp(sz(60, 0))
             it.leftMargin = dp(sz(116, 138))
-            it.rightMargin = dp(sz(0, 246))
+            it.rightMargin = dp(sz(0, 312))
         })
         // Envíos de una tira (mantener apretado el nombre): panel encima de todo; tocar afuera lo cierra.
         overlay = FrameLayout(this)
@@ -693,7 +715,7 @@ class MainActivity : Activity() {
         "mix.main" -> winRect(masterStrip)
         "mix.header" -> winRect(homeHeader)
         "mix.tabs" -> union(tabBtns.values.filter { it.visibility == View.VISIBLE })
-        "mix.derecha" -> union(listOf(settingsBtn, lockBtn, wifi, conn))
+        "mix.derecha" -> union(listOf(lockBtn, wifi, conn))
         "mix.reloj" -> winRect(timerView)
         "mix.herramientas" -> union(if (Layout.compact) railTools else toolViews)
         else -> winRect(window.decorView.findViewWithTag<View>("tour:$key"))
@@ -804,6 +826,14 @@ class MainActivity : Activity() {
                 detail = null
                 render()
                 showSettings()
+            }
+            // 0.8.0: PRIVACIDAD Y TÉRMINOS.
+            "legal" -> {
+                start.hide()
+                bigTimer.visibility = View.GONE
+                guide.cancel()
+                hideSends()
+                showLegal()
             }
             "escenas" -> {
                 start.hide()
@@ -961,6 +991,14 @@ class MainActivity : Activity() {
                 render()
             }
             // 0.6.5: tema claro (y de vuelta al oscuro) y el canal abierto pintado al volver a MEZCLA.
+            // 0.7.1: elegir qué mezcla mueven los faders (XR12 y X32, que tiene 16 buses).
+            "sends-menu", "sends-menu-x32" -> {
+                start.hide()
+                guide.cancel()
+                bigTimer.visibility = View.GONE
+                startDemo(if (name == "sends-menu") "XR12" else "X32")
+                showSendsPopup()
+            }
             // 0.7.0: selector de skins y cada skin aplicado (MEZCLA del demo).
             "skins" -> {
                 start.hide()
@@ -1096,7 +1134,7 @@ class MainActivity : Activity() {
     private fun rebuildRail() {
         val mus = Mode.musician
         layers = if (mus) buildLayers().filter { it.kind == Kind.CH || it.kind == Kind.AUX || it.kind == Kind.RTN }
-        else buildLayers() + Layer("FAVS ⭐️", favStrips(prefs().getString("favs", "") ?: ""), fav = true)
+        else buildLayers() + Layer("FAVS", favStrips(prefs().getString("favs", "") ?: ""), fav = true)
         if (layerIdx >= layers.size) layerIdx = 0
         rail.removeAllViews()
         layerBtns.clear()
@@ -1172,7 +1210,13 @@ class MainActivity : Activity() {
         notesBtn.contentDescription = T("NOTAS")
         notesBtn.setOnClickListener { toggleNotes() }
         if (mus) {
-            rail.addView(notesBtn, lp(MATCH, dp(sz(44, 32))).m(dp(sz(10, 5)), dp(sz(8, 4)), dp(sz(10, 5)), dp(sz(14, 6))))
+            if (!k) rail.addView(notesBtn, lp(MATCH, dp(44)).m(dp(10), dp(8), dp(10), dp(14)))
+            else {
+                val g = row()
+                g.addView(notesBtn, lp(0, dp(40), 1f).m(r = dp(3)))
+                g.addView(gearButton(), lp(0, dp(40), 1f))
+                rail.addView(g, lp(MATCH, WRAP).m(dp(5), dp(4), dp(5), dp(6)))
+            }
             return
         }
         val fx = Btn(this, if (k) "MUTE FX" else "MUTE\nFX", BtnStyle.MUTE, sz(17f, 11f))
@@ -1193,17 +1237,14 @@ class MainActivity : Activity() {
             rail.addView(fx, lp(MATCH, dp(78)).m(dp(10), dp(8), dp(10), dp(14)))
             return
         }
-        // Celular: 2 × 2 chiquito (NOTAS · MUTE FX / TAP · SENDS).
+        // Celular: 2 × 2 chiquito (NOTAS · MUTE FX / TAP · ⚙). SENDS está arriba a la derecha, sobre el MAIN.
         val g1 = row()
         g1.addView(notesBtn, lp(0, dp(28), 1f).m(r = dp(3)))
         g1.addView(fx, lp(0, dp(28), 1.6f))
         rail.addView(g1, lp(MATCH, WRAP).m(dp(5), dp(2), dp(5), 0))
         val g2 = row()
         g2.addView(tapButton(), lp(0, dp(28), 1f).m(r = dp(3)))
-        val sel = Btn(this, "SENDS ▾", BtnStyle.OUTLINE, 11f)
-        sel.maxLines = 1
-        sel.setOnClickListener { showSendsPopup(sel) }
-        g2.addView(sel, lp(0, dp(28), 1f))
+        g2.addView(gearButton(), lp(0, dp(28), 1f))
         rail.addView(g2, lp(MATCH, WRAP).m(dp(5), dp(3), dp(5), dp(4)))
         railTools = listOf(g1, g2)
     }
@@ -1221,10 +1262,10 @@ class MainActivity : Activity() {
     private fun render() {
         if (::overlay.isInitialized && overlay.visibility == View.VISIBLE) hideSends()
         content.removeAllViews()
+        updateSendsBtn()
         for ((t, b) in tabBtns) b.active = t == tab
         for (i in layerBtns.indices) {
             layerBtns[i].active = tab == Tab.MIX && i == layerIdx
-            // La estrella de emoji es amarilla: sobre el botón prendido (amarillo) no se veía.
         }
         val v: View = when (tab) {
             Tab.MIX -> {
@@ -1345,7 +1386,7 @@ class MainActivity : Activity() {
             header.addView(title, lp(0, MATCH, 1f))
             val change = Btn(this, "CAMBIAR ▾", BtnStyle.LIGHT, sz(15f, 12f))
             change.solid = true
-            change.setOnClickListener { showSendsPopup(change) }
+            change.setOnClickListener { showSendsPopup() }
             header.addView(change, lp(dp(sz(130, 100)), dp(sz(40, 32))).m(r = dp(8)))
             val exit = Btn(this, "SALIR ✕", BtnStyle.LIGHT, sz(15f, 12f))
             exit.solid = true
@@ -1367,12 +1408,16 @@ class MainActivity : Activity() {
                 edit.setOnClickListener { editFavorites() }
                 header.addView(edit, lp(dp(sz(150, 116)), dp(sz(40, 32))).m(r = dp(8)))
             }
-            val tap = tapButton()
-            header.addView(tap, lp(dp(sz(110, 84)), dp(sz(40, 32))).m(r = dp(8)))
-            val sel = Btn(this, "SENDS ON FADER ▾", BtnStyle.OUTLINE, sz(15f, 12f))
-            sel.setOnClickListener { showSendsPopup(sel) }
-            header.addView(sel, lp(dp(sz(190, 140)), dp(sz(40, 32))))
-            toolViews = listOf(tap, sel)
+            // En celular ya están en otro lado (TAP abajo del riel, SENDS en la barra de arriba).
+            if (!Layout.compact) {
+                val tap = tapButton()
+                header.addView(tap, lp(dp(sz(110, 84)), dp(sz(40, 32))).m(r = dp(8)))
+                val sel = Btn(this, "SENDS: MAIN OUT ▾", BtnStyle.OUTLINE, sz(15f, 12f))
+                sel.setOnClickListener { showSendsPopup() }
+                sel.tag = "tour:mix.sends"
+                header.addView(sel, lp(dp(sz(190, 140)), dp(sz(40, 32))))
+                toolViews = listOf(tap)
+            }
         }
         // Celular: la fila de arriba solo aparece si dice algo que no está en otro lado
         // (SENDS ON FADER, MÚSICO o elegir FAVS). La capa ya está marcada en el riel; TAP y SENDS están abajo del riel.
@@ -1448,16 +1493,24 @@ class MainActivity : Activity() {
         for (s in all) if (App.store.get(s.nameAddr) == null) App.client?.query(s.nameAddr)
     }
 
-    private fun showSendsPopup(anchor: View) {
+    /**
+     * SENDS ON FADER: elegir qué mezcla mueven los faders. Panel grande en el medio, con todo a la vista también en el
+     * celular (antes era un menú pegado al botón y los monitores quedaban afuera de la pantalla). Igual que SendsPicker en iOS.
+     */
+    private fun showSendsPopup() {
+        if (locked || Mode.musician) return
+        hideSends()
         val box = col()
         box.background = rounded(C.SURFACE, 14, C.LINE)
-        box.setPadding(dp(8), dp(8), dp(8), dp(8))
-        val pw = PopupWindow(box, dp(560), WRAP, true)
-        pw.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+        box.setPadding(dp(sz(16, 12)), dp(sz(12, 6)), dp(sz(16, 12)), dp(sz(16, 10)))
+        box.isClickable = true
+        val head = row()
+        head.addView(label("¿QUÉ MEZCLA MUEVEN LOS FADERS?", sz(18f, 15f), C.TEXT, Gravity.START or Gravity.CENTER_VERTICAL), lp(0, WRAP, 1f))
+        head.addView(label("Tocá afuera para cerrar", sz(13f, 12f), C.TEXT_DIM, Gravity.END or Gravity.CENTER_VERTICAL), lp(WRAP, WRAP))
+        box.addView(head, lp(MATCH, dp(sz(34, 28))))
         val cell = { t: SendTarget, label: String ->
-            val b = Btn(this, label, BtnStyle.LIGHT, 17f)
-            b.maxLines = 1
-            b.ellipsize = android.text.TextUtils.TruncateAt.END
+            val b = Btn(this, label, BtnStyle.LIGHT, sz(17f, 15f))
+            b.fitOneLine(9)
             b.setPadding(dp(8), 0, dp(8), 0)
             b.activeColor = if (t.fx > 0) C.ACCENT else C.SENDS
             b.active = t == sends
@@ -1471,28 +1524,71 @@ class MainActivity : Activity() {
                     else if (BusColor.ink(v.asI()) != C.INK) b.setTextColor(BusColor.ink(v.asI()))
                 }
             } else if (t.fx > 0) {
-                b.maxLines = 2
-                b.textSize = 14f
                 b.bind("/fx/${t.fx}/type") { v -> b.text = Fx.label(t.fx, v.asI()) }
             }
             b.setOnClickListener {
                 sends = t
-                pw.dismiss()
+                tab = Tab.MIX
+                detail = null
                 render()
             }
             b
         }
-        box.addView(cell(SendTarget.MAIN, "MAIN (normal)"), lp(MATCH, dp(52)).m(b = dp(6)))
-        val targets = ArrayList<Pair<SendTarget, String>>()
-        for (i in 1..App.console.buses) targets.add(SendTarget(bus = i) to "BUS $i")
-        for (i in 1..App.console.fxSends) targets.add(SendTarget(fx = i) to "FX $i")
-        for (chunk in targets.chunked(4)) {
-            val r = row()
-            for ((t, l) in chunk) r.addView(cell(t, l), lp(0, dp(52), 1f).m(dp(3), dp(3), dp(3), dp(3)))
-            for (k in chunk.size until 4) r.addView(View(this), lp(0, dp(52), 1f).m(dp(3), dp(3), dp(3), dp(3)))
-            box.addView(r)
+        val h = dp(sz(58, 44))
+        val gap = dp(sz(8, 5))
+        box.addView(cell(SendTarget.MAIN, "MAIN OUT  ·  la sala"), lp(MATCH, h).m(t = gap))
+        fun group(title: String, list: List<SendTarget>, cols: Int) {
+            if (list.isEmpty()) return
+            box.addView(label(title, sz(13f, 11f), C.TEXT_DIM, Gravity.START or Gravity.CENTER_VERTICAL), lp(MATCH, WRAP).m(t = gap))
+            for (chunk in list.chunked(cols)) {
+                val r = row()
+                for (k in 0 until cols) {
+                    val v = if (k < chunk.size) cell(chunk[k], chunk[k].label) else View(this)
+                    r.addView(v, lp(0, h, 1f).m(l = if (k == 0) 0 else gap))
+                }
+                box.addView(r, lp(MATCH, WRAP).m(t = gap))
+            }
         }
-        pw.showAsDropDown(anchor, 0, dp(6), Gravity.END)
+        val n = App.console.buses
+        group("MONITORES / BUSES", (1..n).map { SendTarget(bus = it) }, if (n <= 2) 2 else if (n <= 6) 3 else 4)
+        group("ENVÍOS A EFECTOS", (1..App.console.fxSends).map { SendTarget(fx = it) }, 4)
+        overlay.removeAllViews()
+        val w = minOf(dp(sz(640, 600)), resources.displayMetrics.widthPixels - dp(24))
+        val sv = scroll(box)
+        sv.isFillViewport = false
+        overlay.addView(sv, FrameLayout.LayoutParams(w, WRAP, Gravity.CENTER).also { it.setMargins(0, dp(6), 0, dp(6)) })
+        overlay.visibility = View.VISIBLE
+    }
+
+    /**
+     * Celular: SENDS siempre a la vista arriba a la derecha, encima del MAIN LR (pedido de Joaquín, 01/01/2027: "dejalos
+     * donde estaban con el main out que era clarísimo"). Dice qué mezcla mueven los faders, con el color del bus.
+     */
+    private fun updateSendsBtn() {
+        if (!::sendsSlot.isInitialized) return
+        sendsSlot.visibility = if (Layout.compact && !Mode.musician) View.VISIBLE else View.GONE
+        if (!Layout.compact || (sendsShown == sends && sendsSlot.childCount > 0)) return
+        sendsShown = sends
+        sendsSlot.removeAllViews()
+        val t = sends
+        val b = Btn(this, "", BtnStyle.OUTLINE, 12f)
+        b.vInset = dp(5)
+        b.fitOneLine(8)
+        b.setPadding(dp(5), 0, dp(5), 0)
+        b.activeColor = if (t.fx > 0) C.ACCENT else C.SENDS
+        b.active = t != SendTarget.MAIN
+        b.text = "SENDS: ${t.label} ▾"
+        if (t.bus > 0) {
+            b.bind(t.nameAddr!!) { v -> b.text = v.toString().trim().ifEmpty { t.label } + " ▾" }
+            b.bind(Strip(Kind.BUS, t.bus).colorAddr) { v ->
+                b.activeColor = BusColor.fill(v.asI())
+                b.refresh()
+                b.setTextColor(BusColor.ink(v.asI()))
+            }
+        } else if (t.fx > 0) b.bind("/fx/${t.fx}/type") { v -> b.text = Fx.label(t.fx, v.asI()) + " ▾" }
+        b.contentDescription = "SENDS ON FADER"
+        b.setOnClickListener { showSendsPopup() }
+        sendsSlot.addView(b, FrameLayout.LayoutParams(MATCH, MATCH))
     }
 
     // ------------------------------------------------------------------ DETALLE
@@ -1544,7 +1640,8 @@ class MainActivity : Activity() {
                 section = sec
                 render()
             }
-            bar.addView(b, lp(dp(sz(96, 60)), dp(sz(42, 36))).m(r = dp(sz(4, 2))))
+            b.vInset = dp(sz(1, 4))
+            bar.addView(b, lp(dp(sz(96, 60)), dp(44)).m(r = dp(sz(4, 2))))
         }
         if (!k) bar.addView(View(this), lp(0, 1, 1f))
         // COPIAR / PEGAR seteos de esta tira.
@@ -1556,16 +1653,16 @@ class MainActivity : Activity() {
             cp.contentDescription = T("COPIAR")
             cp.maxLines = 1
             cp.setOnClickListener { clipMenu(cp, s) }
-            bar.addView(cp, lp(dp(sz(120, 42)), dp(sz(42, 36))).m(r = dp(sz(6, 4))))
+            bar.addView(cp, lp(dp(sz(120, 44)), dp(44)).m(r = dp(sz(6, 3))))
         }
         val prev = Btn(this, "‹", BtnStyle.OUTLINE, 24f)
         prev.setOnClickListener { step(s, -1) }
         prev.contentDescription = T("Canal anterior")
-        bar.addView(prev, lp(dp(sz(54, 40)), dp(sz(42, 36))).m(r = dp(sz(6, 4))))
+        bar.addView(prev, lp(dp(sz(54, 44)), dp(44)).m(r = dp(sz(6, 3))))
         val next = Btn(this, "›", BtnStyle.OUTLINE, 24f)
         next.setOnClickListener { step(s, 1) }
         next.contentDescription = T("Canal siguiente")
-        bar.addView(next, lp(dp(sz(54, 40)), dp(sz(42, 36))))
+        bar.addView(next, lp(dp(sz(54, 44)), dp(44)))
         root.addView(bar, lp(MATCH, dp(sz(60, 48))))
 
         val body = row()
@@ -1598,7 +1695,7 @@ class MainActivity : Activity() {
         val c = Clipboard.clip ?: return
         AlertDialog.Builder(this, C.DIALOG)
             .setTitle(T("Copiado: ${c.label}"))
-            .setMessage(T("Abrí otra tira del mismo tipo y tocá 📋 → Pegar. También podés pegarlo en varias de una vez."))
+            .setMessage(T("Abrí otra tira del mismo tipo y tocá COPIAR → Pegar. También podés pegarlo en varias de una vez."))
             .setPositiveButton(T("Pegar en varios…")) { _, _ -> pasteMany() }
             .setNeutralButton(T("Borrar lo copiado")) { _, _ -> Clipboard.clear() }
             .setNegativeButton(T("Cerrar"), null)
@@ -1620,8 +1717,8 @@ class MainActivity : Activity() {
             pm.menu.add(1, 102, 102, T("Borrar lo copiado"))
         }
         // PRESETS de canal: guardados en el dispositivo, se cargan en cualquier tira del mismo tipo.
-        pm.menu.add(2, 200, 200, T("★ Guardar como preset…"))
-        if (Presets.stripPresets(this, s).isNotEmpty()) pm.menu.add(2, 201, 201, T("★ Cargar preset…"))
+        pm.menu.add(2, 200, 200, Icons.text(Icons.Kind.STAR, "Guardar como preset…"))
+        if (Presets.stripPresets(this, s).isNotEmpty()) pm.menu.add(2, 201, 201, Icons.text(Icons.Kind.STAR, "Cargar preset…"))
         if (s.kind == Kind.CH) pm.menu.add(2, 203, 203, T("EQ de fábrica…"))
         pm.setOnMenuItemClickListener { item ->
             when (item.itemId) {
@@ -1634,7 +1731,7 @@ class MainActivity : Activity() {
                 else -> {
                     val w = opts[item.itemId]
                     Clipboard.copy(s, w) { n ->
-                        Toast.makeText(this, if (n > 0) T("📋 Copiado: ${Clipboard.clip?.label} ($n valores)") else T("No se pudo leer de la consola: ¿está conectada?"), Toast.LENGTH_SHORT).show()
+                        Toast.makeText(this, if (n > 0) T("Copiado: ${Clipboard.clip?.label} ($n valores)") else T("No se pudo leer de la consola: ¿está conectada?"), Toast.LENGTH_SHORT).show()
                     }
                 }
             }
@@ -1659,7 +1756,7 @@ class MainActivity : Activity() {
             .setPositiveButton(T("Guardar")) { _, _ ->
                 val name = edit.text.toString().trim().ifEmpty { s.title }
                 Presets.saveStrip(this, s, name) { n ->
-                    Toast.makeText(this, if (n > 0) T("★ Preset \"$name\" guardado") else T("No se pudo leer de la consola: ¿está conectada?"), Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this, if (n > 0) T("Preset \"$name\" guardado") else T("No se pudo leer de la consola: ¿está conectada?"), Toast.LENGTH_SHORT).show()
                 }
             }
             .setNegativeButton(T("Cancelar"), null)
@@ -1699,7 +1796,7 @@ class MainActivity : Activity() {
             .setItems(list.map { it.name }.toTypedArray()) { _, i ->
                 val p = list[i]
                 AlertDialog.Builder(this, C.DIALOG)
-                    .setTitle(T("★ ${p.name}"))
+                    .setTitle(p.name)
                     .setMessage(T("Reemplaza la configuración de ${s.title} (no toca nombre, entrada, GAIN, 48V ni envíos)."))
                     .setPositiveButton(T("Cargar")) { _, _ ->
                         Presets.applyStrip(p, s)
@@ -2014,12 +2111,14 @@ class MainActivity : Activity() {
             for ((sym, act) in listOf<Pair<String, () -> Unit>>(
                 "▲" to { Setlist.move(i, -1); songsChanged() },
                 "▼" to { Setlist.move(i, 1); songsChanged() },
-                "✎" to { editSong(i) },
+                "" to { editSong(i) },
                 "✕" to { Setlist.remove(i); songsChanged() }
             )) {
-                val b = Btn(this, sym, BtnStyle.SMALL, 14f)
+                val b = Btn(this, sym, BtnStyle.SMALL, 15f)
+                if (sym.isEmpty()) b.text = Icons.text(Icons.Kind.NOTES)
+                b.contentDescription = T(when (sym) { "▲" -> "Subir"; "▼" -> "Bajar"; "✕" -> "Borrar"; else -> "Editar" })
                 b.setOnClickListener { act() }
-                r.addView(b, lp(dp(34), dp(36)).m(l = dp(3)))
+                r.addView(b, lp(dp(40), dp(44)).m(l = dp(3)))
             }
             songsList.addView(r, lp(MATCH, WRAP).m(t = dp(6)))
         }
@@ -2162,7 +2261,7 @@ class MainActivity : Activity() {
         save.setOnClickListener { Scenes.save(name.text.toString(), notes.text.toString()) }
         saveCard.addView(save, lp(MATCH, dp(54)).m(t = dp(12)))
         saveCard.addView(
-            label("Se guarda en la tablet, sin internet: en la app y en Descargas/AirMix (se ve en Mis archivos). Se abre en X-Air Edit / X32-Edit.", 13f, C.TEXT_DIM, Gravity.START).also { it.maxLines = 3 },
+            label("Se guarda en la tablet, sin internet: en la app y en Descargas/OnMix (se ve en Mis archivos). Se abre en X-Air Edit / X32-Edit.", 13f, C.TEXT_DIM, Gravity.START).also { it.maxLines = 3 },
             lp(MATCH, WRAP).m(t = dp(10))
         )
         saveCard.tag = "tour:scenes.save"
@@ -2193,14 +2292,14 @@ class MainActivity : Activity() {
         val files = scenesDir().listFiles()?.filter { it.name.endsWith(".scn") }?.sortedByDescending { it.lastModified() } ?: emptyList()
         if (files.isEmpty()) {
             list.addView(label("Todavía no hay escenas guardadas.", 15f, C.TEXT_DIM, Gravity.START), lp(MATCH, dp(40)))
-            // Si se reinstaló la app, las copias siguen en Descargas/AirMix: se recuperan de una.
-            val rec = Btn(this, "RECUPERAR ESCENAS DE DESCARGAS/AIRMIX", BtnStyle.LIGHT, 14f)
+            // Si se reinstaló la app, las copias siguen en Descargas/OnMix: se recuperan de una.
+            val rec = Btn(this, "RECUPERAR ESCENAS DE DESCARGAS/ONMIX", BtnStyle.LIGHT, 14f)
             rec.activeColor = C.SENDS
             rec.active = true
             rec.setOnClickListener { recoverScenes() }
             list.addView(rec, lp(MATCH, dp(50)).m(t = dp(8)))
             list.addView(
-                label("Abre Descargas/AirMix: seleccioná todas las escenas (mantené apretada una y tocá las demás) y quedan otra vez en la app.", 13f, C.TEXT_DIM, Gravity.START).also { it.maxLines = 3 },
+                label("Abre Descargas/OnMix: seleccioná todas las escenas (mantené apretada una y tocá las demás) y quedan otra vez en la app. Las de antes de la 0.8.0 están en Descargas/AirMix.", 13f, C.TEXT_DIM, Gravity.START).also { it.maxLines = 3 },
                 lp(MATCH, WRAP).m(t = dp(6))
             )
         }
@@ -2286,6 +2385,7 @@ class MainActivity : Activity() {
         add(T("?  VER TUTORIAL")) { if (mus) startMusicianTour() else startMixTour() }
         add(Icons.text(Icons.Kind.STAR, "VER NOVEDADES")) { showNews() }
         add(T("BUSCAR ACTUALIZACIÓN")) { Updater.check(this, manual = true) { true } }
+        add(T("PRIVACIDAD Y TÉRMINOS")) { showLegal() }
         add(T("ACERCA DE")) { showAbout() }
 
         // Panel arriba a la derecha, abajo del engranaje (mismo fondo oscuro que ENVÍOS: tocar afuera cierra).
@@ -2298,7 +2398,7 @@ class MainActivity : Activity() {
         val title = label("", sz(18f, 15f), C.TEXT, Gravity.START or Gravity.CENTER_VERTICAL)
         title.text = Icons.text(Icons.Kind.GEAR, "AJUSTES")
         head.addView(title, lp(0, WRAP, 1f))
-        head.addView(label("Tocá afuera para cerrar", sz(11f, 10f), C.TEXT_DIM, Gravity.END or Gravity.CENTER_VERTICAL), lp(WRAP, WRAP))
+        head.addView(label("Tocá afuera para cerrar", sz(13f, 12f), C.TEXT_DIM, Gravity.END or Gravity.CENTER_VERTICAL), lp(WRAP, WRAP))
         box.addView(head, lp(MATCH, dp(sz(36, 28))))
         val cols = 2
         var r: LinearLayout? = null
@@ -2339,7 +2439,7 @@ class MainActivity : Activity() {
         val head = row()
         head.gravity = Gravity.CENTER_VERTICAL
         head.addView(label("ELEGÍ EL SKIN", sz(18f, 15f), C.TEXT, Gravity.START or Gravity.CENTER_VERTICAL), lp(0, WRAP, 1f))
-        head.addView(label("Tocá afuera para cerrar", sz(11f, 10f), C.TEXT_DIM, Gravity.END or Gravity.CENTER_VERTICAL), lp(WRAP, WRAP))
+        head.addView(label("Tocá afuera para cerrar", sz(13f, 12f), C.TEXT_DIM, Gravity.END or Gravity.CENTER_VERTICAL), lp(WRAP, WRAP))
         box.addView(head, lp(MATCH, dp(sz(36, 26))).m(b = dp(sz(8, 4))))
         val r = row()
         Skin.NAMES.forEachIndexed { i, name ->
@@ -2474,15 +2574,58 @@ class MainActivity : Activity() {
         openStart(connection = true)
     }
 
+    /** ⚙ AJUSTES → PRIVACIDAD Y TÉRMINOS (texto aprobado por Joaquín el 01/01/2027; tabla en Legal.kt = Legal.swift). */
+    private fun showLegal() {
+        if (locked) return
+        hideSends()
+        val c = col()
+        c.setPadding(dp(sz(28, 18)), dp(sz(16, 8)), dp(sz(28, 18)), dp(12))
+        for (it in Legal.TEXT) {
+            val t = TextView(this)
+            t.setTextColor(if (it.kind == 'p' || it.kind == 'b') C.TEXT_DIM else C.TEXT)
+            t.textSize = when (it.kind) { 'H' -> sz(22f, 19f); 'h' -> sz(17f, 15f); else -> sz(15f, 14f) }
+            if (it.kind == 'H' || it.kind == 'h') t.typeface = android.graphics.Typeface.DEFAULT_BOLD
+            t.setLineSpacing(0f, 1.2f)
+            if (it.kind == 'u') {
+                t.text = it.text
+                t.setTextColor(C.ACCENT)
+                t.minHeight = dp(44)
+                t.gravity = Gravity.CENTER_VERTICAL
+                t.setOnClickListener { _ -> try { startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(it.text))) } catch (_: Exception) {} }
+            } else t.text = (if (it.kind == 'b') "•  " else "") + T(it.text)
+            c.addView(t, lp(MATCH, WRAP).m(t = dp(when (it.kind) { 'H' -> 20; 'h' -> 14; 'b' -> 5; else -> 7 })))
+        }
+        val box = col()
+        box.background = rounded(C.SURFACE, 14, C.LINE)
+        box.setPadding(0, dp(sz(10, 6)), 0, dp(sz(10, 6)))
+        box.isClickable = true
+        val head = row()
+        head.gravity = Gravity.CENTER_VERTICAL
+        head.setPadding(dp(sz(28, 18)), 0, dp(sz(20, 12)), 0)
+        head.addView(label("PRIVACIDAD Y TÉRMINOS", sz(18f, 15f), C.TEXT, Gravity.START or Gravity.CENTER_VERTICAL), lp(0, WRAP, 1f))
+        val x = Btn(this, "Cerrar", BtnStyle.OUTLINE, sz(15f, 13f))
+        x.setOnClickListener { hideSends() }
+        head.addView(x, lp(dp(sz(120, 96)), dp(44)))
+        box.addView(head, lp(MATCH, dp(sz(50, 46))))
+        val sv = android.widget.ScrollView(this)
+        sv.addView(c)
+        box.addView(sv, lp(MATCH, 0, 1f))
+        overlay.removeAllViews()
+        val m = resources.displayMetrics
+        overlay.addView(box, FrameLayout.LayoutParams(minOf(dp(sz(760, 680)), m.widthPixels - dp(24)), m.heightPixels - dp(sz(80, 24)), Gravity.CENTER))
+        overlay.visibility = View.VISIBLE
+    }
+
     /** ACERCA DE: autoría, contacto y créditos. */
     private fun showAbout() {
         val ver = try { packageManager.getPackageInfo(packageName, 0).versionName ?: "" } catch (_: Exception) { "" }
-        val msg = "AirMix $ver\n\n" +
-            "Creada por Joaquín Nachman · 2026\n" +
-            "Instagram: @joaquinnachman\n\n" +
-            "Errores y sugerencias: joaquinnachman@gmail.com\n\n" +
-            "App independiente, compatible con consolas Behringer X Air y X32. No está afiliada a Behringer ni a Music Tribe.\n\n" +
-            "Tablas de efectos y formato de escenas basados en el trabajo de Patrick-Gilles Maillot. Tipografía del logo: Unbounded (SIL OFL)."
+        val msg = listOf(
+            "OnMix $ver",
+            T("Creada por Joaquín Nachman · 2026") + "\n" + T("Instagram: @joaquinnachman"),
+            T("Errores y sugerencias: joaquinnachman@gmail.com"),
+            T("App independiente, compatible con consolas Behringer X Air y X32. No está afiliada a Behringer ni a Music Tribe."),
+            T("Tablas de efectos y formato de escenas basados en el trabajo de Patrick-Gilles Maillot. Tipografía del logo: Sora (SIL OFL).")
+        ).joinToString("\n\n")
         // Tutorial, novedades y buscar actualización están en ⚙ AJUSTES, al lado de ACERCA DE.
         AlertDialog.Builder(this, C.DIALOG)
             .setTitle(T("Acerca de"))
@@ -2491,7 +2634,7 @@ class MainActivity : Activity() {
             .setPositiveButton(T("Cerrar"), null)
             .setNeutralButton(T("Reportar error")) { _, _ ->
                 val i = Intent(Intent.ACTION_SENDTO, android.net.Uri.parse("mailto:joaquinnachman@gmail.com"))
-                    .putExtra(Intent.EXTRA_SUBJECT, "AirMix $ver: error / sugerencia")
+                    .putExtra(Intent.EXTRA_SUBJECT, "OnMix $ver: error / sugerencia")
                 try { startActivity(i) } catch (_: Exception) {
                     Toast.makeText(this, T("joaquinnachman@gmail.com"), Toast.LENGTH_LONG).show()
                 }
@@ -2507,7 +2650,7 @@ class MainActivity : Activity() {
         val f = java.io.File(scenesDir(), safeName(name) + ".scn")
         f.writeText(text, Charsets.ISO_8859_1)
         if (tab == Tab.SCENES) render()
-        // Copia local en Descargas/AirMix: no necesita internet (la tablet suele estar en el WiFi de la consola).
+        // Copia local en Descargas/OnMix: no necesita internet (la tablet suele estar en el WiFi de la consola).
         val where = saveToDownloads(name, text)
         Scenes.onStatus?.invoke(
             if (where != null) "✓ Guardada en la tablet: \"${f.name}\" (en la app y en $where)."
@@ -2518,7 +2661,7 @@ class MainActivity : Activity() {
     /** EXPORTAR: a Descargas de la tablet (local) o a otra carpeta / app con el selector del sistema. */
     private fun exportMenu(anchor: View, name: String, text: String) {
         val pm = android.widget.PopupMenu(this, anchor)
-        pm.menu.add(0, 1, 0, T("Guardar en Descargas/AirMix (tablet)"))
+        pm.menu.add(0, 1, 0, T("Guardar en Descargas/OnMix (tablet)"))
         pm.menu.add(0, 2, 1, T("Elegir carpeta o app…"))
         pm.setOnMenuItemClickListener { item ->
             if (item.itemId == 1) {
@@ -2533,7 +2676,7 @@ class MainActivity : Activity() {
     }
 
     /**
-     * Guarda el .scn en Descargas/AirMix de la tablet (MediaStore, Android 10+, sin permisos).
+     * Guarda el .scn en Descargas/OnMix de la tablet (MediaStore, Android 10+, sin permisos).
      * Devuelve la ruta para mostrar, o null si no se pudo.
      */
     private fun saveToDownloads(name: String, text: String): String? {
@@ -2544,17 +2687,17 @@ class MainActivity : Activity() {
                 val cv = android.content.ContentValues().apply {
                     put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, file)
                     put(android.provider.MediaStore.MediaColumns.MIME_TYPE, "application/octet-stream")
-                    put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, android.os.Environment.DIRECTORY_DOWNLOADS + "/AirMix")
+                    put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, android.os.Environment.DIRECTORY_DOWNLOADS + "/OnMix")
                 }
                 val uri = contentResolver.insert(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv) ?: return null
                 contentResolver.openOutputStream(uri)?.use { it.write(bytes) } ?: return null
-                "Descargas/AirMix/$file"
+                "Descargas/OnMix/$file"
             } else {
                 @Suppress("DEPRECATION")
-                val dir = java.io.File(android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOWNLOADS), "AirMix")
+                val dir = java.io.File(android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOWNLOADS), "OnMix")
                 dir.mkdirs()
                 java.io.File(dir, file).writeBytes(bytes)
-                "Descargas/AirMix/$file"
+                "Descargas/OnMix/$file"
             }
         } catch (_: Exception) {
             null
@@ -2585,7 +2728,7 @@ class MainActivity : Activity() {
         try { startActivityForResult(i, REQ_SAVE) } catch (_: Exception) {}
     }
 
-    /** Selector del sistema abierto en Descargas/AirMix, con selección múltiple. */
+    /** Selector del sistema abierto en Descargas/OnMix, con selección múltiple. */
     @Suppress("DEPRECATION")
     private fun recoverScenes() {
         val i = Intent(Intent.ACTION_OPEN_DOCUMENT)
@@ -2595,25 +2738,26 @@ class MainActivity : Activity() {
         if (android.os.Build.VERSION.SDK_INT >= 26) {
             i.putExtra(
                 android.provider.DocumentsContract.EXTRA_INITIAL_URI,
-                android.net.Uri.parse("content://com.android.externalstorage.documents/document/primary%3ADownload%2FAirMix")
+                android.net.Uri.parse("content://com.android.externalstorage.documents/document/primary%3ADownload%2FOnMix")
             )
         }
         try { startActivityForResult(i, REQ_RECOVER) } catch (_: Exception) {}
     }
 
-    /** Ya hay una copia con ese nombre en Descargas/AirMix (para no duplicarla). */
+    /** Ya hay una copia con ese nombre en Descargas/OnMix, o en la carpeta de antes, Descargas/AirMix (para no duplicarla). */
     private fun inDownloads(name: String): Boolean {
         if (android.os.Build.VERSION.SDK_INT < 29) {
             @Suppress("DEPRECATION")
-            val dir = java.io.File(android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOWNLOADS), "AirMix")
-            return java.io.File(dir, safeName(name) + ".scn").exists()
+            val dir = java.io.File(android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOWNLOADS), "OnMix")
+            val old = java.io.File(dir.parentFile, "AirMix")
+            return java.io.File(dir, safeName(name) + ".scn").exists() || java.io.File(old, safeName(name) + ".scn").exists()
         }
         return try {
             contentResolver.query(
                 android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI,
                 arrayOf(android.provider.MediaStore.MediaColumns._ID),
                 "${android.provider.MediaStore.MediaColumns.DISPLAY_NAME}=? AND ${android.provider.MediaStore.MediaColumns.RELATIVE_PATH} LIKE ?",
-                arrayOf(safeName(name) + ".scn", "%AirMix%"), null
+                arrayOf(safeName(name) + ".scn", "%Mix%"), null
             )?.use { it.count > 0 } ?: false
         } catch (_: Exception) { false }
     }
@@ -2675,7 +2819,7 @@ class MainActivity : Activity() {
                     return
                 }
                 java.io.File(scenesDir(), safeName(scene.name) + ".scn").writeText(text, Charsets.ISO_8859_1)
-                // Copia de respaldo en Descargas/AirMix, que sobrevive aunque se desinstale la app.
+                // Copia de respaldo en Descargas/OnMix, que sobrevive aunque se desinstale la app.
                 if (!inDownloads(scene.name)) saveToDownloads(scene.name, text)
                 if (tab == Tab.SCENES) render()
                 confirmLoad(scene)

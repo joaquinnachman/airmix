@@ -18,6 +18,8 @@ struct ContentView: View {
     @State private var showConnect = false
     @State private var confirmReset = false
     @State private var showBigTimer = false
+    /// Panel para elegir qué mezcla mueven los faders (SENDS).
+    @State private var sendsOpen = false
     @State private var railOffset: CGFloat = 0
     @State private var railContentH: CGFloat = 0
     @State private var railViewH: CGFloat = 0
@@ -49,7 +51,7 @@ struct ContentView: View {
                 .enumerated().map { Layer(id: $0.offset, label: $0.element.label, strips: $0.element.strips) }
         }
         var l = buildLayers()
-        l.append(Layer(id: l.count, label: "FAVS ⭐️", strips: favStrips(favs), fav: true))
+        l.append(Layer(id: l.count, label: "FAVS", strips: favStrips(favs), fav: true))
         return l
     }
 
@@ -109,13 +111,21 @@ struct ContentView: View {
                     .onTapGesture { if !locked { core.lost = false } }
                     .padding(.top, small ? 0 : 58)
                     .padding(.leading, small ? 134 : 120)
-                    .padding(.trailing, small ? 208 : 0)
+                    .padding(.trailing, small ? 300 : 0)
             }
             // Envíos de una tira (mantener apretado el nombre): panel encima de todo; tocar afuera lo cierra.
             if stripSends.strip != nil {
                 StripSendsOverlay(small: small).allowsHitTesting(!locked)
             }
             // ⚙ AJUSTES: panel arriba a la derecha; tocar afuera lo cierra. Con el candado puesto no abre.
+            if sendsOpen && !locked && !mus {
+                SendsPicker(small: small, current: sends, pick: { t in
+                    sends = t
+                    tab = .mix
+                    detail = nil
+                    sendsOpen = false
+                }, close: { sendsOpen = false })
+            }
             if settings.skins && !locked { SkinOverlay(small: small) }
             if settings.open && !locked {
                 SettingsOverlay(small: small, musician: mus, tab: $tab, detail: $detail)
@@ -146,8 +156,9 @@ struct ContentView: View {
         }
         .sheet(isPresented: $editFavs) { FavoritesEditor(favs: $favs) }
         .sheet(isPresented: $settings.about) { AboutView() }
+        .background(Color.clear.sheet(isPresented: $settings.legal) { LegalView() })
         .alert(item: Binding(get: { updater.available.map { UpdateItem(r: $0) } }, set: { if $0 == nil { updater.available = nil } })) { it in
-            Alert(title: Text(L("Hay una versión nueva de AirMix (\(it.r.version))")),
+            Alert(title: Text(L("Hay una versión nueva de OnMix (\(it.r.version))")),
                   message: Text((it.r.notes.isEmpty ? "" : it.r.notes + "\n\n") + "En iPhone/iPad se baja desde la página del Release."),
                   primaryButton: .default(Text(L("VER"))) { UIApplication.shared.open(it.r.page) },
                   secondaryButton: .cancel(Text(L("Más tarde"))))
@@ -221,20 +232,20 @@ struct ContentView: View {
     // MARK: barra superior
 
     private var topBar: some View {
-        HStack(spacing: small ? 5 : 10) {
-            // Logo 8C (curva EQ + "airmix"), mismo vector que el ícono. Generado por tools/logo/gen.py.
+        HStack(spacing: small ? 4 : 10) {
+            // Logo D1 (perilla y faders + "mix"), mismo vector que el ícono. Generado por tools/logo/gen.py.
             Image(C.isLight ? "LogoLight" : "Logo")
                 .resizable()
                 .scaledToFit()
                 .frame(height: small ? 20 : 28)
-                .accessibilityLabel("AirMix")
+                .accessibilityLabel("OnMix")
             // Versión instalada (sale de CFBundleShortVersionString, así siempre coincide).
             Text(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "")
                 .font(bf(small ? 9 : 11)).foregroundColor(C.dim).padding(.top, small ? 6 : 8)
             Spacer().frame(width: small ? 2 : 18)
             ForEach(Tab.allCases.filter { !mus || $0 == .mix }, id: \.self) { t in
-                Pill(text: t.rawValue, active: tab == t, style: .tab, size: small ? 11 : 15) { tab = t }
-                    .frame(minWidth: small ? 50 : 90, maxWidth: small ? 74 : 112).frame(height: small ? 32 : 38)
+                Pill(text: t.rawValue, active: tab == t, style: .tab, size: small ? 11 : 15, hit: HitShape(up: 6, down: 6)) { tab = t }
+                    .frame(minWidth: small ? 46 : 90, maxWidth: small ? 70 : 112).frame(height: small ? 32 : 38)
                     .allowsHitTesting(!locked)
                     .tourAnchor("mix.tabs")
             }
@@ -244,17 +255,8 @@ struct ContentView: View {
             }
             SoloChip(small: small).allowsHitTesting(!locked)
             ClipChip(small: small).allowsHitTesting(!locked)
-            // ⚙ AJUSTES: idioma, tema, RUTEO, tutorial, novedades, actualización y ACERCA DE (antes estaban en ESCENAS).
-            Button { if !locked { settings.open = true } } label: {
-                Icon(kind: .gear, size: small ? 17 : 20, color: C.text)
-                    .frame(width: small ? 42 : 52, height: small ? 32 : 38)
-                    .overlay(RoundedRectangle(cornerRadius: Skin.r(10)).stroke(C.line))
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(L("Ajustes"))
-            .allowsHitTesting(!locked)
-            .tourAnchors(["mix.derecha", "ajustes"])
+            // ⚙ AJUSTES: en celular está abajo del riel; arriba a la derecha va SENDS.
+            if !small { gearButton }
             lockButton
                 .tourAnchor("mix.derecha")
             // Calidad del wifi: loguito + luz de rojo a verde según el tiempo de respuesta de la consola.
@@ -266,7 +268,7 @@ struct ContentView: View {
                 .allowsHitTesting(!locked)
                 .tourAnchor("mix.derecha")
             Button { if core.demo { confirmDemoExit = true } else { core.startPage = core.connected ? 2 : 1 } } label: {
-                Text(core.demo ? L("▶ MODO DEMO  ✕") : core.connected ? "●  \(core.console.model)  \(core.client.host ?? "")" : L("●  SIN CONEXIÓN"))
+                Text(core.demo ? L("▶ MODO DEMO  ✕") : core.connected ? (small ? "●  \(core.console.model)" : "●  \(core.console.model)  \(core.client.host ?? "")") : L("●  SIN CONEXIÓN"))
                     .font(bf(small ? 11 : 14))
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
@@ -279,19 +281,39 @@ struct ContentView: View {
             .layoutPriority(1)
             .allowsHitTesting(!locked)
             .tourAnchor("mix.derecha")
+            if small && !mus {
+                SendsChip(target: sends) { sendsOpen = true }
+                    .id("\(sends.bus)-\(sends.fx)")
+                    .allowsHitTesting(!locked)
+                    .tourAnchor("mix.sends")
+            }
         }
         .padding(.horizontal, small ? 8 : 12)
         .frame(height: small ? 42 : 58)
         .background(C.top)
     }
 
+    /// ⚙ AJUSTES: arriba a la derecha en tablet, abajo del riel en celular.
+    private var gearButton: some View {
+        Button { if !locked { settings.open = true } } label: {
+            Icon(kind: .gear, size: small ? 17 : 20, color: C.text)
+                .frame(maxWidth: small ? .infinity : 52).frame(height: small ? 30 : 38)
+                .overlay(RoundedRectangle(cornerRadius: Skin.r(10)).stroke(C.line))
+                .contentShape(HitShape(up: small ? 0 : 6, down: 6))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(L("Ajustes"))
+        .allowsHitTesting(!locked)
+        .tourAnchor("ajustes")
+    }
+
     /// CANDADO: mantener apretado para bloquear / desbloquear. La pantalla sigue prendida y mostrando todo.
     private var lockButton: some View {
         Icon(kind: locked ? .lock : .unlock, size: small ? 17 : 20, color: locked ? C.on(C.accent) : C.text)
-            .frame(width: small ? 42 : 52, height: small ? 32 : 38)
+            .frame(width: small ? 38 : 52, height: small ? 32 : 38)
             .background(RoundedRectangle(cornerRadius: Skin.r(10)).fill(locked ? C.accent : Color.clear))
             .overlay(RoundedRectangle(cornerRadius: Skin.r(10)).stroke(locked ? C.accent : C.line))
-            .contentShape(Rectangle())
+            .contentShape(HitShape(side: 3, up: 6, down: 6))
             .accessibilityElement()
             .accessibilityLabel(L(locked ? "Candado puesto: mantené apretado para desbloquear" : "Candado: mantené apretado para bloquear la pantalla"))
             .accessibilityAddTraits(.isButton)
@@ -353,7 +375,7 @@ struct ContentView: View {
             .overlay(alignment: .bottom) { if railContentH + railOffset > railViewH + 8 { RailMore(up: false, small: small) } }
 
             if small && !mus {
-                // Celular: 2 × 2 chiquito (NOTAS · MUTE FX / TAP · SENDS): la fila de arriba de MEZCLA no hace falta.
+                // Celular: 2 × 2 chiquito (NOTAS · MUTE FX / TAP · ⚙). SENDS está arriba a la derecha, sobre el MAIN.
                 HStack(spacing: 3) {
                     Pill(text: "", active: showNotes, style: .outline, size: 14, icon: .notes) {
                         withAnimation(.easeOut(duration: 0.2)) { showNotes.toggle() }
@@ -364,16 +386,16 @@ struct ContentView: View {
                 }
                 .tourAnchor("mix.herramientas")
                 HStack(spacing: 3) {
-                    TapButton(small: true).frame(width: 32)
-                    sendsMenu(label: "SENDS", dark: false, small: true)
+                    TapButton(small: true).tourAnchor("mix.herramientas")
+                    gearButton
                 }
-                .tourAnchor("mix.herramientas")
             } else {
                 Pill(text: small ? "" : "NOTAS", active: showNotes, style: .outline, size: small ? 14 : 14, icon: .notes) {
                     withAnimation(.easeOut(duration: 0.2)) { showNotes.toggle() }
                 }
                 .accessibilityLabel(L("NOTAS"))
                 .frame(height: small ? 32 : 42)
+                if small { gearButton }
                 if !mus { FxMuteButton().id(core.layoutVersion).frame(height: 74) }
             }
         }
@@ -453,10 +475,9 @@ struct ContentView: View {
                     }
                     if !small {
                         HStack(spacing: 10) {
-                            TapButton(small: small)
-                            sendsMenu(label: "SENDS ON FADER ▾", dark: false)
+                            TapButton(small: small).tourAnchor("mix.herramientas")
+                            sendsMenu(label: "SENDS: MAIN OUT ▾", dark: false).tourAnchor("mix.sends")
                         }
-                        .tourAnchor("mix.herramientas")
                     }
                 }
             }
@@ -506,23 +527,16 @@ struct ContentView: View {
         }
     }
 
-    private func sendsMenu(label: String, dark: Bool, small sm: Bool = false) -> some View {
-        Menu {
-            Button(L("MAIN (normal)")) { sends = .main }
-            ForEach(1...max(core.console.buses, 1), id: \.self) { b in
-                Button { sends = SendTarget(bus: b, fx: 0) } label: { SendTargetName(target: SendTarget(bus: b, fx: 0)) }
-            }
-            if core.console.fxSends > 0 {
-                ForEach(1...core.console.fxSends, id: \.self) { f in
-                    Button { sends = SendTarget(bus: 0, fx: f) } label: { SendTargetName(target: SendTarget(bus: 0, fx: f)) }
-                }
-            }
-        } label: {
-            Text(label).font(bf(sm ? 11 : 14)).foregroundColor(C.text).lineLimit(1).minimumScaleFactor(0.6)
-                .padding(.horizontal, sm ? 4 : 14).frame(maxWidth: sm ? .infinity : nil).frame(height: sm ? 30 : 38)
+    /// Abre el panel para elegir qué mezcla mueven los faders (antes era un menú, y en el celular no entraban los monitores).
+    private func sendsMenu(label: String, dark: Bool) -> some View {
+        Button { sendsOpen = true } label: {
+            Text(L(label)).font(bf(14)).foregroundColor(C.text).lineLimit(1).minimumScaleFactor(0.6)
+                .padding(.horizontal, 14).frame(height: 38)
                 .background(RoundedRectangle(cornerRadius: Skin.r(10)).fill(dark ? C.surface2 : Color.clear))
                 .overlay(RoundedRectangle(cornerRadius: Skin.r(10)).stroke(dark ? Color.clear : C.line))
+                .contentShape(Rectangle())
         }
+        .buttonStyle(.plain)
     }
 
     private func isOpen(_ s: Strip) -> Bool { lastOpen.map { $0.kind == s.kind && $0.idx == s.idx } ?? false }
@@ -587,7 +601,7 @@ struct ContentView: View {
             core.startPage = 1
         case "escenas": tab = .scenes
         // 0.6.6: ⚙ AJUSTES abierto (SettingsPanel lo abre solo con este debugScreen).
-        case "ajustes": tab = .mix
+        case "ajustes", "legal": tab = .mix
         // 0.7.0: RUTEO (XR12 y XR18 de demo), demo de X32, capa DCA y CONFIG del MAIN.
         case "ruteo": tab = .scenes
         case "ruteo-xr18":
@@ -648,6 +662,10 @@ struct ContentView: View {
             locked = true
         case "demo":
             core.startDemo()
+        // 0.7.1: elegir qué mezcla mueven los faders (XR12 y X32, que tiene 16 buses).
+        case "sends-menu", "sends-menu-x32":
+            core.startDemo(screen == "sends-menu" ? "XR12" : "X32")
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { sendsOpen = true }
         case "envios":
             core.startDemo()
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { stripSends.strip = Strip(kind: .ch, idx: 1) }
@@ -679,8 +697,8 @@ struct ContentView: View {
                 } else {
                     ClipMenu(strip: s, section: sec, small: small).padding(.leading, small ? 0 : 12)
                 }
-                Pill(text: "‹", style: .outline, size: 20) { step(s, -1) }.accessibilityLabel(L("Canal anterior")).frame(width: small ? 36 : 50, height: small ? 34 : 40).padding(.leading, small ? 0 : 6)
-                Pill(text: "›", style: .outline, size: 20) { step(s, 1) }.accessibilityLabel(L("Canal siguiente")).frame(width: small ? 36 : 50, height: small ? 34 : 40)
+                Pill(text: "‹", style: .outline, size: 20) { step(s, -1) }.accessibilityLabel(L("Canal anterior")).frame(width: small ? 42 : 50, height: small ? 40 : 44).padding(.leading, small ? 0 : 6)
+                Pill(text: "›", style: .outline, size: 20) { step(s, 1) }.accessibilityLabel(L("Canal siguiente")).frame(width: small ? 42 : 50, height: small ? 40 : 44)
             }
             .padding(.horizontal, small ? 6 : 10)
             .frame(height: small ? 44 : 56)
@@ -993,10 +1011,10 @@ struct SongsView: View {
                 list.current = cur ? -1 : i
                 list.save()
             }
-            Pill(text: "▲", style: .small, size: 13) { list.move(i, -1) }.frame(width: 32, height: 34)
-            Pill(text: "▼", style: .small, size: 13) { list.move(i, 1) }.frame(width: 32, height: 34)
-            Pill(text: "✎", style: .small, size: 13) { startEdit(i) }.frame(width: 32, height: 34)
-            Pill(text: "✕", style: .small, size: 13) { list.remove(i) }.frame(width: 32, height: 34)
+            Pill(text: "▲", style: .small, size: 14) { list.move(i, -1) }.accessibilityLabel(L("Subir")).frame(width: 38, height: 44)
+            Pill(text: "▼", style: .small, size: 14) { list.move(i, 1) }.accessibilityLabel(L("Bajar")).frame(width: 38, height: 44)
+            Pill(text: "", style: .small, size: 14, icon: .notes) { startEdit(i) }.accessibilityLabel(L("Editar")).frame(width: 38, height: 44)
+            Pill(text: "✕", style: .small, size: 14) { list.remove(i) }.accessibilityLabel(L("Borrar")).frame(width: 38, height: 44)
         }
         .padding(.vertical, 4)
         .padding(.leading, 6)
@@ -1157,7 +1175,7 @@ struct ScenesView: View {
                         .background(RoundedRectangle(cornerRadius: Skin.r(10)).fill(C.bg))
                     Pill(text: "LEER CONSOLA Y GUARDAR", active: true, size: 16) { scenes.save(name: name, notes: notes) }
                         .frame(height: 52)
-                    Text(L("Se guarda en el dispositivo, sin internet: app Archivos → En mi iPad/iPhone → AirMix → Escenas. EXPORTAR la copia a otra carpeta. Se abre en X-Air Edit / X32-Edit."))
+                    Text(L("Se guarda en el dispositivo, sin internet: app Archivos → En mi iPad/iPhone → OnMix → Escenas. EXPORTAR la copia a otra carpeta. Se abre en X-Air Edit / X32-Edit."))
                         .font(bf(12)).foregroundColor(C.dim)
                 }
                 .tourAnchor("scenes.save")
@@ -1256,6 +1274,50 @@ struct UpdateItem: Identifiable {
     var id: Int { r.build }
 }
 
+/// ⚙ AJUSTES → PRIVACIDAD Y TÉRMINOS (texto aprobado por Joaquín el 01/01/2027; tabla en Legal.swift = Legal.kt).
+struct LegalView: View {
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.openURL) private var openURL
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack {
+                Text(L("PRIVACIDAD Y TÉRMINOS")).font(bf(18)).foregroundColor(C.text).lineLimit(1).minimumScaleFactor(0.7)
+                Spacer()
+                Pill(text: "Cerrar", style: .outline, size: 15) { dismiss() }.frame(width: 110, height: 44)
+            }
+            .padding(.horizontal, 24).padding(.vertical, 10)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 8) {
+                    ForEach(0..<Legal.text.count, id: \.self) { i in row(Legal.text[i]) }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 24).padding(.bottom, 24)
+            }
+        }
+        .background(C.panel.ignoresSafeArea())
+        .preferredColorScheme(C.scheme)
+    }
+
+    @ViewBuilder
+    private func row(_ it: Legal.Item) -> some View {
+        switch it.kind {
+        case "H": Text(L(it.text)).font(.system(size: 22, weight: .bold)).foregroundColor(C.text).padding(.top, 14)
+        case "h": Text(L(it.text)).font(.system(size: 17, weight: .bold)).foregroundColor(C.text).padding(.top, 8)
+        case "b":
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Text("•")
+                Text(L(it.text)).fixedSize(horizontal: false, vertical: true)
+            }
+            .font(.system(size: 15)).foregroundColor(C.dim)
+        case "u":
+            Button { if let u = URL(string: it.text) { openURL(u) } } label: {
+                Text(it.text).font(.system(size: 14)).foregroundColor(C.accent).multilineTextAlignment(.leading).frame(minHeight: 44)
+            }
+        default: Text(L(it.text)).font(.system(size: 15)).foregroundColor(C.dim).fixedSize(horizontal: false, vertical: true)
+        }
+    }
+}
+
 /// ACERCA DE: autoría, contacto y créditos.
 struct AboutView: View {
     @Environment(\.dismiss) private var dismiss
@@ -1266,17 +1328,17 @@ struct AboutView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 Image(C.isLight ? "LogoLight" : "Logo").resizable().scaledToFit().frame(height: 34)
-                Text(L("AirMix \(ver)")).font(bf(18)).foregroundColor(C.text)
+                Text(L("OnMix \(ver)")).font(bf(18)).foregroundColor(C.text)
                 Text(L("Creada por Joaquín Nachman · 2026")).font(bf(16)).foregroundColor(C.text)
                 Button { openURL(URL(string: "https://instagram.com/joaquinnachman")!) } label: {
                     Text(L("Instagram: @joaquinnachman")).font(bf(15)).foregroundColor(C.accent)
                 }
-                Button { openURL(URL(string: "mailto:joaquinnachman@gmail.com?subject=AirMix%20\(ver)")!) } label: {
+                Button { openURL(URL(string: "mailto:joaquinnachman@gmail.com?subject=OnMix%20\(ver)")!) } label: {
                     Text(L("Errores y sugerencias: joaquinnachman@gmail.com")).font(bf(15)).foregroundColor(C.accent)
                 }
                 Text(L("App independiente, compatible con consolas Behringer X Air y X32. No está afiliada a Behringer ni a Music Tribe."))
                     .font(bf(13)).foregroundColor(C.dim)
-                Text(L("Tablas de efectos y formato de escenas basados en el trabajo de Patrick-Gilles Maillot. Tipografía del logo: Unbounded (SIL OFL)."))
+                Text(L("Tablas de efectos y formato de escenas basados en el trabajo de Patrick-Gilles Maillot. Tipografía del logo: Sora (SIL OFL)."))
                     .font(bf(13)).foregroundColor(C.dim)
                 // Tutorial, novedades y buscar actualización también están en ⚙ AJUSTES.
                 HStack(spacing: 12) {
@@ -1416,7 +1478,7 @@ struct ClipChip: View {
                 .confirmationDialog(L("Copiado: \(c.label)"), isPresented: $ask, titleVisibility: .visible) {
                     Button(L("Pegar en varios…")) { many = true }
                     Button(L("Borrar lo copiado"), role: .destructive) { cb.clear() }
-                } message: { Text(L("Abrí otra tira del mismo tipo y tocá 📋 → Pegar.")) }
+                } message: { Text(L("Abrí otra tira del mismo tipo y tocá COPIAR → Pegar.")) }
                 .sheet(isPresented: $many) { PasteManyView() }
         }
     }
@@ -1440,7 +1502,7 @@ struct ClipMenu: View {
             ForEach(cb.options(strip, section), id: \.self) { w in
                 Button("Copiar " + (w == .all ? (strip.kind == .ch ? "CANAL ENTERO" : "\(strip.title) ENTERO") : w.rawValue)) {
                     cb.copy(strip, w) { n in
-                        msg = n > 0 ? "📋 Copiado: \(cb.clip?.label ?? "") (\(n) valores)" : "No se pudo leer de la consola: ¿está conectada?"
+                        msg = n > 0 ? "Copiado: \(cb.clip?.label ?? "") (\(n) valores)" : "No se pudo leer de la consola: ¿está conectada?"
                     }
                 }
             }
@@ -1450,12 +1512,12 @@ struct ClipMenu: View {
                 Button(L("Borrar lo copiado"), role: .destructive) { cb.clear() }
             }
             // PRESETS de canal: guardados en el dispositivo, se cargan en cualquier tira del mismo tipo.
-            Button(L("★ Guardar como preset…")) { naming = true }
+            Button { naming = true } label: { Label(L("Guardar como preset…"), systemImage: "star") }
             let list = Presets.stripPresets(strip)
             if !list.isEmpty {
-                Menu(L("★ Cargar preset…")) {
+                Menu {
                     ForEach(list) { p in Button(p.name) { toLoad = p } }
-                }
+                } label: { Label(L("Cargar preset…"), systemImage: "star") }
                 Menu(L("Borrar un preset…")) {
                     ForEach(list) { p in Button(p.name, role: .destructive) { Presets.deleteStrip(p) } }
                 }
@@ -1470,7 +1532,7 @@ struct ClipMenu: View {
                 Icon(kind: .copy, size: 16, color: C.text)
                 if !small { Text(L("COPIAR")).font(bf(14)).foregroundColor(C.text).lineLimit(1) }
             }
-                .frame(width: small ? 40 : 120, height: small ? 34 : 40)
+                .frame(width: small ? 42 : 120, height: small ? 40 : 44)
                 .overlay(RoundedRectangle(cornerRadius: Skin.r(10)).stroke(C.line))
                 .accessibilityLabel(L("COPIAR"))
         }
@@ -1484,13 +1546,13 @@ struct ClipMenu: View {
                 let t = presetName.trimmingCharacters(in: .whitespaces)
                 let name = String((t.isEmpty ? strip.title : t).prefix(32))
                 Presets.saveStrip(strip, name: name) { n in
-                    msg = n > 0 ? "★ Preset \"\(name)\" guardado" : "No se pudo leer de la consola: ¿está conectada?"
+                    msg = n > 0 ? "Preset \"\(name)\" guardado" : "No se pudo leer de la consola: ¿está conectada?"
                 }
                 presetName = ""
             }
             Button(L("Cancelar"), role: .cancel) {}
         } message: { Text(L("Guarda EQ, compresor, gate y filtro (no nombre, entrada, GAIN, 48V ni envíos).")) }
-        .confirmationDialog("★ \(toLoad?.name ?? "")", isPresented: Binding(get: { toLoad != nil }, set: { if !$0 { toLoad = nil } }), titleVisibility: .visible) {
+        .confirmationDialog(toLoad?.name ?? "", isPresented: Binding(get: { toLoad != nil }, set: { if !$0 { toLoad = nil } }), titleVisibility: .visible) {
             Button(L("Cargar en \(strip.title)")) {
                 if let p = toLoad { Presets.applyStrip(p, strip); msg = "✓ Cargado en \(strip.title)" }
                 toLoad = nil
@@ -1627,6 +1689,7 @@ final class SettingsPanel: ObservableObject {
     /// ⇄ RUTEO abierto (las capturas de CI lo abren con debugScreen "ruteo…").
     @Published var routing = UserDefaults.standard.string(forKey: "debugScreen")?.contains("ruteo") == true
     @Published var about = false
+    @Published var legal = UserDefaults.standard.string(forKey: "debugScreen") == "legal"
     /// Selector de skins abierto.
     @Published var skins = UserDefaults.standard.string(forKey: "debugScreen")?.hasSuffix("skins") == true
 }
@@ -1669,6 +1732,7 @@ struct SettingsOverlay: View {
         })
         l.append(Item(id: "news", icon: .star, text: "VER NOVEDADES") { close(); DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { Guide.shared.showNews() } })
         l.append(Item(id: "update", icon: nil, text: "BUSCAR ACTUALIZACIÓN") { updater.check(manual: true) { true } })
+        l.append(Item(id: "legal", icon: nil, text: "PRIVACIDAD Y TÉRMINOS") { close(); panel.legal = true })
         l.append(Item(id: "about", icon: nil, text: "ACERCA DE") { close(); panel.about = true })
         return l
     }
@@ -1682,7 +1746,7 @@ struct SettingsOverlay: View {
                     Icon(kind: .gear, size: small ? 16 : 20, color: C.text)
                     Text(L("AJUSTES")).font(bf(small ? 15 : 18)).foregroundColor(C.text)
                     Spacer(minLength: 4)
-                    Text(L("Tocá afuera para cerrar")).font(bf(small ? 10 : 11)).foregroundColor(C.dim).lineLimit(1)
+                    Text(L("Tocá afuera para cerrar")).font(bf(small ? 12 : 13)).foregroundColor(C.dim).lineLimit(1)
                 }
                 .frame(height: small ? 28 : 36)
                 LazyVGrid(columns: [GridItem(.flexible(), spacing: small ? 6 : 10), GridItem(.flexible(), spacing: small ? 6 : 10)], spacing: small ? 6 : 10) {
@@ -1706,6 +1770,122 @@ struct SettingsOverlay: View {
                 }
                 Button(L("Cancelar"), role: .cancel) {}
             }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+}
+
+/// Celular: SENDS siempre a la vista arriba a la derecha, encima del MAIN LR (pedido de Joaquín, 01/01/2027: "dejalos donde
+/// estaban con el main out que era clarísimo"). Dice qué mezcla mueven los faders, con el color del bus.
+struct SendsChip: View {
+    let target: SendTarget
+    let onTap: () -> Void
+    @ObservedObject private var name: Param
+    @ObservedObject private var color: Param
+    init(target: SendTarget, onTap: @escaping () -> Void) {
+        self.target = target
+        self.onTap = onTap
+        _name = ObservedObject(wrappedValue: target.fx > 0 ? Store.shared.param("/fx/\(target.fx)/type") : target.nameAddr.map { Store.shared.param($0) } ?? Param("-"))
+        _color = ObservedObject(wrappedValue: target.bus > 0 ? Store.shared.param(Strip(kind: .bus, idx: target.bus).colorAddr) : Param("-"))
+    }
+    var body: some View {
+        let on = target != .main
+        let n = (name.value?.stringValue ?? "").trimmingCharacters(in: .whitespaces)
+        let t = target.fx > 0 ? Fx.label(target.fx, name.int) : target.bus > 0 ? (n.isEmpty ? target.label : n) : "SENDS: MAIN"
+        let fg = !on ? C.text : target.bus > 0 ? BusColor.ink(color.int ?? 0) : C.on(C.accent)
+        let bg: Color = !on ? .clear : target.bus > 0 ? BusColor.fill(color.int ?? 0) : C.accent
+        Button(action: onTap) {
+            Text(t + " ▾").font(bf(11)).foregroundColor(fg).lineLimit(1).minimumScaleFactor(0.6)
+                .padding(.horizontal, 5).frame(width: 100, height: 32)
+                .background(RoundedRectangle(cornerRadius: Skin.r(10)).fill(bg))
+                .overlay(RoundedRectangle(cornerRadius: Skin.r(10)).stroke(on ? Color.clear : C.line))
+                .contentShape(HitShape(up: 6, down: 6))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("SENDS ON FADER: " + t)
+    }
+}
+
+/// Una opción del panel de SENDS: nombre y color del bus, o el efecto.
+private struct SendsCell: View {
+    let target: SendTarget
+    let active: Bool
+    let small: Bool
+    let act: () -> Void
+    @ObservedObject private var color: Param
+    init(target: SendTarget, active: Bool, small: Bool, act: @escaping () -> Void) {
+        self.target = target
+        self.active = active
+        self.small = small
+        self.act = act
+        _color = ObservedObject(wrappedValue: target.bus > 0 ? Store.shared.param(Strip(kind: .bus, idx: target.bus).colorAddr) : Param("-"))
+    }
+    var body: some View {
+        let c = color.int ?? 0
+        let tint = target.bus > 0 ? BusColor.of(c) : target.fx > 0 ? C.accent : C.sends
+        let fg = !active ? (target.bus > 0 ? tint : C.text) : target.bus > 0 ? BusColor.ink(c) : C.on(tint)
+        Button(action: act) {
+            Group {
+                if target == .main { Text(L("MAIN OUT  ·  la sala")) } else { SendTargetName(target: target) }
+            }
+            .font(bf(small ? 14 : 17)).foregroundColor(fg).lineLimit(1).minimumScaleFactor(0.6)
+            .padding(.horizontal, 6).frame(maxWidth: .infinity).frame(height: small ? 44 : 58)
+            .background(RoundedRectangle(cornerRadius: Skin.r(10)).fill(active ? (target.bus > 0 ? BusColor.fill(c) : tint) : C.surface2))
+            .overlay(RoundedRectangle(cornerRadius: Skin.r(10)).stroke(Skin.outline && !active ? C.line : Color.clear))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(active ? .isSelected : [])
+    }
+}
+
+/// SENDS ON FADER: elegir qué mezcla mueven los faders. Panel grande en el medio, con todo a la vista también en el celular.
+/// Igual que showSendsPopup() en Android.
+struct SendsPicker: View {
+    let small: Bool
+    let current: SendTarget
+    let pick: (SendTarget) -> Void
+    let close: () -> Void
+    @ObservedObject private var core = Core.shared
+
+    private func grid(_ title: String, _ list: [SendTarget], _ cols: Int) -> some View {
+        VStack(alignment: .leading, spacing: small ? 5 : 8) {
+            Text(L(title)).font(bf(small ? 11 : 13)).foregroundColor(C.dim)
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: small ? 5 : 8), count: cols), spacing: small ? 5 : 8) {
+                ForEach(list, id: \.label) { t in SendsCell(target: t, active: t == current, small: small) { pick(t) } }
+            }
+        }
+    }
+
+    private var panel: some View {
+        let n = core.console.buses
+        let f = core.console.fxSends
+        return VStack(alignment: .leading, spacing: small ? 5 : 8) {
+            HStack {
+                Text(L("¿QUÉ MEZCLA MUEVEN LOS FADERS?")).font(bf(small ? 15 : 18)).foregroundColor(C.text).lineLimit(1).minimumScaleFactor(0.7)
+                Spacer()
+                Text(L("Tocá afuera para cerrar")).font(bf(small ? 12 : 13)).foregroundColor(C.dim).lineLimit(1)
+            }
+            .frame(height: small ? 24 : 34)
+            SendsCell(target: .main, active: current == .main, small: small) { pick(.main) }
+            if n > 0 { grid("MONITORES / BUSES", (1...n).map { SendTarget(bus: $0, fx: 0) }, n <= 2 ? 2 : n <= 6 ? 3 : 4) }
+            if f > 0 { grid("ENVÍOS A EFECTOS", (1...f).map { SendTarget(bus: 0, fx: $0) }, 4) }
+        }
+        .padding(small ? 10 : 16)
+    }
+
+    var body: some View {
+        ZStack {
+            Color.black.opacity(0.43).ignoresSafeArea().onTapGesture { close() }
+            // Si entra entero, sin desplazar; si no (pantalla muy baja), se desplaza.
+            ViewThatFits(in: .vertical) {
+                panel
+                ScrollView { panel }
+            }
+            .background(RoundedRectangle(cornerRadius: Skin.r(14)).fill(C.surface))
+            .overlay(RoundedRectangle(cornerRadius: Skin.r(14)).stroke(C.line))
+            .frame(maxWidth: small ? 600 : 640)
+            .padding(6)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }

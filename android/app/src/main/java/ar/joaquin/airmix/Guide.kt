@@ -31,28 +31,31 @@ object Guide {
     class News(val art: String, val title: String, val text: String)
 
     /** Versión de las novedades de abajo (= versionName). Se completa en cada update junto con LEEME.md. */
-    const val NEWS_VERSION = "0.7.0"
+    const val NEWS_VERSION = "0.8.0"
     val NEWS = listOf(
-        News("fader", "CINCO SKINS", "⚙ AJUSTES → SKIN: GRAFITO, CLARO, VINTAGE, BRINDIS y NEÓN. Cambian los colores y también los faders, botones y medidores. Se aplica sin cortar la conexión."),
-        News("main", "CAMBIOS CONFIRMADOS", "Si el wifi pierde un MUTE o un movimiento de fader, la app se da cuenta y lo reenvía. Después de un corte se vuelve a leer toda la consola."),
-        News("nombre", "EQ DE FÁBRICA", "En el detalle de un canal, botón COPIAR → EQ de fábrica: voz, guitarra, bajo, teclado, bombo y redoblante como punto de partida."),
+        News("nombre", "AIRMIX AHORA ES ONMIX", "Cambian el nombre, el ícono y el logo. Tus escenas, presets, notas y ajustes siguen igual."),
+        News("herramientas", "SENDS, ARRIBA Y CLARO", "El botón SENDS dice qué mezcla mueven los faders (MAIN OUT, un monitor o un efecto). En el celular volvió arriba a la derecha, sobre el MAIN."),
+        News("musico", "TODOS LOS MONITORES A LA VISTA", "Al tocar SENDS se abre un panel grande con MAIN OUT, los monitores y los efectos. Entran todos, también en el celular."),
+        News("derecha", "⚙ EN EL CELULAR, ABAJO", "En el celular, AJUSTES está abajo a la izquierda, al lado de TAP. Además, los botones chicos responden mejor y los textos son más grandes."),
     )
 
     val MIX = Tour("mix", "", listOf(
-        Step("mix.capas", "capas", "CAPAS", "Elegí qué tiras ves: canales, AUX, retornos de efectos, buses o tus FAVS ★. La que está pintada es la que estás viendo."),
+        Step("mix.capas", "capas", "CAPAS", "Elegí qué tiras ves: canales, AUX, retornos de efectos, buses o tus FAVS. La que está pintada es la que estás viendo."),
         Step("mix.nombre", "nombre", "NOMBRE DEL CANAL", "Tocalo para abrir el detalle (EQ, compresor, gate, config). Mantenelo apretado para ver los envíos de ese canal a cada monitor."),
         Step("mix.fader", "fader", "FADER, S Y MUTE", "Arrastrá el fader para subir o bajar. S es el solo para escuchar ese canal; MUTE lo corta. Las marcas rojas avisan que clipeó."),
         Step("mix.main", "main", "MAIN LR", "El volumen general. El fader está protegido: mantenelo apretado medio segundo y recién ahí se mueve. Para mutearlo hay que mantener MUTE 2 segundos."),
         Step("mix.tabs", "tabs", "PANTALLAS", "MEZCLA es esta. EFECTOS es el rack; MEDIDORES, todos los niveles y el LINE CHECK; SALA mide dónde puede acoplar; ESCENAS guarda y carga."),
-        Step("mix.derecha", "derecha", "AJUSTES, CANDADO Y CONEXIÓN", "⚙ abre AJUSTES (idioma, skin, RUTEO, tutorial). Candado: mantenelo apretado y la pantalla no responde a toques. La luz del wifi va de verde a rojo según la conexión."),
+        Step("mix.sends", "herramientas", "SENDS ON FADER", "Elegí qué mezcla mueven los faders: MAIN OUT es la sala; los monitores y los efectos tienen la suya. El botón dice siempre cuál estás moviendo."),
+        Step("mix.derecha", "derecha", "CANDADO Y CONEXIÓN", "Candado: mantenelo apretado y la pantalla no responde a toques. La luz del wifi va de verde a rojo según la conexión."),
+        Step("ajustes", "tutorial", "⚙ AJUSTES", "Idioma, skin, RUTEO, este tutorial, las novedades y buscar actualización."),
         Step("mix.reloj", "reloj", "RELOJ DEL SHOW", "Tocalo para arrancar o pausar. Mantenelo apretado para verlo gigante y mostrárselo a los músicos desde lejos."),
-        Step("mix.herramientas", "herramientas", "TAP, SENDS Y MUTE FX", "TAP marca el tempo de los delays. SENDS ON FADER convierte los faders en la mezcla de un monitor. MUTE FX (abajo a la izquierda) corta todos los efectos entre temas."),
+        Step("mix.herramientas", "herramientas", "TAP Y MUTE FX", "TAP marca el tempo de los delays. MUTE FX (abajo a la izquierda) corta todos los efectos entre temas."),
     ))
 
     val SCREENS = mapOf(
         "fx" to Tour("fx", "EFECTOS", listOf(
             Step("fx.unit1", "rack", "EL RACK DE EFECTOS", "Cada efecto de la consola es un equipo del rack. Tocá el display ámbar para cambiar el efecto; las perillas se mueven arrastrando para arriba o abajo."),
-            Step("fx.presets", "rack", "PRESETS Y RETORNO", "★ PRESETS guarda un efecto tal como está para cargarlo en otro FX. A la derecha de cada equipo, el RETORNO y el MUTE del efecto."),
+            Step("fx.presets", "rack", "PRESETS Y RETORNO", "PRESETS guarda un efecto tal como está para cargarlo en otro FX. A la derecha de cada equipo, el RETORNO y el MUTE del efecto."),
         )),
         "meters" to Tour("meters", "MEDIDORES", listOf(
             Step("meters.all", "medidores", "TODOS LOS NIVELES", "Canales, buses y main de un vistazo. Si algo clipea, queda una marca roja 3 segundos."),
@@ -66,7 +69,7 @@ object Guide {
         "scenes" to Tour("scenes", "ESCENAS", listOf(
             Step("scenes.save", "escenas", "GUARDAR LA MEZCLA", "LEER CONSOLA Y GUARDAR copia toda la mezcla en el dispositivo, sin internet. Se abre también en X-Air Edit."),
             Step("scenes.list", "escenas", "CARGAR UNA ESCENA", "Tocá CARGAR para mandarla a la consola. Antes te avisa qué entradas quedan con 48V."),
-            Step("ajustes", "tutorial", "VOLVER A VER EL TUTORIAL", "En ⚙ AJUSTES (arriba a la derecha) → VER TUTORIAL repasás todo cuando quieras."),
+            Step("ajustes", "tutorial", "VOLVER A VER EL TUTORIAL", "En ⚙ AJUSTES → VER TUTORIAL repasás todo cuando quieras."),
         )),
         "mus" to Tour("mus", "MÚSICO", listOf(
             Step("mix.header", "musico", "TU MONITOR", "Los faders son lo que te llega a vos: subí o bajá cada canal en tu monitor. La sala no se toca. CAMBIAR MONITOR te lleva a elegir otro."),
@@ -512,9 +515,10 @@ class GuideOverlay(ctx: Context) : FrameLayout(ctx) {
         c.gravity = Gravity.CENTER_HORIZONTAL
         c.background = bg(G.CARD, 22, G.CORAL, 2)
         c.setPadding(dp(sz(40, 24)), dp(sz(34, 16)), dp(sz(40, 24)), dp(sz(24, 10)))
-        val logo = GuideLogo(this)
+        val logo = android.widget.ImageView(this)
+        logo.setImageResource(R.drawable.logo_mark)
         c.addView(logo, lp(dp(sz(96, 64)), dp(sz(50, 32))))
-        c.addView(txt("BIENVENIDO A AIRMIX", sz(40f, 26f), G.TEXT).also { it.letterSpacing = 0.05f; it.gravity = Gravity.CENTER }, lp(MATCH, WRAP).m(t = dp(sz(12, 6))))
+        c.addView(txt("BIENVENIDO A ONMIX", sz(40f, 26f), G.TEXT).also { it.letterSpacing = 0.05f; it.gravity = Gravity.CENTER }, lp(MATCH, WRAP).m(t = dp(sz(12, 6))))
         val body = txt("Te mostramos en un minuto todo lo que hay en pantalla.\nLo podés saltear y volver a verlo cuando quieras desde ⚙ AJUSTES → VER TUTORIAL.", sz(16f, 12f), G.BODY, bold = false, lines = 4)
         body.gravity = Gravity.CENTER
         body.setLineSpacing(0f, 1.3f)
@@ -601,7 +605,7 @@ class GuideOverlay(ctx: Context) : FrameLayout(ctx) {
             it.setPadding(dp(12), dp(4), dp(12), dp(4))
         }
         head.addView(tag, lp(WRAP, WRAP))
-        head.addView(txt("AIRMIX ${Guide.NEWS_VERSION}", sz(18f, 14f), G.MUTED).also { it.letterSpacing = 0.05f }, lp(0, WRAP, 1f).m(l = dp(12)))
+        head.addView(txt("ONMIX ${Guide.NEWS_VERSION}", sz(18f, 14f), G.MUTED).also { it.letterSpacing = 0.05f }, lp(0, WRAP, 1f).m(l = dp(12)))
         head.addView(txt("${newsIdx + 1} DE $n", sz(15f, 12f), G.MUTED).also { it.letterSpacing = 0.1f }, lp(WRAP, WRAP))
         c.addView(head, lp(MATCH, WRAP))
         val th = thumb(item.art, MATCH, dp(sz(270, 96)))
@@ -634,33 +638,5 @@ class GuideOverlay(ctx: Context) : FrameLayout(ctx) {
         bar.addView(next, lp(WRAP, dp(sz(52, 38))))
         c.addView(bar, lp(MATCH, WRAP).m(t = dp(sz(18, 10))))
         c
-    }
-}
-
-/** Curva del logo para la bienvenida (mismo trazo que el diseño). */
-private class GuideLogo(ctx: Context) : View(ctx) {
-    private val p = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val path = Path()
-
-    override fun onDraw(c: Canvas) {
-        val s = minOf(width / 46f, height / 24f)
-        val ox = (width - 46f * s) / 2f
-        val oy = (height - 24f * s) / 2f
-        path.reset()
-        path.moveTo(ox + 2 * s, oy + 20 * s)
-        path.lineTo(ox + 12 * s, oy + 4 * s)
-        path.lineTo(ox + 23 * s, oy + 17 * s)
-        path.lineTo(ox + 32 * s, oy + 11 * s)
-        path.lineTo(ox + 44 * s, oy + 20 * s)
-        p.style = Paint.Style.STROKE
-        p.strokeWidth = 3 * s
-        p.strokeJoin = Paint.Join.ROUND
-        p.strokeCap = Paint.Cap.ROUND
-        p.color = G.CORAL
-        c.drawPath(path, p)
-        p.style = Paint.Style.FILL
-        p.color = Color.WHITE
-        c.drawCircle(ox + 12 * s, oy + 4 * s, 3 * s, p)
-        c.drawCircle(ox + 44 * s, oy + 20 * s, 2.5f * s, p)
     }
 }

@@ -176,7 +176,7 @@ object Scenes {
                 val sb = StringBuilder()
                 val ver = if (App.console.isX32) "#4.0#" else "#2.1#"
                 sb.append(ver).append(" \"").append(clean(name)).append("\" \"").append(clean(notes))
-                    .append("\" %000000000 1 AirMix\n")
+                    .append("\" %000000000 1 OnMix\n")
                 var count = 0
                 for (p in nodes) {
                     val l = saveReplies[p] ?: continue

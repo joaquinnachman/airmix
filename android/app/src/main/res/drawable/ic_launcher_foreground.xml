@@ -1,15 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Generado por tools/logo/gen.py: logo 8C (curva EQ con banda llena). -->
+<!-- Generado por tools/logo/gen.py: ícono OnMix. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp"
     android:viewportWidth="108" android:viewportHeight="108">
-    <group android:translateX="18" android:translateY="18" android:scaleX="0.3" android:scaleY="0.3">
-        <group android:translateY="-18">
-        <path android:fillColor="#FF7A45" android:fillAlpha="0.28" android:pathData="M36 116 C 64 116, 72 66, 100 66 C 128 66, 132 146, 156 146 C 176 146, 184 116, 204 116 Z"/>
-        <path android:strokeColor="#2E3743" android:strokeWidth="3" android:pathData="M40,116 L200,116"/>
-        <path android:strokeColor="#FF7A45" android:strokeWidth="7" android:strokeLineCap="round" android:pathData="M36 116 C 64 116, 72 66, 100 66 C 128 66, 132 146, 156 146 C 176 146, 184 116, 204 116"/>
-        <path android:fillColor="#E8EDF2" android:pathData="M89,66 a11,11 0 1,0 22,0 a11,11 0 1,0 -22,0 Z M145,146 a11,11 0 1,0 22,0 a11,11 0 1,0 -22,0 Z"/>
-        </group>
-        <path android:fillColor="#B9C2CC" android:pathData="M71.4 208 70.68 201.76 71.48 199.47 70.68 197.22 71.4 190.94H76.59L75.6 199.47L76.59 208ZM72.72 199.47Q72.23 202.17 70.95 204.19Q69.67 206.22 67.74 207.34Q65.82 208.46 63.42 208.46Q60.92 208.46 59 207.33Q57.09 206.2 56.01 204.17Q54.94 202.14 54.94 199.47Q54.94 196.78 56.01 194.76Q57.09 192.74 59 191.61Q60.92 190.48 63.42 190.48Q65.82 190.48 67.74 191.6Q69.67 192.71 70.96 194.73Q72.26 196.74 72.72 199.47ZM60.01 199.47Q60.01 200.97 60.63 202.11Q61.24 203.25 62.32 203.9Q63.41 204.55 64.81 204.55Q66.24 204.55 67.48 203.9Q68.73 203.25 69.69 202.11Q70.64 200.97 71.16 199.47Q70.64 197.98 69.69 196.83Q68.73 195.68 67.48 195.04Q66.24 194.39 64.81 194.39Q63.41 194.39 62.32 195.04Q61.24 195.68 60.63 196.83Q60.01 197.98 60.01 199.47ZM83.39 190.75 85.9 191.23 88.4 190.75V208H83.39ZM85.89 188.99Q84.54 188.99 83.69 188.28Q82.83 187.57 82.83 186.39Q82.83 185.21 83.69 184.5Q84.54 183.79 85.89 183.79Q87.28 183.79 88.12 184.5Q88.96 185.21 88.96 186.39Q88.96 187.57 88.12 188.28Q87.28 188.99 85.89 188.99ZM94.83 190.94H99.9L100.92 197.09V208H95.9V196.54ZM109.23 190.75V195.08Q108.47 194.9 107.68 194.81Q106.89 194.72 106.22 194.72Q104.72 194.72 103.52 195.35Q102.32 195.98 101.62 197.29Q100.92 198.6 100.92 200.63L99.89 199.35Q100.06 197.54 100.55 195.92Q101.03 194.31 101.88 193.09Q102.74 191.88 104 191.18Q105.26 190.48 107 190.48Q107.56 190.48 108.14 190.55Q108.73 190.62 109.23 190.75ZM114.19 190.94H119.21L120.28 197.43V208H115.27V196.68ZM126.37 190.48Q128.68 190.48 130.29 191.46Q131.91 192.43 132.75 194.22Q133.6 196.02 133.6 198.51V208H128.59V199.28Q128.59 196.97 127.59 195.79Q126.59 194.6 124.68 194.6Q123.33 194.6 122.34 195.23Q121.35 195.87 120.82 197.02Q120.28 198.17 120.28 199.74L118.64 198.87Q118.96 196.18 120.03 194.31Q121.1 192.45 122.74 191.47Q124.38 190.48 126.37 190.48ZM139.66 190.48Q141.97 190.48 143.6 191.46Q145.23 192.43 146.07 194.22Q146.92 196.02 146.92 198.51V208H141.91V199.28Q141.91 196.97 140.91 195.79Q139.91 194.6 138 194.6Q136.65 194.6 135.66 195.23Q134.67 195.87 134.14 197.02Q133.6 198.17 133.6 199.74L131.96 198.87Q132.28 196.18 133.34 194.31Q134.41 192.45 136.05 191.47Q137.69 190.48 139.66 190.48ZM153.92 190.75 156.43 191.23 158.94 190.75V208H153.92ZM156.43 188.99Q155.08 188.99 154.22 188.28Q153.37 187.57 153.37 186.39Q153.37 185.21 154.22 184.5Q155.08 183.79 156.43 183.79Q157.81 183.79 158.65 184.5Q159.49 185.21 159.49 186.39Q159.49 187.57 158.65 188.28Q157.81 188.99 156.43 188.99ZM164.02 208 172.09 198.35 172.07 200.21 164.49 190.94H170.13L175.46 197.35H173.73L179.07 190.94H184.59L176.81 200.28L176.58 197.94L185.06 208H179.35L173.55 201.11H175.36L169.62 208Z"/>
+    <group android:translateX="24.59" android:translateY="67.34" android:scaleX="0.228" android:scaleY="0.228">
+        <path android:fillColor="#FF7A45" android:pathData="M0 -58 a59 59 0 1 0 118 0 a59 59 0 1 0 -118 0 Z"/>
+        <path android:strokeColor="#12161B" android:strokeWidth="17" android:strokeLineCap="round" android:pathData="M59 -58 L86 -85"/>
+        <path android:fillColor="#FF7A45" android:pathData="M132 -6 V-54 a63 63 0 0 1 126 0 V-6 a6 6 0 0 1 -6 6 H222 a6 6 0 0 1 -6 -6 V-54 a21 21 0 0 0 -42 0 V-6 a6 6 0 0 1 -6 6 H138 a6 6 0 0 1 -6 -6 Z"/>
+        <path android:strokeColor="#12161B" android:strokeWidth="9" android:strokeLineCap="round" android:pathData="M153 -16 V-72"/>
+        <path android:fillColor="#FFFFFF" android:pathData="M142 -45 h22 a6 6 0 0 1 6 6 v10 a6 6 0 0 1 -6 6 h-22 a6 6 0 0 1 -6 -6 v-10 a6 6 0 0 1 6 -6 Z"/>
+        <path android:strokeColor="#12161B" android:strokeWidth="5" android:strokeLineCap="round" android:pathData="M144 -34 H162"/>
+        <path android:strokeColor="#12161B" android:strokeWidth="9" android:strokeLineCap="round" android:pathData="M237 -16 V-72"/>
+        <path android:fillColor="#FFFFFF" android:pathData="M226 -69 h22 a6 6 0 0 1 6 6 v10 a6 6 0 0 1 -6 6 h-22 a6 6 0 0 1 -6 -6 v-10 a6 6 0 0 1 6 -6 Z"/>
+        <path android:strokeColor="#12161B" android:strokeWidth="5" android:strokeLineCap="round" android:pathData="M228 -58 H246"/>
     </group>
 </vector>

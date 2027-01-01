@@ -7,7 +7,7 @@
     <uses-permission android:name="android.permission.VIBRATE" />
     <!-- Aviso de actualización: baja el APK nuevo del Release de GitHub y abre el instalador del sistema. -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
-    <!-- Solo Android 9 o anterior: guardar escenas en Descargas/AirMix. Desde Android 10 no hace falta. -->
+    <!-- Solo Android 9 o anterior: guardar escenas en Descargas/OnMix. Desde Android 10 no hace falta. -->
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
 
     <!-- enableOnBackInvokedCallback=false: con targetSdk 36, Android 16 deja de llamar a onBackPressed()
