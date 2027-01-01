@@ -274,6 +274,12 @@ enum class BtnStyle { NAV, TAB, LIGHT, MUTE, SMALL, OUTLINE }
 
 open class Btn(ctx: Context, label: String, private val style: BtnStyle = BtnStyle.LIGHT, sp: Float = 16f) : TextView(ctx) {
     var activeColor = C.ACCENT
+    /** El dibujo más bajo que la zona de toque: lo que sobra arriba y abajo también responde. */
+    var vInset = 0
+        set(v) {
+            field = v
+            background = if (v > 0) android.graphics.drawable.InsetDrawable(bg, 0, v, 0, v) else bg
+        }
     /** Con relleno siempre: para botones sobre un fondo de color (encabezado de SENDS ON FADER y de MÚSICO). */
     var solid = false
         set(v) {

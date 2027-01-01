@@ -383,7 +383,7 @@ class StartScreen(ctx: Context) : FrameLayout(ctx) {
         val bg = rounded(if (isLast) C.TILE_ON else C.TILE, 14, if (isLast) C.SENDS else C.TILE_LINE)
         t.background = bg
         val big = total <= 6
-        val top = label(if (isLast && big) "MONITOR $bus  ·  ÚLTIMO" else "MONITOR $bus", if (big) sz(14f, 10f) else sz(11f, 9f), C.SENDS)
+        val top = label(if (isLast && big) "MONITOR $bus  ·  ÚLTIMO" else "MONITOR $bus", if (big) sz(14f, 10f) else sz(12f, 10f), C.SENDS)
         top.letterSpacing = 0.12f
         top.maxLines = 1
         t.addView(top, lp(MATCH, WRAP))

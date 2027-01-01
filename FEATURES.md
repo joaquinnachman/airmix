@@ -2,6 +2,8 @@
 
 | Función | Android | iOS |
 |---|---|---|
+| SENDS ON FADER con panel grande (MAIN OUT, buses, FX); en celular, botón arriba a la derecha con la mezcla actual y ⚙ abajo del riel — showSendsPopup / SendsPicker, SendsChip | ✅ | ✅ |
+| Zonas de toque de ~44 en botones chicos — Btn.vInset, TouchDelegate / HitShape | ✅ | ✅ |
 | SKINS: GRAFITO, CLARO, VINTAGE, BRINDIS, NEÓN (colores y formas; paletas generadas por tools/skins/gen.py) — Skin, FaderArt, SkinPreview | ✅ | ✅ |
 | Cambios confirmados: se pregunta y se reenvía si se perdió el paquete (fader, envío, paneo, MUTE, SOLO, 48V) — Store.confirmTick | ✅ | ✅ |
 | Al reconectar se vuelve a pedir todo lo conocido, con reintentos — requeryObserved / requeryWanted | ✅ | ✅ |

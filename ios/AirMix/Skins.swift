@@ -138,7 +138,7 @@ struct SkinOverlay: View {
                 HStack {
                     Text(L("ELEGÍ EL SKIN")).font(bf(small ? 15 : 18)).foregroundColor(C.text)
                     Spacer()
-                    Text(L("Tocá afuera para cerrar")).font(bf(small ? 10 : 11)).foregroundColor(C.dim)
+                    Text(L("Tocá afuera para cerrar")).font(bf(small ? 12 : 13)).foregroundColor(C.dim)
                 }
                 HStack(spacing: small ? 6 : 10) {
                     ForEach(0..<Skin.names.count, id: \.self) { i in

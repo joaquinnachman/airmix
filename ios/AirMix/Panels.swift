@@ -59,11 +59,11 @@ struct StripView: View {
             }
             HStack(spacing: 2) {
                 if !mus {
-                    ParamToggle("S", addr: strip.soloAddr, color: C.solo, style: .small, size: k ? 11 : 14).frame(minWidth: 24, maxWidth: k ? 24 : 34).frame(height: k ? 22 : 28)
+                    ParamToggle("S", addr: strip.soloAddr, color: C.solo, style: .small, size: k ? 11 : 14, hit: HitShape(side: 8, down: 16)).frame(minWidth: 24, maxWidth: k ? 24 : 34).frame(height: k ? 22 : 28)
                         .accessibilityLabel("SOLO " + strip.title)
                 }
                 if k && strip.kind != .lr {
-                    Text(strip.title).font(bf(9)).foregroundColor(open && !framed ? C.text : Sector.of(strip.kind)).lineLimit(1).minimumScaleFactor(0.6)
+                    Text(strip.title).font(bf(10)).foregroundColor(open && !framed ? C.text : Sector.of(strip.kind)).lineLimit(1).minimumScaleFactor(0.6)
                         .frame(maxWidth: .infinity)
                 } else {
                     Spacer(minLength: 0)
@@ -74,7 +74,7 @@ struct StripView: View {
             .tourAnchor(tour ? "mix.fader" : "")
             // dB de pico de lo que está sonando (el medidor verde), abajo del dB del fader.
             if strip.meterL >= 0 {
-                PeakView(l: strip.meterL, r: strip.meterR, size: k ? 9 : 12)
+                PeakView(l: strip.meterL, r: strip.meterR, size: k ? 10 : 13)
                     .frame(maxWidth: .infinity, alignment: .trailing)
                     .frame(height: k ? 11 : 16)
                     .padding(.horizontal, k ? 3 : 6)
@@ -950,7 +950,7 @@ struct StripSendsPanel: View {
                     Text("ENVÍOS · \(strip.title)" + (n.isEmpty ? "" : " · \(n)"))
                         .font(bf(small ? 13 : 16)).foregroundColor(Sector.of(strip.kind)).lineLimit(1).minimumScaleFactor(0.6)
                         .truncationMode(.tail)
-                    Text(L("Tocá afuera para cerrar")).font(bf(small ? 10 : 11)).foregroundColor(C.dim).lineLimit(1)
+                    Text(L("Tocá afuera para cerrar")).font(bf(small ? 12 : 13)).foregroundColor(C.dim).lineLimit(1)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 // ‹ › chiquitas, pero con zona de toque de 44 pt; tocarlas no cierra el panel.

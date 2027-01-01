@@ -15,28 +15,30 @@ final class Guide: ObservableObject {
     struct News { let art: String; let title: String; let text: String }
 
     /// Versión de las novedades de abajo (= CFBundleShortVersionString). Se completa en cada update junto con LEEME.md.
-    static let newsVersion = "0.7.0"
+    static let newsVersion = "0.7.1"
     static let news: [News] = [
-        News(art: "fader", title: "CINCO SKINS", text: "⚙ AJUSTES → SKIN: GRAFITO, CLARO, VINTAGE, BRINDIS y NEÓN. Cambian los colores y también los faders, botones y medidores. Se aplica sin cortar la conexión."),
-        News(art: "main", title: "CAMBIOS CONFIRMADOS", text: "Si el wifi pierde un MUTE o un movimiento de fader, la app se da cuenta y lo reenvía. Después de un corte se vuelve a leer toda la consola."),
-        News(art: "nombre", title: "EQ DE FÁBRICA", text: "En el detalle de un canal, botón COPIAR → EQ de fábrica: voz, guitarra, bajo, teclado, bombo y redoblante como punto de partida."),
+        News(art: "herramientas", title: "SENDS, ARRIBA Y CLARO", text: "El botón SENDS dice qué mezcla mueven los faders (MAIN OUT, un monitor o un efecto). En el celular volvió arriba a la derecha, sobre el MAIN."),
+        News(art: "musico", title: "TODOS LOS MONITORES A LA VISTA", text: "Al tocar SENDS se abre un panel grande con MAIN OUT, los monitores y los efectos. Entran todos, también en el celular."),
+        News(art: "derecha", title: "⚙ EN EL CELULAR, ABAJO", text: "En el celular, AJUSTES está abajo a la izquierda, al lado de TAP. Además, los botones chicos responden mejor y los textos son más grandes."),
     ]
 
     static let mix = Tour(id: "mix", name: "", steps: [
-        Step(target: "mix.capas", art: "capas", title: "CAPAS", text: "Elegí qué tiras ves: canales, AUX, retornos de efectos, buses o tus FAVS ★. La que está pintada es la que estás viendo."),
+        Step(target: "mix.capas", art: "capas", title: "CAPAS", text: "Elegí qué tiras ves: canales, AUX, retornos de efectos, buses o tus FAVS. La que está pintada es la que estás viendo."),
         Step(target: "mix.nombre", art: "nombre", title: "NOMBRE DEL CANAL", text: "Tocalo para abrir el detalle (EQ, compresor, gate, config). Mantenelo apretado para ver los envíos de ese canal a cada monitor."),
         Step(target: "mix.fader", art: "fader", title: "FADER, S Y MUTE", text: "Arrastrá el fader para subir o bajar. S es el solo para escuchar ese canal; MUTE lo corta. Las marcas rojas avisan que clipeó."),
         Step(target: "mix.main", art: "main", title: "MAIN LR", text: "El volumen general. El fader está protegido: mantenelo apretado medio segundo y recién ahí se mueve. Para mutearlo hay que mantener MUTE 2 segundos."),
         Step(target: "mix.tabs", art: "tabs", title: "PANTALLAS", text: "MEZCLA es esta. EFECTOS es el rack; MEDIDORES, todos los niveles y el LINE CHECK; SALA mide dónde puede acoplar; ESCENAS guarda y carga."),
-        Step(target: "mix.derecha", art: "derecha", title: "AJUSTES, CANDADO Y CONEXIÓN", text: "⚙ abre AJUSTES (idioma, skin, RUTEO, tutorial). Candado: mantenelo apretado y la pantalla no responde a toques. La luz del wifi va de verde a rojo según la conexión."),
+        Step(target: "mix.sends", art: "herramientas", title: "SENDS ON FADER", text: "Elegí qué mezcla mueven los faders: MAIN OUT es la sala; los monitores y los efectos tienen la suya. El botón dice siempre cuál estás moviendo."),
+        Step(target: "mix.derecha", art: "derecha", title: "CANDADO Y CONEXIÓN", text: "Candado: mantenelo apretado y la pantalla no responde a toques. La luz del wifi va de verde a rojo según la conexión."),
+        Step(target: "ajustes", art: "tutorial", title: "⚙ AJUSTES", text: "Idioma, skin, RUTEO, este tutorial, las novedades y buscar actualización."),
         Step(target: "mix.reloj", art: "reloj", title: "RELOJ DEL SHOW", text: "Tocalo para arrancar o pausar. Mantenelo apretado para verlo gigante y mostrárselo a los músicos desde lejos."),
-        Step(target: "mix.herramientas", art: "herramientas", title: "TAP, SENDS Y MUTE FX", text: "TAP marca el tempo de los delays. SENDS ON FADER convierte los faders en la mezcla de un monitor. MUTE FX (abajo a la izquierda) corta todos los efectos entre temas."),
+        Step(target: "mix.herramientas", art: "herramientas", title: "TAP Y MUTE FX", text: "TAP marca el tempo de los delays. MUTE FX (abajo a la izquierda) corta todos los efectos entre temas."),
     ])
 
     static let screens: [String: Tour] = [
         "fx": Tour(id: "fx", name: "EFECTOS", steps: [
             Step(target: "fx.unit1", art: "rack", title: "EL RACK DE EFECTOS", text: "Cada efecto de la consola es un equipo del rack. Tocá el display ámbar para cambiar el efecto; las perillas se mueven arrastrando para arriba o abajo."),
-            Step(target: "fx.presets", art: "rack", title: "PRESETS Y RETORNO", text: "★ PRESETS guarda un efecto tal como está para cargarlo en otro FX. A la derecha de cada equipo, el RETORNO y el MUTE del efecto."),
+            Step(target: "fx.presets", art: "rack", title: "PRESETS Y RETORNO", text: "PRESETS guarda un efecto tal como está para cargarlo en otro FX. A la derecha de cada equipo, el RETORNO y el MUTE del efecto."),
         ]),
         "meters": Tour(id: "meters", name: "MEDIDORES", steps: [
             Step(target: "meters.all", art: "medidores", title: "TODOS LOS NIVELES", text: "Canales, buses y main de un vistazo. Si algo clipea, queda una marca roja 3 segundos."),
@@ -50,7 +52,7 @@ final class Guide: ObservableObject {
         "scenes": Tour(id: "scenes", name: "ESCENAS", steps: [
             Step(target: "scenes.save", art: "escenas", title: "GUARDAR LA MEZCLA", text: "LEER CONSOLA Y GUARDAR copia toda la mezcla en el dispositivo, sin internet. Se abre también en X-Air Edit."),
             Step(target: "scenes.list", art: "escenas", title: "CARGAR UNA ESCENA", text: "Tocá CARGAR para mandarla a la consola. Antes te avisa qué entradas quedan con 48V."),
-            Step(target: "ajustes", art: "tutorial", title: "VOLVER A VER EL TUTORIAL", text: "En ⚙ AJUSTES (arriba a la derecha) → VER TUTORIAL repasás todo cuando quieras."),
+            Step(target: "ajustes", art: "tutorial", title: "VOLVER A VER EL TUTORIAL", text: "En ⚙ AJUSTES → VER TUTORIAL repasás todo cuando quieras."),
         ]),
         "mus": Tour(id: "mus", name: "MÚSICO", steps: [
             Step(target: "mix.header", art: "musico", title: "TU MONITOR", text: "Los faders son lo que te llega a vos: subí o bajá cada canal en tu monitor. La sala no se toca. CAMBIAR MONITOR te lleva a elegir otro."),

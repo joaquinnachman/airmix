@@ -52,8 +52,8 @@ struct FaderView: View {
                     let y = bottom - CGFloat(Fmt.dbToFader(db)) * travel
                     ctx.fill(Path(CGRect(x: lx + 3, y: y - 0.5, width: max(cx - tw / 2 - 3 - lx - 3, 0), height: 1)), with: .color(db == 0 ? C.text : C.tick))
                     // Si la tira es muy angosta no hay lugar para los números: solo las rayitas.
-                    if lx >= 22 && drawnY.allSatisfy({ abs($0 - y) >= 12 }) {
-                        ctx.draw(Text(lbl).font(bf(9)).foregroundColor(db == 0 ? C.text : C.tick), at: CGPoint(x: lx, y: y), anchor: .trailing)
+                    if lx >= 22 && drawnY.allSatisfy({ abs($0 - y) >= 13 }) {
+                        ctx.draw(Text(lbl).font(bf(10)).foregroundColor(db == 0 ? C.text : C.tick), at: CGPoint(x: lx, y: y), anchor: .trailing)
                         drawnY.append(y)
                     }
                 }
@@ -413,7 +413,7 @@ struct MeterView: View {
                 let size = CGSize(width: full.width - scaleW, height: full.height)
                 ctx.fill(Path(CGRect(origin: .zero, size: size)), with: .color(C.meterBg))
                 if scaleW > 0 {
-                    MeterDraw.scale(ctx, x: size.width, height: size.height, marks: compact ? MeterDraw.scaleCompact : MeterDraw.scaleFull, font: compact ? 7 : 9)
+                    MeterDraw.scale(ctx, x: size.width, height: size.height, marks: compact ? MeterDraw.scaleCompact : MeterDraw.scaleFull, font: compact ? 8 : 10)
                 }
                 let m = Core.shared.client.meters
                 guard l >= 0 && l < MixerClient.meterCount else { return }

@@ -1,5 +1,12 @@
 # AirMix — control liviano para Behringer XR12 / XR16 / XR18 / X32
 
+## Novedades 0.7.1
+- **SENDS vuelve arriba en el celular:** el botón está arriba a la derecha, encima del MAIN LR, y siempre dice qué mezcla mueven los faders (MAIN, el nombre y color del monitor, o el efecto). La ruedita de ⚙ AJUSTES pasó abajo a la izquierda, al lado de TAP. En tablet, todo sigue en su lugar.
+- **Elegir la mezcla en un panel grande:** MAIN OUT, todos los monitores / buses y los efectos, con su nombre y color. Entran todos en el celular, también los 16 buses de una X32.
+- **Botones chicos más fáciles de tocar:** S de cada tira, pestañas, candado, flechas y copiar del detalle, y los botones de TEMAS responden en unos 44 puntos.
+- **Textos chicos más grandes:** escalas del fader y del medidor, pico, rótulo del canal y ayudas.
+- **Sin emojis en los menús:** presets, copiar y editar tema usan los íconos dibujados o solo texto.
+
 ## Novedades 0.7.0
 - **Cinco skins** (⚙ AJUSTES → SKIN, con muestras dibujadas): no cambia solo el color, también la forma de los faders, los botones, las tiras y los medidores.
   - GRAFITO (el de siempre, con faders con más relieve), CLARO (blanco y redondeado, para el sol), VINTAGE (crema, teclas de baquelita y medidores en segmentos), BRINDIS (negro y dorado, recto) y NEÓN (violeta, con tubos de luz).
