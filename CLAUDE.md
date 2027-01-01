@@ -50,7 +50,7 @@ Dueño: Joaquín Nachman. Uso principal: shows del dúo Garko y Palmito con una 
 - Nunca solos: "Futuro", "No hacer" y el cambio de clave de firma (obliga a desinstalar y corta el aviso de actualización).
 
 ## Copia en Google Drive (desde 29/11/2026)
-- Joaquín comparte este link para que otros instalen: carpeta **AIRMIX** de su Google Drive
+- Joaquín comparte este link para que otros instalen: carpeta **ONMIX** (antes AIRMIX) de su Google Drive
   (https://drive.google.com/drive/folders/19zihcxQFm5CRmR6PCkPavqhNiU9ryWfY, "cualquiera con el link puede ver").
   - `ANDROID` (id `1Y0fCGKsmh4FOTqdcQvVAn2S7nqYhaf8e`): `OnMix X.Y.Z.apk` + doc "Instrucciones de instalación (Android)".
   - `MAC` (id `147jn7KdD6nnPkalVQYyE91YV7lZo4E25`): `OnMix X.Y.Z (sin firmar).ipa` (iPhone y iPad) + doc "Instrucciones de instalación (iPhone y iPad)".
