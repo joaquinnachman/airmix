@@ -37,6 +37,15 @@ jobs:
         with:
           name: android
           path: AirMix.apk
+      - name: Pruebas (cambios confirmados y recarga al reconectar)
+        run: |
+          cd android
+          ./gradlew testDebugUnitTest --tests '*StoreTest*' > store.log 2>&1 && code=0 || code=$?
+          tail -n 40 store.log
+          if [ $code -ne 0 ]; then
+            grep -E "^e: |FAILED|Error|at ar\.joaquin" store.log | head -n 30 | while IFS= read -r l; do echo "::error::$l"; done
+          fi
+          exit $code
       - name: Capturas (celular y tablet, Robolectric)
         continue-on-error: true
         run: |
@@ -98,7 +107,7 @@ jobs:
             UDID=$(xcrun simctl create "$NAME" "$TYPE") || return 0
             xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b > /dev/null
             xcrun simctl install "$UDID" "$APP"
-            for S in mezcla notas link config favoritos linecheck reloj efectos sala corte demo envios inicio modo musico inicio-repetida inicio-ultima escenas tutorial tutorial-paso tutorial-main novedades sends-bus detalle-main ruteo ruteo-xr18 demo-x32 dca main-config main-dyn medidores ingles abierto eq claro-abierto claro-eq claro-main-dyn claro-config claro-efectos claro-demo claro-linecheck claro-sala claro-escenas claro-ruteo claro-envios claro-sends-bus claro-corte claro-modo claro-inicio-repetida claro-notas ajustes envios-siguiente en-ajustes en-efectos en-escenas en-modo en-envios de-mezcla de-ajustes de-efectos de-escenas de-modo de-envios; do
+            for S in mezcla notas link config favoritos linecheck reloj efectos sala corte demo envios inicio modo musico inicio-repetida inicio-ultima escenas tutorial tutorial-paso tutorial-main novedades sends-bus detalle-main ruteo ruteo-xr18 demo-x32 dca main-config main-dyn medidores ingles abierto eq claro-abierto claro-eq claro-main-dyn claro-config claro-efectos claro-demo claro-linecheck claro-sala claro-escenas claro-ruteo claro-envios claro-sends-bus claro-corte claro-modo claro-inicio-repetida claro-notas ajustes envios-siguiente en-ajustes en-efectos en-escenas en-modo en-envios de-mezcla de-ajustes de-efectos de-escenas de-modo de-envios skins vintage-demo vintage-skins vintage-eq vintage-efectos vintage-escenas vintage-modo brindis-demo brindis-eq brindis-efectos brindis-escenas brindis-modo neon-demo neon-eq neon-efectos neon-escenas neon-modo; do
               xcrun simctl launch "$UDID" ar.joaquin.airmix -ip 10.255.255.1 -debugScreen "$S" > /dev/null
               sleep 7
               xcrun simctl io "$UDID" screenshot "../screens/ios-$NAME-$S.png"

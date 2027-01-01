@@ -115,16 +115,27 @@ struct StripView: View {
     @ViewBuilder private var stripBackground: some View {
         if framed {
             let c = strip.kind == .bus ? BusColor.of(ownColor.int ?? 0) : Sector.of(strip.kind)
-            RoundedRectangle(cornerRadius: 6)
+            RoundedRectangle(cornerRadius: min(Skin.stripRadius, 12))
                 .fill(C.stripMaster)
-                .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(c.opacity(0.65), lineWidth: 1.5))
+                .overlay(RoundedRectangle(cornerRadius: min(Skin.stripRadius, 12)).strokeBorder(c.opacity(0.65), lineWidth: C.skin == Skin.graphite ? 1.5 : 2))
         } else if open {
             let c = min(max(ownColor.int ?? 0, 0), 15) % 8
-            RoundedRectangle(cornerRadius: 6).fill(C.strip)
-                .overlay(RoundedRectangle(cornerRadius: 6).fill(c == 0 ? C.text.opacity(0.13) : C.scribble[c].opacity(C.isLight ? 0.30 : 0.24)))
+            StripShape(edge: strip.kind)
+                .overlay(RoundedRectangle(cornerRadius: Skin.stripRadius).fill(c == 0 ? C.text.opacity(0.13) : C.scribble[c].opacity(C.isLight ? 0.30 : 0.24)))
         } else {
-            C.strip
+            StripShape(edge: strip.kind)
         }
+    }
+}
+
+/// Fondo de una tira según el skin: degradé, redondeo y borde (en NEÓN, del color del sector; en GRAFITO, sin borde).
+struct StripShape: View {
+    var edge: Kind? = nil
+    var body: some View {
+        let c: Color = C.skin == Skin.graphite ? .clear : C.skin == Skin.neon && edge != nil ? Sector.of(edge!).opacity(0.69) : C.line
+        RoundedRectangle(cornerRadius: Skin.stripRadius)
+            .fill(LinearGradient(colors: [C.stripHi, C.stripLo], startPoint: .top, endPoint: .bottom))
+            .overlay(RoundedRectangle(cornerRadius: Skin.stripRadius).strokeBorder(c, lineWidth: C.skin == Skin.neon ? 1.5 : 1))
     }
 }
 
@@ -150,11 +161,11 @@ struct HoldMuteButton: View {
             }
         } else {
             ZStack(alignment: .leading) {
-                RoundedRectangle(cornerRadius: 10).fill(C.surface2)
+                RoundedRectangle(cornerRadius: Skin.r(10)).fill(C.surface2)
                 GeometryReader { g in
-                    RoundedRectangle(cornerRadius: 10).fill(C.mute.opacity(0.75)).frame(width: g.size.width * progress)
+                    RoundedRectangle(cornerRadius: Skin.r(10)).fill(C.mute.opacity(0.75)).frame(width: g.size.width * progress)
                 }
-                RoundedRectangle(cornerRadius: 10).stroke(C.line, lineWidth: 1)
+                RoundedRectangle(cornerRadius: Skin.r(10)).stroke(C.line, lineWidth: 1)
                 Text(pressing ? "MANTENÉ…" : "MUTE").font(bf(size)).foregroundColor(C.text).lineLimit(1).minimumScaleFactor(0.5).padding(.horizontal, 2).frame(maxWidth: .infinity)
             }
             .contentShape(Rectangle())
@@ -247,8 +258,8 @@ struct ConfigPanel: View {
                         .onSubmit { commitName() }
                         .padding(.horizontal, 14)
                         .frame(width: small ? 180 : 260, height: 50)
-                        .background(RoundedRectangle(cornerRadius: 10).fill(C.bg))
-                        .overlay(RoundedRectangle(cornerRadius: 10).stroke(C.line))
+                        .background(RoundedRectangle(cornerRadius: Skin.r(10)).fill(C.bg))
+                        .overlay(RoundedRectangle(cornerRadius: Skin.r(10)).stroke(C.line))
                     Pill(text: okText, active: okText == "✓", activeColor: C.green, size: 17) { commitName() }
                         .frame(width: small ? 56 : 80, height: 50)
                     Spacer(minLength: 0)
@@ -375,8 +386,8 @@ struct ColorSwatch: View {
         let filled = index < 8
         Button(action: action) {
             ZStack {
-                RoundedRectangle(cornerRadius: 8).fill(filled ? C.scribbleFill(index) : Color.clear)
-                RoundedRectangle(cornerRadius: 8).stroke(filled ? (C.isLight && index == 7 ? C.line : Color.clear) : (index == 8 ? C.dim : base), lineWidth: 1.5)
+                RoundedRectangle(cornerRadius: Skin.r(8)).fill(filled ? C.scribbleFill(index) : Color.clear)
+                RoundedRectangle(cornerRadius: Skin.r(8)).stroke(filled ? (C.isLight && index == 7 ? C.line : Color.clear) : (index == 8 ? C.dim : base), lineWidth: 1.5)
                 if selected {
                     Text("✓").font(bf(16)).foregroundColor(filled ? C.scribbleInk(index) : (index == 8 ? C.text : base))
                 }
@@ -449,7 +460,7 @@ struct KeySource: View {
             Text(Core.shared.console.keySourceName(p.int ?? 0)).font(bf(15)).foregroundColor(C.text)
         }
         .frame(width: 140, height: 54)
-        .background(RoundedRectangle(cornerRadius: 10).fill(C.surface2))
+        .background(RoundedRectangle(cornerRadius: Skin.r(10)).fill(C.surface2))
     }
 }
 
@@ -655,7 +666,7 @@ struct EqPanel: View {
                 .overlay(alignment: .bottom) {
                     if let m = cutMsg {
                         Text(m).font(bf(13)).foregroundColor(C.text).padding(10)
-                            .background(RoundedRectangle(cornerRadius: 10).fill(C.surface2))
+                            .background(RoundedRectangle(cornerRadius: Skin.r(10)).fill(C.surface2))
                             .padding(.bottom, 30)
                             .onAppear { DispatchQueue.main.asyncAfter(deadline: .now() + 3) { cutMsg = nil } }
                     }
@@ -678,7 +689,7 @@ struct EqPanel: View {
             .frame(height: k ? 60 : 90)
             }
             .frame(height: k ? 60 : 90)
-            .background(RoundedRectangle(cornerRadius: 14).fill(C.surface))
+            .background(RoundedRectangle(cornerRadius: Skin.r(14)).fill(C.surface))
         }
         // El RTA de la consola muestra el canal seleccionado: lo seleccionamos y pedimos el RTA mientras el EQ esté a la vista.
         .onAppear {
@@ -748,7 +759,7 @@ struct SendColumn: View {
             DbLabel(addr: addr, color: C.text)
             FaderView(addr: addr, fill: col).padding(.bottom, 8)
         }
-        .background(RoundedRectangle(cornerRadius: 12).fill(C.surface))
+        .background(RoundedRectangle(cornerRadius: Skin.r(12)).fill(C.surface))
     }
 }
 
@@ -789,7 +800,7 @@ struct EffectsListView: View {
                             }
                             .padding(.horizontal, 14)
                             .frame(maxWidth: .infinity, minHeight: c.fxUnits > 4 ? 56 : 68, alignment: .leading)
-                            .background(RoundedRectangle(cornerRadius: 10).fill(sel == n ? C.accent : C.surface2))
+                            .background(RoundedRectangle(cornerRadius: Skin.r(10)).fill(sel == n ? C.accent : C.surface2))
                         }
                         .buttonStyle(.plain)
                     }
@@ -835,7 +846,7 @@ struct FxEditor: View {
                             }
                             .padding(.horizontal, 16)
                             .frame(width: 250, height: 58, alignment: .leading)
-                            .background(RoundedRectangle(cornerRadius: 10).fill(C.surface2))
+                            .background(RoundedRectangle(cornerRadius: Skin.r(10)).fill(C.surface2))
                         }
                         if let r = rtn {
                             KnobView(Spec(label: "RETORNO", addr: "\(r)/mix/fader", def: 0.75) { Fmt.faderDb($0) + " dB" })
@@ -957,8 +968,8 @@ struct StripSendsPanel: View {
             }
         }
         .padding(.leading, 10).padding(.trailing, 4).padding(.top, 4).padding(.bottom, 10)
-        .background(RoundedRectangle(cornerRadius: 14).fill(C.surface))
-        .overlay(RoundedRectangle(cornerRadius: 14).stroke(C.line))
+        .background(RoundedRectangle(cornerRadius: Skin.r(14)).fill(C.surface))
+        .overlay(RoundedRectangle(cornerRadius: Skin.r(14)).stroke(C.line))
     }
 }
 
@@ -972,7 +983,7 @@ private struct SendsArrow: View {
         Button(action: action) {
             Text(glyph).font(bf(small ? 16 : 18)).foregroundColor(C.text)
                 .frame(width: small ? 30 : 34, height: small ? 28 : 30)
-                .overlay(RoundedRectangle(cornerRadius: 8).stroke(C.line))
+                .overlay(RoundedRectangle(cornerRadius: Skin.r(8)).stroke(C.line))
                 .frame(width: 44, height: 44)
                 .contentShape(Rectangle())
         }
@@ -1006,7 +1017,7 @@ private struct StripSendColumn: View {
             FaderView(addr: addr, fill: c)
         }
         .padding(.vertical, 4).padding(.horizontal, 3)
-        .background(RoundedRectangle(cornerRadius: 10).fill(C.strip))
+        .background(StripShape())
     }
 }
 

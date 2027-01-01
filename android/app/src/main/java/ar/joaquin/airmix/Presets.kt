@@ -87,6 +87,39 @@ object Presets {
         }, 700)
     }
 
+    /**
+     * PRESETS DE FÁBRICA: punto de partida de EQ y filtro de graves para un canal. Ajustes suaves, que más bien sacan
+     * (poco riesgo de acople). No tocan ganancia, compresor, gate ni envíos. Mismos valores que en Presets.swift.
+     */
+    private class F(val name: String, val hpf: Float, vararg val bands: FloatArray)
+
+    // Banda = tipo (1 LShv, 2 PEQ, 4 HShv), Hz, dB, Q.
+    private val FACTORY = arrayOf(
+        F("VOZ GRAVE", 100f, floatArrayOf(2f, 250f, -3f, 1.4f), floatArrayOf(2f, 500f, -1.5f, 1.4f), floatArrayOf(2f, 3500f, 2f, 1f), floatArrayOf(4f, 10000f, 2f, 1f)),
+        F("VOZ AGUDA", 120f, floatArrayOf(2f, 300f, -2.5f, 1.4f), floatArrayOf(2f, 900f, -1.5f, 1.6f), floatArrayOf(2f, 4500f, 1.5f, 1f), floatArrayOf(4f, 11000f, 2f, 1f)),
+        F("GUITARRA ACÚSTICA", 90f, floatArrayOf(2f, 200f, -3f, 1.4f), floatArrayOf(2f, 800f, -2f, 1.6f), floatArrayOf(2f, 5000f, 1.5f, 1.2f), floatArrayOf(4f, 10000f, 1.5f, 1f)),
+        F("GUITARRA ELÉCTRICA", 90f, floatArrayOf(2f, 250f, -2f, 1.4f), floatArrayOf(2f, 1200f, 1f, 1f), floatArrayOf(2f, 3500f, -1.5f, 2f), floatArrayOf(4f, 7000f, -2f, 1f)),
+        F("BAJO", 40f, floatArrayOf(1f, 80f, 2f, 1f), floatArrayOf(2f, 250f, -3f, 1.2f), floatArrayOf(2f, 900f, 2f, 1.2f), floatArrayOf(4f, 5000f, -2f, 1f)),
+        F("TECLADO / PIANO", 40f, floatArrayOf(2f, 300f, -2f, 1.2f), floatArrayOf(2f, 1000f, 0f, 1f), floatArrayOf(2f, 4000f, 1f, 1f), floatArrayOf(4f, 10000f, 1.5f, 1f)),
+        F("BOMBO", 30f, floatArrayOf(2f, 60f, 3f, 1.2f), floatArrayOf(2f, 350f, -5f, 1.2f), floatArrayOf(2f, 3500f, 3f, 1.4f), floatArrayOf(4f, 8000f, 0f, 1f)),
+        F("REDOBLANTE", 90f, floatArrayOf(2f, 200f, 2f, 1.4f), floatArrayOf(2f, 450f, -3f, 1.6f), floatArrayOf(2f, 4500f, 2.5f, 1.2f), floatArrayOf(4f, 9000f, 1.5f, 1f))
+    )
+
+    /** Solo para canales (EQ de 4 bandas y filtro de graves, en X Air y X32). */
+    fun factory(s: Strip): List<Preset> = if (s.kind != Kind.CH) emptyList() else FACTORY.map { f ->
+        val v = ArrayList<Pair<String, Any>>()
+        v.add("preamp/hpf" to Fmt.logInv(20f, 400f, f.hpf))
+        v.add("preamp/hpon" to 1)
+        f.bands.forEachIndexed { i, b ->
+            v.add("eq/${i + 1}/type" to b[0].toInt())
+            v.add("eq/${i + 1}/f" to Fmt.logInv(20f, 20000f, b[1]))
+            v.add("eq/${i + 1}/g" to (b[2] + 15f) / 30f)
+            v.add("eq/${i + 1}/q" to Fmt.logInv(10f, 0.3f, b[3]))
+        }
+        v.add("eq/on" to 1)
+        Preset(f.name, kindKey(s), -1, v)
+    }
+
     fun applyStrip(p: Preset, s: Strip): Int {
         var n = 0
         for ((rel, v) in p.values) {

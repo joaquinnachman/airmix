@@ -1,5 +1,14 @@
 # AirMix — control liviano para Behringer XR12 / XR16 / XR18 / X32
 
+## Novedades 0.7.0
+- **Cinco skins** (⚙ AJUSTES → SKIN, con muestras dibujadas): no cambia solo el color, también la forma de los faders, los botones, las tiras y los medidores.
+  - GRAFITO (el de siempre, con faders con más relieve), CLARO (blanco y redondeado, para el sol), VINTAGE (crema, teclas de baquelita y medidores en segmentos), BRINDIS (negro y dorado, recto) y NEÓN (violeta, con tubos de luz).
+  - El rojo del MUTE, el verde / amarillo / rojo de los medidores y los colores que trae la consola significan lo mismo en todos. Quien tenía el tema claro queda en CLARO.
+- **Cambios confirmados:** un momento después de mover un fader, un envío, un paneo, MUTE, SOLO o 48V, la app le pregunta a la consola si llegó. Si el wifi perdió el paquete, lo reenvía (hasta 3 veces). Si lo movió otra persona, manda la consola.
+- **Recarga completa después de un corte:** se vuelve a leer todo, no solo lo que está en pantalla.
+- **Android con los datos del celular prendidos:** si el wifi de la consola aparece después de abrir la app, la conexión pasa sola al wifi.
+- **EQ de fábrica:** en el detalle de un canal, COPIAR → "EQ de fábrica…": 8 puntos de partida (voces, guitarras, bajo, teclado, bombo, redoblante). Solo EQ y filtro de graves.
+
 ## Novedades 0.6.6
 - **⚙ AJUSTES:** un engranajecito arriba a la derecha (tablet y celular), al lado del candado, abre un panel con IDIOMA, TEMA OSCURO / CLARO, ⇄ RUTEO, VER TUTORIAL, VER NOVEDADES, BUSCAR ACTUALIZACIÓN y ACERCA DE. Esas opciones salieron de ESCENAS, que quedó para guardar, cargar y abrir escenas. En MÚSICO no aparece RUTEO; con el candado puesto no abre. Tocar afuera lo cierra.
 - **Envíos canal por canal:** en el panel de ENVÍOS (mantener apretado el nombre de una tira) hay flechitas ‹ › arriba a la derecha: pasan al canal anterior / siguiente sin cerrar el panel y sin que se mueva de lugar. Un par linkeado cuenta como una sola tira.

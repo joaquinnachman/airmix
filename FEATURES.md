@@ -2,6 +2,11 @@
 
 | Función | Android | iOS |
 |---|---|---|
+| SKINS: GRAFITO, CLARO, VINTAGE, BRINDIS, NEÓN (colores y formas; paletas generadas por tools/skins/gen.py) — Skin, FaderArt, SkinPreview | ✅ | ✅ |
+| Cambios confirmados: se pregunta y se reenvía si se perdió el paquete (fader, envío, paneo, MUTE, SOLO, 48V) — Store.confirmTick | ✅ | ✅ |
+| Al reconectar se vuelve a pedir todo lo conocido, con reintentos — requeryObserved / requeryWanted | ✅ | ✅ |
+| El socket se vuelve a atar al wifi si aparece después de abrir la app | ✅ | — (iOS elige la red sola) |
+| EQ de fábrica para canales (8) — Presets.factory | ✅ | ✅ |
 | ⚙ AJUSTES (arriba a la derecha): idioma, tema, RUTEO, tutorial, novedades, buscar actualización, ACERCA DE; sin RUTEO en MÚSICO; no abre con candado — showSettings() / SettingsOverlay | ✅ | ✅ |
 | Panel de ENVÍOS con ‹ › para pasar de canal sin cerrarlo (par linkeado = una tira) — StripSends.neighbor | ✅ | ✅ |
 | Íconos dibujados (engranaje, candado, copiar, estrella, notas, auriculares, idioma, sol/luna, ruteo) que siguen el tema — Icons.kt / Icons.swift | ✅ | ✅ |

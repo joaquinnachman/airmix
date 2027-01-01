@@ -188,18 +188,23 @@ class MixerClient(private val ctx: Context) {
         socket = s
     }
 
+    /** Red wifi a la que quedó atado el socket. */
+    @Volatile private var bound: android.net.Network? = null
+    private var lastNetCheck = 0L
+
+    private fun wifiNetwork(): android.net.Network? = try {
+        val cm = ctx.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+        @Suppress("DEPRECATION")
+        cm.allNetworks.firstOrNull { cm.getNetworkCapabilities(it)?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true }
+    } catch (_: Exception) { null }
+
     /** Si la tablet tiene datos móviles, forzamos que el tráfico vaya por WiFi (donde está la consola). */
     private fun bindToWifi(s: DatagramSocket) {
+        bound = null
+        val n = wifiNetwork() ?: return
         try {
-            val cm = ctx.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
-            @Suppress("DEPRECATION")
-            for (n in cm.allNetworks) {
-                val caps = cm.getNetworkCapabilities(n) ?: continue
-                if (caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)) {
-                    n.bindSocket(s)
-                    return
-                }
-            }
+            n.bindSocket(s)
+            bound = n
         } catch (_: Exception) {}
     }
 
@@ -352,6 +357,13 @@ class MixerClient(private val ctx: Context) {
             val now = SystemClock.uptimeMillis()
             if (socket == null) {
                 try { openSocket() } catch (_: Exception) {}
+            }
+            // El wifi de la consola apareció (o cambió) después de abrir la app: con los datos del celular prendidos el socket
+            // quedaba saliendo por la red móvil y la consola no aparecía. Se lo vuelve a atar al wifi.
+            if (!demo && now - lastRx >= 4000 && now - lastNetCheck > 2000) {
+                lastNetCheck = now
+                val n = wifiNetwork()
+                if (n != null && n != bound) try { openSocket() } catch (_: Exception) {}
             }
             val h = host
             if (demo) {

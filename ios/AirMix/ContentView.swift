@@ -61,7 +61,7 @@ struct ContentView: View {
     @State private var lastOpen: Strip?
 
     var body: some View {
-        mainBody.id(lang.code + (theme.light ? "-claro" : ""))
+        mainBody.id(lang.code + "-skin\(theme.skin)")
     }
 
     @ViewBuilder private var mainBody: some View {
@@ -116,6 +116,7 @@ struct ContentView: View {
                 StripSendsOverlay(small: small).allowsHitTesting(!locked)
             }
             // ⚙ AJUSTES: panel arriba a la derecha; tocar afuera lo cierra. Con el candado puesto no abre.
+            if settings.skins && !locked { SkinOverlay(small: small) }
             if settings.open && !locked {
                 SettingsOverlay(small: small, musician: mus, tab: $tab, detail: $detail)
             }
@@ -125,7 +126,7 @@ struct ContentView: View {
             }
             if let h = lockHint {
                 Text(h).font(bf(15)).foregroundColor(C.text).padding(12)
-                    .background(RoundedRectangle(cornerRadius: 12).fill(C.surface2))
+                    .background(RoundedRectangle(cornerRadius: Skin.r(12)).fill(C.surface2))
                     .padding(.top, small ? 50 : 70)
                     .onAppear { DispatchQueue.main.asyncAfter(deadline: .now() + 2) { if lockHint == h { lockHint = nil } } }
             }
@@ -247,7 +248,7 @@ struct ContentView: View {
             Button { if !locked { settings.open = true } } label: {
                 Icon(kind: .gear, size: small ? 17 : 20, color: C.text)
                     .frame(width: small ? 42 : 52, height: small ? 32 : 38)
-                    .overlay(RoundedRectangle(cornerRadius: 10).stroke(C.line))
+                    .overlay(RoundedRectangle(cornerRadius: Skin.r(10)).stroke(C.line))
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -272,7 +273,7 @@ struct ContentView: View {
                     .foregroundColor(core.demo ? C.yellow : core.connected ? C.green : C.red)
                     .padding(.horizontal, small ? 8 : 12)
                     .frame(height: small ? 32 : 38)
-                    .overlay(RoundedRectangle(cornerRadius: 10).stroke(C.line))
+                    .overlay(RoundedRectangle(cornerRadius: Skin.r(10)).stroke(C.line))
             }
             .buttonStyle(.plain)
             .layoutPriority(1)
@@ -288,8 +289,8 @@ struct ContentView: View {
     private var lockButton: some View {
         Icon(kind: locked ? .lock : .unlock, size: small ? 17 : 20, color: locked ? C.on(C.accent) : C.text)
             .frame(width: small ? 42 : 52, height: small ? 32 : 38)
-            .background(RoundedRectangle(cornerRadius: 10).fill(locked ? C.accent : Color.clear))
-            .overlay(RoundedRectangle(cornerRadius: 10).stroke(locked ? C.accent : C.line))
+            .background(RoundedRectangle(cornerRadius: Skin.r(10)).fill(locked ? C.accent : Color.clear))
+            .overlay(RoundedRectangle(cornerRadius: Skin.r(10)).stroke(locked ? C.accent : C.line))
             .contentShape(Rectangle())
             .accessibilityElement()
             .accessibilityLabel(L(locked ? "Candado puesto: mantené apretado para desbloquear" : "Candado: mantené apretado para bloquear la pantalla"))
@@ -316,7 +317,7 @@ struct ContentView: View {
                 }
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, small ? 3 : 6)
-                .background(RoundedRectangle(cornerRadius: 12).fill(C.surface))
+                .background(RoundedRectangle(cornerRadius: Skin.r(12)).fill(C.surface))
             }
             .onTapGesture { ShowTimer.toggle() }
             // Mantener apretado: reloj gigante para mostrarle al dúo (el reset quedó adentro, manteniendo apretado).
@@ -324,7 +325,7 @@ struct ContentView: View {
             .tourAnchor("mix.reloj")
 
             ScrollView(showsIndicators: false) {
-                VStack(spacing: small ? 3 : 6) {
+                VStack(spacing: small ? 2 : 6) {
                     ForEach(layers) { l in
                         // La estrella de emoji es amarilla: sobre el botón prendido (amarillo) no se veía.
                         // FAVS con la estrella dibujada: toma el color del texto (se ve también con el botón prendido).
@@ -333,7 +334,7 @@ struct ContentView: View {
                             tab = .mix
                             detail = nil
                         }
-                        .frame(height: small ? 26 : 48)
+                        .frame(height: small ? 24 : 48)
                     }
                 }
                 .tourAnchor("mix.capas")
@@ -349,7 +350,7 @@ struct ContentView: View {
             .background(GeometryReader { g in Color.clear.onAppear { railViewH = g.size.height }.onChange(of: g.size.height) { railViewH = $0 } })
             // Si las capas no entran (X32 en el celular), una flechita con degradé avisa que hay más arriba / abajo.
             .overlay(alignment: .top) { if railOffset < -1 { RailMore(up: true, small: small) } }
-            .overlay(alignment: .bottom) { if railContentH + railOffset > railViewH + 1 { RailMore(up: false, small: small) } }
+            .overlay(alignment: .bottom) { if railContentH + railOffset > railViewH + 8 { RailMore(up: false, small: small) } }
 
             if small && !mus {
                 // Celular: 2 × 2 chiquito (NOTAS · MUTE FX / TAP · SENDS): la fila de arriba de MEZCLA no hace falta.
@@ -431,7 +432,7 @@ struct ContentView: View {
                     Spacer()
                     Button { core.startPage = 2 } label: {
                         Text(L("CAMBIAR MONITOR")).font(bf(small ? 11 : 14)).foregroundColor(C.text).padding(.horizontal, 14).frame(height: small ? 30 : 38)
-                            .background(RoundedRectangle(cornerRadius: 10).fill(C.surface2))
+                            .background(RoundedRectangle(cornerRadius: Skin.r(10)).fill(C.surface2))
                     }.buttonStyle(.plain)
                 } else if sends != .main {
                     SendTargetName(target: sends, prefix: "SENDS ON FADER  →  ", inkOnColor: true).font(bf(small ? 13 : 20)).lineLimit(1).minimumScaleFactor(0.7)
@@ -439,11 +440,11 @@ struct ContentView: View {
                     sendsMenu(label: "CAMBIAR ▾", dark: true)
                     Button { self.sends = .main } label: {
                         Text(L("SALIR ✕")).font(bf(14)).foregroundColor(C.text).padding(.horizontal, 14).frame(height: 38)
-                            .background(RoundedRectangle(cornerRadius: 10).fill(C.surface2))
+                            .background(RoundedRectangle(cornerRadius: Skin.r(10)).fill(C.surface2))
                     }.buttonStyle(.plain)
                 } else {
                     let sc = layer?.fav == true ? C.yellow : Sector.of(layer?.kind ?? .ch)
-                    RoundedRectangle(cornerRadius: 3).fill(sc).frame(width: 6, height: 26)
+                    RoundedRectangle(cornerRadius: Skin.r(3)).fill(sc).frame(width: 6, height: 26)
                     Text(layer?.label ?? "").font(bf(small ? 14 : 20)).foregroundColor(sc).lineLimit(1)
                     Spacer()
                     if layer?.fav == true {
@@ -519,8 +520,8 @@ struct ContentView: View {
         } label: {
             Text(label).font(bf(sm ? 11 : 14)).foregroundColor(C.text).lineLimit(1).minimumScaleFactor(0.6)
                 .padding(.horizontal, sm ? 4 : 14).frame(maxWidth: sm ? .infinity : nil).frame(height: sm ? 30 : 38)
-                .background(RoundedRectangle(cornerRadius: 10).fill(dark ? C.surface2 : Color.clear))
-                .overlay(RoundedRectangle(cornerRadius: 10).stroke(dark ? Color.clear : C.line))
+                .background(RoundedRectangle(cornerRadius: Skin.r(10)).fill(dark ? C.surface2 : Color.clear))
+                .overlay(RoundedRectangle(cornerRadius: Skin.r(10)).stroke(dark ? Color.clear : C.line))
         }
     }
 
@@ -544,7 +545,13 @@ struct ContentView: View {
         // "claro-…": la misma captura en el tema claro.
         let light = screen.hasPrefix("claro-")
         if light { screen = String(screen.dropFirst(6)) }
-        Theme.shared.set(light)
+        // "vintage-…", "brindis-…" y "neon-…": la misma captura con ese skin.
+        var skin = light ? Skin.light : Skin.graphite
+        for (pre, k) in [("vintage-", Skin.vintage), ("brindis-", Skin.toast), ("neon-", Skin.neon)] where screen.hasPrefix(pre) {
+            skin = k
+            screen = String(screen.dropFirst(pre.count))
+        }
+        Theme.shared.set(skin)
         if light || screen == "abierto" { lastOpen = Strip(kind: .ch, idx: 3) }
         // Las capturas van en castellano salvo la de inglés y las "en-…" / "de-…" (inglés y alemán, los textos más largos).
         var code = "es"
@@ -683,7 +690,7 @@ struct ContentView: View {
                 StripView(strip: s, target: eff, compact: small, framed: s.kind == .lr, open: true) { _ in }.frame(width: small ? 96 : 130)
                 DetailPanel(strip: s, section: sec)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .background(RoundedRectangle(cornerRadius: 14).fill(C.panel))
+                    .background(RoundedRectangle(cornerRadius: Skin.r(14)).fill(C.panel))
                     .id("\(s.prefix)-\(sec.rawValue)")
             }
             .padding(4)
@@ -862,15 +869,15 @@ struct NotesPanel: View {
                     .foregroundColor(C.text)
                     .scrollContentBackground(.hidden)
                     .padding(8)
-                    .background(RoundedRectangle(cornerRadius: 12).fill(C.bg))
+                    .background(RoundedRectangle(cornerRadius: Skin.r(12)).fill(C.bg))
             } else {
                 SongsView()
             }
         }
         .padding(14)
         // La sombra va solo en el panel (puesta afuera, también la tomaban los botones y el cuadro de texto).
-        .background(RoundedRectangle(cornerRadius: 16).fill(C.surface).shadow(color: .black.opacity(C.isLight ? 0.25 : 0.5), radius: 12))
-        .overlay(RoundedRectangle(cornerRadius: 16).stroke(C.line))
+        .background(RoundedRectangle(cornerRadius: Skin.r(16)).fill(C.surface).shadow(color: .black.opacity(C.isLight ? 0.25 : 0.5), radius: 12))
+        .overlay(RoundedRectangle(cornerRadius: Skin.r(16)).stroke(C.line))
         .confirmationDialog(L("¿Borrar todas las notas?"), isPresented: $confirmClear, titleVisibility: .visible) {
             Button(L("Borrar"), role: .destructive) { notes = "" }
         }
@@ -994,8 +1001,8 @@ struct SongsView: View {
         .padding(.vertical, 4)
         .padding(.leading, 6)
         .padding(.trailing, 4)
-        .background(RoundedRectangle(cornerRadius: 10).fill(cur ? C.surface2 : C.bg))
-        .overlay(RoundedRectangle(cornerRadius: 10).stroke(cur ? C.accent : Color.clear))
+        .background(RoundedRectangle(cornerRadius: Skin.r(10)).fill(cur ? C.surface2 : C.bg))
+        .overlay(RoundedRectangle(cornerRadius: Skin.r(10)).stroke(cur ? C.accent : Color.clear))
     }
 
     private func startEdit(_ i: Int) {
@@ -1061,7 +1068,7 @@ struct ConnectSheet: View {
                 .font(bf(18))
                 .foregroundColor(C.text)
                 .padding(12)
-                .background(RoundedRectangle(cornerRadius: 10).fill(C.bg))
+                .background(RoundedRectangle(cornerRadius: Skin.r(10)).fill(C.bg))
             if !error.isEmpty { Text(error).foregroundColor(C.red).font(bf(14)) }
             HStack {
                 Pill(text: "BUSCAR DE NUEVO", style: .outline, size: 15) { core.discovered.removeAll(); core.client.discover() }.frame(width: 180, height: 46)
@@ -1144,10 +1151,10 @@ struct ScenesView: View {
                 Card(title: "GUARDAR LA MEZCLA ACTUAL") {
                     TextField(L("Nombre de la escena"), text: $name)
                         .font(bf(17)).foregroundColor(C.text).padding(12)
-                        .background(RoundedRectangle(cornerRadius: 10).fill(C.bg))
+                        .background(RoundedRectangle(cornerRadius: Skin.r(10)).fill(C.bg))
                     TextField(L("Nota (opcional): lugar, fecha…"), text: $notes)
                         .font(bf(15)).foregroundColor(C.text).padding(12)
-                        .background(RoundedRectangle(cornerRadius: 10).fill(C.bg))
+                        .background(RoundedRectangle(cornerRadius: Skin.r(10)).fill(C.bg))
                     Pill(text: "LEER CONSOLA Y GUARDAR", active: true, size: 16) { scenes.save(name: name, notes: notes) }
                         .frame(height: 52)
                     Text(L("Se guarda en el dispositivo, sin internet: app Archivos → En mi iPad/iPhone → AirMix → Escenas. EXPORTAR la copia a otra carpeta. Se abre en X-Air Edit / X32-Edit."))
@@ -1194,7 +1201,7 @@ struct ScenesView: View {
                             }
                             .padding(.horizontal, 12)
                             .frame(height: 54)
-                            .background(RoundedRectangle(cornerRadius: 10).fill(C.surface2))
+                            .background(RoundedRectangle(cornerRadius: Skin.r(10)).fill(C.surface2))
                         }
                     }
                 }
@@ -1323,8 +1330,8 @@ struct TapButton: View {
     var body: some View {
         Text(text).font(bf(small ? 11 : 14)).foregroundColor(flash ? C.on(C.accent) : C.text).lineLimit(1).minimumScaleFactor(0.6)
             .frame(maxWidth: small ? .infinity : 110).frame(height: small ? 30 : 38)
-            .background(RoundedRectangle(cornerRadius: 10).fill(flash ? C.accent : Color.clear))
-            .overlay(RoundedRectangle(cornerRadius: 10).stroke(C.line))
+            .background(RoundedRectangle(cornerRadius: Skin.r(10)).fill(flash ? C.accent : Color.clear))
+            .overlay(RoundedRectangle(cornerRadius: Skin.r(10)).stroke(C.line))
             .contentShape(Rectangle())
             .gesture(DragGesture(minimumDistance: 0)
                 .onChanged { _ in
@@ -1374,7 +1381,7 @@ struct FavoritesEditor: View {
                             }
                             .foregroundColor(on ? C.on(C.yellow) : C.text)
                             .frame(maxWidth: .infinity).frame(height: 54)
-                            .background(RoundedRectangle(cornerRadius: 10).fill(on ? C.yellow : C.surface2))
+                            .background(RoundedRectangle(cornerRadius: Skin.r(10)).fill(on ? C.yellow : C.surface2))
                         }
                         .buttonStyle(.plain)
                     }
@@ -1404,7 +1411,7 @@ struct ClipChip: View {
                 .accessibilityLabel(L("Copiado: \(c.label)"))
                 .accessibilityAddTraits(.isButton)
                 .frame(maxWidth: small ? 52 : 200).frame(height: small ? 32 : 40)
-                .background(RoundedRectangle(cornerRadius: 10).fill(C.sends))
+                .background(RoundedRectangle(cornerRadius: Skin.r(10)).fill(C.sends))
                 .onTapGesture { ask = true }
                 .confirmationDialog(L("Copiado: \(c.label)"), isPresented: $ask, titleVisibility: .visible) {
                     Button(L("Pegar en varios…")) { many = true }
@@ -1427,6 +1434,7 @@ struct ClipMenu: View {
     @State private var naming = false
     @State private var presetName = ""
     @State private var toLoad: Presets.Preset?
+    @State private var toLoadEq: Presets.Preset?
     var body: some View {
         Menu {
             ForEach(cb.options(strip, section), id: \.self) { w in
@@ -1452,13 +1460,18 @@ struct ClipMenu: View {
                     ForEach(list) { p in Button(p.name, role: .destructive) { Presets.deleteStrip(p) } }
                 }
             }
+            // EQ DE FÁBRICA: punto de partida para un canal (EQ y filtro de graves).
+            let fac = Presets.factory(strip)
+            if !fac.isEmpty {
+                Menu(L("EQ de fábrica…")) { ForEach(fac) { p in Button(L(p.name)) { toLoadEq = p } } }
+            }
         } label: {
             HStack(spacing: 6) {
                 Icon(kind: .copy, size: 16, color: C.text)
                 if !small { Text(L("COPIAR")).font(bf(14)).foregroundColor(C.text).lineLimit(1) }
             }
                 .frame(width: small ? 40 : 120, height: small ? 34 : 40)
-                .overlay(RoundedRectangle(cornerRadius: 10).stroke(C.line))
+                .overlay(RoundedRectangle(cornerRadius: Skin.r(10)).stroke(C.line))
                 .accessibilityLabel(L("COPIAR"))
         }
         .confirmationDialog("Pegar \(cb.clip?.label ?? "") en \(strip.title)", isPresented: $confirmHere, titleVisibility: .visible) {
@@ -1483,10 +1496,16 @@ struct ClipMenu: View {
                 toLoad = nil
             }
         } message: { Text(L("Reemplaza la configuración de \(strip.title) (no toca nombre, entrada, GAIN, 48V ni envíos).")) }
+        .confirmationDialog(L(toLoadEq?.name ?? ""), isPresented: Binding(get: { toLoadEq != nil }, set: { if !$0 { toLoadEq = nil } }), titleVisibility: .visible) {
+            Button(L("Cargar en \(strip.title)")) {
+                if let p = toLoadEq { Presets.applyStrip(p, strip); msg = "✓ Cargado en \(strip.title)" }
+                toLoadEq = nil
+            }
+        } message: { Text(L("Reemplaza el EQ y el filtro de graves de \(strip.title). No toca GAIN, compresor, gate ni envíos. Es un punto de partida: ajustalo de oído.")) }
         .overlay(alignment: .bottom) {
             if let m = msg {
                 Text(m).font(bf(12)).foregroundColor(C.text).padding(8).fixedSize()
-                    .background(RoundedRectangle(cornerRadius: 8).fill(C.surface2))
+                    .background(RoundedRectangle(cornerRadius: Skin.r(8)).fill(C.surface2))
                     .offset(y: 44)
                     .onAppear { DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) { if msg == m { msg = nil } } }
             }
@@ -1519,7 +1538,7 @@ struct PasteManyView: View {
                         } label: {
                             Text(t.title).font(bf(15)).foregroundColor(on ? C.on(C.sends) : C.text)
                                 .frame(maxWidth: .infinity).frame(height: 50)
-                                .background(RoundedRectangle(cornerRadius: 10).fill(on ? C.sends : C.surface2))
+                                .background(RoundedRectangle(cornerRadius: Skin.r(10)).fill(on ? C.sends : C.surface2))
                         }
                         .buttonStyle(.plain)
                     }
@@ -1561,7 +1580,7 @@ struct MusicianChip: View {
                     .font(bf(small ? 11 : 14)).foregroundColor(C.on(C.sends)).lineLimit(1).minimumScaleFactor(0.7)
             }
                 .padding(.horizontal, 10).frame(height: small ? 32 : 38)
-                .background(RoundedRectangle(cornerRadius: 10).fill(C.sends))
+                .background(RoundedRectangle(cornerRadius: Skin.r(10)).fill(C.sends))
         }
         .buttonStyle(.plain)
     }
@@ -1608,6 +1627,8 @@ final class SettingsPanel: ObservableObject {
     /// ⇄ RUTEO abierto (las capturas de CI lo abren con debugScreen "ruteo…").
     @Published var routing = UserDefaults.standard.string(forKey: "debugScreen")?.contains("ruteo") == true
     @Published var about = false
+    /// Selector de skins abierto.
+    @Published var skins = UserDefaults.standard.string(forKey: "debugScreen")?.hasSuffix("skins") == true
 }
 
 /// Panel de ⚙ AJUSTES (arriba a la derecha, tablet y celular): idioma, tema, ⇄ RUTEO, tutorial, novedades,
@@ -1635,7 +1656,7 @@ struct SettingsOverlay: View {
         let i = max(0, Lang.codes.firstIndex(of: lang.code) ?? 0)
         var l: [Item] = [
             Item(id: "lang", icon: .globe, text: L("IDIOMA") + " · " + Lang.names[i].uppercased()) { pickLang = true },
-            Item(id: "theme", icon: C.isLight ? .sun : .moon, text: C.isLight ? "TEMA CLARO" : "TEMA OSCURO") { close(); Theme.shared.set(!C.isLight) },
+            Item(id: "theme", icon: C.isLight ? .sun : .moon, text: "SKIN · " + L(Skin.names[C.skin])) { close(); panel.skins = true },
         ]
         if !musician {
             l.append(Item(id: "routing", icon: .routing, text: "RUTEO") { close(); detail = nil; panel.routing = true; tab = .scenes })
@@ -1676,8 +1697,8 @@ struct SettingsOverlay: View {
             }
             .padding(.horizontal, small ? 12 : 16).padding(.vertical, small ? 8 : 12)
             .frame(width: small ? 460 : 540)
-            .background(RoundedRectangle(cornerRadius: 14).fill(C.surface))
-            .overlay(RoundedRectangle(cornerRadius: 14).stroke(C.line))
+            .background(RoundedRectangle(cornerRadius: Skin.r(14)).fill(C.surface))
+            .overlay(RoundedRectangle(cornerRadius: Skin.r(14)).stroke(C.line))
             .padding(.top, small ? 44 : 60).padding(.trailing, small ? 8 : 12)
             .confirmationDialog(L("Idioma"), isPresented: $pickLang, titleVisibility: .visible) {
                 ForEach(0..<Lang.codes.count, id: \.self) { i in

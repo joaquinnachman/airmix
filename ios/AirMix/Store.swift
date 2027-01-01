@@ -52,13 +52,104 @@ final class Store {
     /// Cambio hecho por el usuario.
     func set(_ a: String, _ v: OscArg) {
         let p = params[a] ?? { let n = Param(a); params[a] = n; return n }()
+        confirmLater(a, p.value, v)
         p.touched = Date().timeIntervalSince1970
         if p.value != v { p.value = v }
         Core.shared.client.send(a, v)
     }
 
+    // MARK: cambios confirmados
+    //
+    // UDP puede perder un paquete: la app mostraba MUTE y la consola seguía abierta. Un momento después de cada cambio
+    // de mezcla (fader, envío, MUTE, SOLO, paneo, 48V) se le pregunta a la consola qué tiene:
+    //  - lo mismo: listo;
+    //  - lo de antes (o un punto intermedio del recorrido del fader): se perdió el último paquete, se reenvía (hasta 3 veces);
+    //  - otra cosa: lo movió otro (X-Air Edit, otra tablet). Manda la consola y se muestra eso.
+    // Igual que en Store.kt (ahí están las pruebas).
+
+    private struct Check {
+        var want: Float
+        var raw: OscArg
+        var lo: Float
+        var hi: Float
+        var due: TimeInterval = 0
+        var asked = false
+        var asks = 0
+        var resends = 0
+    }
+    private var checks: [String: Check] = [:]
+    /// La consola redondea faders (1024 pasos), envíos (161) y paneos (101).
+    private let confirmTol: Float = 0.006
+
+    private func num(_ v: OscArg?) -> Float? {
+        switch v {
+        case .i(let x)?: return Float(x)
+        case .f(let x)?: return x
+        default: return nil
+        }
+    }
+
+    private func confirmable(_ a: String) -> Bool {
+        a.hasSuffix("/fader") || a.hasSuffix("/mix/on") || a.hasSuffix("/level") || a.hasSuffix("/pan") ||
+            a.hasSuffix("/phantom") || a.hasPrefix("/-stat/solosw/") || (a.hasPrefix("/dca/") && a.hasSuffix("/on"))
+    }
+
+    private func confirmLater(_ a: String, _ old: OscArg?, _ v: OscArg) {
+        guard !Demo.on, !Scenes.shared.busy, let want = num(v), confirmable(a) else { return }
+        let o = num(old) ?? want
+        var k = checks[a] ?? Check(want: want, raw: v, lo: o, hi: o)
+        k.lo = min(k.lo, want)
+        k.hi = max(k.hi, want)
+        k.want = want
+        k.raw = v
+        k.asked = false
+        k.asks = 0
+        k.resends = 0
+        k.due = Date().timeIntervalSince1970 + 0.6
+        checks[a] = k
+    }
+
+    /// true = la respuesta mostró un paquete perdido y ya se reenvió: no hay que mostrar ese valor viejo.
+    private func confirm(_ a: String, _ v: OscArg) -> Bool {
+        guard var k = checks[a], k.asked, let x = num(v) else { return false }
+        if abs(x - k.want) > confirmTol && k.resends < 3 && x >= k.lo - confirmTol && x <= k.hi + confirmTol {
+            k.resends += 1
+            k.asked = false
+            k.asks = 0
+            k.due = Date().timeIntervalSince1970 + 0.3
+            checks[a] = k
+            Core.shared.client.send(a, k.raw)
+            return true
+        }
+        checks[a] = nil
+        return false
+    }
+
+    /// Lo llama el tick mientras hay conexión: pregunta por los cambios que todavía no se confirmaron.
+    func confirmTick() {
+        if checks.isEmpty { return }
+        let now = Date().timeIntervalSince1970
+        var n = 0
+        for (a, c) in checks where c.due <= now {
+            if n >= 16 { break }
+            if c.asks >= 6 { checks[a] = nil; continue }
+            var k = c
+            k.asks += 1
+            k.asked = true
+            k.due = now + 0.5
+            checks[a] = k
+            Core.shared.client.query(a)
+            n += 1
+        }
+    }
+
+    /// Se cortó la conexión: al volver manda lo que tenga la consola (no se reenvían cambios viejos en medio del show).
+    func dropChecks() { checks.removeAll() }
+
     /// Valor que llegó de la consola (se ignora si el usuario lo está tocando).
     func incoming(_ a: String, _ v: OscArg) {
+        if !stale.isEmpty { stale.remove(a) }
+        if confirm(a, v) { return }
         let p = params[a] ?? { let n = Param(a); params[a] = n; return n }()
         if Date().timeIntervalSince1970 - p.touched < 0.5 { return }
         if p.value != v { p.value = v }
@@ -81,6 +172,11 @@ final class Store {
     /// Reintento de pedidos sin respuesta (UDP puede perder paquetes). Cada ~1,5 s; hasta 6 intentos por dirección.
     private var attempts: [String: Int] = [:]
     func requeryMissing(max: Int = 48) {
+        // Lo que no contestó después de reconectar: hasta 4 vueltas más.
+        if !stale.isEmpty {
+            staleRounds += 1
+            if staleRounds > 4 { stale.removeAll() } else { for k in stale { Core.shared.client.query(k) } }
+        }
         var n = 0
         for (k, p) in params where p.wanted && p.value == nil {
             let a = attempts[k] ?? 0
@@ -92,12 +188,26 @@ final class Store {
         }
     }
 
+    /// Valores conocidos que todavía no se volvieron a leer después de (re)conectar.
+    private var stale: Set<String> = []
+    private var staleRounds = 0
+
+    /// Al (re)conectar: pide de nuevo todo lo conocido, esté o no en pantalla, e insiste con lo que no contesta.
     func requeryWanted() {
-        for (k, p) in params where p.wanted { Core.shared.client.query(k) }
+        dropChecks()
+        stale.removeAll()
+        staleRounds = 0
+        for (k, p) in params where p.wanted || p.value != nil {
+            if k == "-" || (k.hasPrefix("/-") && !k.hasPrefix("/-stat/solo") && !p.wanted) { continue }
+            if p.value != nil && !k.hasPrefix("/-") { stale.insert(k) }
+            Core.shared.client.query(k)
+        }
     }
 
     func resetValues() {
         attempts.removeAll()
+        checks.removeAll()
+        stale.removeAll()
         for p in params.values {
             p.value = nil
             p.touched = 0
@@ -301,6 +411,7 @@ final class Core: ObservableObject {
             Clip.scan(client.meters, now: now)
         } else if c { Clip.scan(client.meters, now: Date().timeIntervalSince1970) }
         if c {
+            Store.shared.confirmTick()
             requeryTick += 1
             if requeryTick >= 45 { requeryTick = 0; Store.shared.requeryMissing() }
         }
@@ -310,6 +421,7 @@ final class Core: ObservableObject {
                 if client.port != 0 { UserDefaults.standard.set(client.port, forKey: "port") }
                 Store.shared.requeryWanted()
             } else {
+                Store.shared.dropChecks()
                 client.clearMeters()
                 Clip.reset()
             }

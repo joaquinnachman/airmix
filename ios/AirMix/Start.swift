@@ -91,8 +91,8 @@ struct StartView: View {
                             .keyboardType(.numbersAndPunctuation)
                             .font(bf(small ? 15 : 20)).foregroundColor(C.text)
                             .padding(.horizontal, 14).frame(height: small ? 40 : 54)
-                            .background(RoundedRectangle(cornerRadius: 12).fill(C.strip))
-                            .overlay(RoundedRectangle(cornerRadius: 12).stroke(C.line))
+                            .background(RoundedRectangle(cornerRadius: Skin.r(12)).fill(C.strip))
+                            .overlay(RoundedRectangle(cornerRadius: Skin.r(12)).stroke(C.line))
                             .onSubmit { manual() }
                         Pill(text: "CONECTAR", style: .outline, size: small ? 13 : 17) { manual() }
                             .frame(width: small ? 104 : 150, height: small ? 40 : 54)
@@ -115,7 +115,7 @@ struct StartView: View {
                     Text(L("▶  PROBAR SIN CONSOLA (DEMO)")).font(bf(small ? 12 : 16)).foregroundColor(C.accent).lineLimit(1).minimumScaleFactor(0.7)
                         .padding(.horizontal, 10)
                         .frame(width: small ? 210 : 320, height: small ? 38 : 52)
-                        .overlay(RoundedRectangle(cornerRadius: 10).stroke(C.accent))
+                        .overlay(RoundedRectangle(cornerRadius: Skin.r(10)).stroke(C.accent))
                 }
                 .buttonStyle(.plain)
                 // DEMO: elegir qué consola simular, para que la prueba sea a medida.
@@ -139,7 +139,7 @@ struct StartView: View {
             HStack(spacing: small ? 10 : 16) {
                 Text(model.uppercased()).font(bf(small ? 14 : 20)).foregroundColor(C.sends)
                     .frame(width: small ? 52 : 74, height: small ? 38 : 54)
-                    .background(RoundedRectangle(cornerRadius: 10).fill(C.badge))
+                    .background(RoundedRectangle(cornerRadius: Skin.r(10)).fill(C.badge))
                 VStack(alignment: .leading, spacing: 2) {
                     Text(name.isEmpty ? model : name).font(bf(small ? 16 : 22)).foregroundColor(C.text).lineLimit(1)
                     Text(last ? "\(ip)  ·  última usada" : ip).font(bf(small ? 11 : 14)).foregroundColor(C.dim).lineLimit(1)
@@ -147,12 +147,12 @@ struct StartView: View {
                 Spacer(minLength: 0)
                 Text(L("CONECTAR")).font(bf(small ? 13 : 17)).foregroundColor(C.on(C.sends))
                     .frame(width: small ? 100 : 140, height: small ? 40 : 52)
-                    .background(RoundedRectangle(cornerRadius: 12).fill(C.sends))
+                    .background(RoundedRectangle(cornerRadius: Skin.r(12)).fill(C.sends))
             }
             .padding(.horizontal, small ? 10 : 16)
             .frame(height: small ? 62 : 92)
-            .background(RoundedRectangle(cornerRadius: 16).fill(C.panel))
-            .overlay(RoundedRectangle(cornerRadius: 16).stroke(last ? C.sends : C.line, lineWidth: last ? 2 : 1))
+            .background(RoundedRectangle(cornerRadius: Skin.r(16)).fill(C.panel))
+            .overlay(RoundedRectangle(cornerRadius: Skin.r(16)).stroke(last ? C.sends : C.line, lineWidth: last ? 2 : 1))
         }
         .buttonStyle(.plain)
     }
@@ -172,8 +172,8 @@ struct StartView: View {
                     Text(info).font(bf(small ? 12 : 17)).foregroundColor(C.text).lineLimit(1)
                 }
                 .padding(.horizontal, 14).frame(height: small ? 30 : 44)
-                .background(RoundedRectangle(cornerRadius: 12).fill(C.okBg))
-                .overlay(RoundedRectangle(cornerRadius: 12).stroke(C.okLine))
+                .background(RoundedRectangle(cornerRadius: Skin.r(12)).fill(C.okBg))
+                .overlay(RoundedRectangle(cornerRadius: Skin.r(12)).stroke(C.okLine))
                 Pill(text: core.demo ? "SALIR DEL DEMO" : "CAMBIAR CONSOLA", style: .outline, size: small ? 11 : 15) {
                     if core.demo { core.stopDemo() } else { core.startPage = 1 }
                 }
@@ -197,14 +197,14 @@ struct StartView: View {
                     Button { core.musicianBus = 0; core.startPage = 0 } label: {
                         Text(L("ENTRAR  →")).font(bf(small ? 19 : 26)).foregroundColor(C.on(C.accent))
                             .frame(maxWidth: .infinity).frame(height: small ? 50 : 76)
-                            .background(RoundedRectangle(cornerRadius: 14).fill(C.accent))
+                            .background(RoundedRectangle(cornerRadius: Skin.r(14)).fill(C.accent))
                     }
                     .buttonStyle(.plain)
                 }
                 .padding(.horizontal, small ? 12 : 26).padding(.vertical, small ? 8 : 22)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(RoundedRectangle(cornerRadius: 20).fill(C.warmBg))
-                .overlay(RoundedRectangle(cornerRadius: 20).stroke(C.accent, lineWidth: 2))
+                .background(RoundedRectangle(cornerRadius: Skin.r(20)).fill(C.warmBg))
+                .overlay(RoundedRectangle(cornerRadius: Skin.r(20)).stroke(C.accent, lineWidth: 2))
                 // MÚSICO
                 VStack(spacing: small ? 2 : 8) {
                     HeadphonesArt().frame(width: small ? 62 : 130, height: small ? 48 : 100)
@@ -223,8 +223,8 @@ struct StartView: View {
                 }
                 .padding(.horizontal, small ? 12 : 26).padding(.vertical, small ? 8 : 22)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(RoundedRectangle(cornerRadius: 20).fill(C.coolBg))
-                .overlay(RoundedRectangle(cornerRadius: 20).stroke(C.sends, lineWidth: 2))
+                .background(RoundedRectangle(cornerRadius: Skin.r(20)).fill(C.coolBg))
+                .overlay(RoundedRectangle(cornerRadius: Skin.r(20)).stroke(C.sends, lineWidth: 2))
             }
             if !small {
                 Text(L("Aparecen los envíos que tiene la consola conectada, con el nombre y el color que tienen en la consola."))
@@ -286,8 +286,8 @@ struct MonitorTile: View {
                     .font(bf(nameSize)).foregroundColor(n.isEmpty ? C.tick : C.text).lineLimit(1).minimumScaleFactor(0.5)
             }
             .frame(maxWidth: .infinity).frame(height: h)
-            .background(RoundedRectangle(cornerRadius: 14).fill(last ? C.tileOn : C.tile))
-            .overlay(RoundedRectangle(cornerRadius: 14).stroke(last ? C.sends : C.tileLine, lineWidth: last ? 2 : 1))
+            .background(RoundedRectangle(cornerRadius: Skin.r(14)).fill(last ? C.tileOn : C.tile))
+            .overlay(RoundedRectangle(cornerRadius: Skin.r(14)).stroke(last ? C.sends : C.tileLine, lineWidth: last ? 2 : 1))
         }
         .buttonStyle(.plain)
     }

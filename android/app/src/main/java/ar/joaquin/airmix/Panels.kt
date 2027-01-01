@@ -28,19 +28,20 @@ fun Context.stripView(s: Strip, target: SendTarget, framed: Boolean = false, ope
         // Borde de 1,5 dp por dentro (no le quita ancho al fader ni al MUTE) y fondo apenas más claro.
         val frame = android.graphics.drawable.GradientDrawable()
         frame.setColor(C.STRIP_MASTER)
-        frame.cornerRadius = dp(6).toFloat()
-        val w = dp(1.5f).coerceAtLeast(1)
+        frame.cornerRadius = dp(Skin.stripRadius.coerceAtMost(12f)).toFloat()
+        val w = dp(if (C.skin == Skin.GRAFITO) 1.5f else 2f).coerceAtLeast(1)
         frame.setStroke(w, frameColor(Sector.of(s.kind)))
         col.background = frame
         if (s.kind == Kind.BUS) col.bind(s.colorAddr) { v -> frame.setStroke(w, frameColor(BusColor.of(v.asI()))) }
     } else if (open) {
-        val bg = android.graphics.drawable.GradientDrawable()
-        bg.cornerRadius = dp(6).toFloat()
-        bg.setColor(openColor(0))
+        val bg = stripBg(stripEdge(s.kind), C.TEXT, 0.13f)
         col.background = bg
-        col.bind(s.colorAddr) { v -> bg.setColor(openColor(v.asI())) }
+        col.bind(s.colorAddr) { v ->
+            val i = v.asI().coerceIn(0, 15) % 8
+            stripTint(bg, if (i == 0) C.TEXT else SCRIBBLE_COLORS[i], if (i == 0) 0.13f else if (C.light) 0.30f else 0.24f)
+        }
     } else {
-        col.setBackgroundColor(C.STRIP)
+        col.background = stripBg(stripEdge(s.kind))
     }
     val k = Layout.compact
     // MÚSICO: sin solo (en la XR12 es uno para toda la consola), sin paneo de sala y sin envíos a otros monitores.
@@ -136,12 +137,6 @@ fun Context.stripView(s: Strip, target: SendTarget, framed: Boolean = false, ope
 
 /** Color del recuadro de la tira maestra: el del sector o bus, apenas apagado para que se note sin gritar. */
 private fun frameColor(c: Int): Int = (c and 0x00FFFFFF) or (0xA6 shl 24)
-
-/** Fondo de la tira del canal abierto: su color de la consola, suave (sin color: gris). La escala y los dB se siguen leyendo. */
-private fun openColor(idx: Int): Int {
-    val c = idx.coerceIn(0, 15) % 8
-    return if (c == 0) C.mix(C.STRIP, C.TEXT, 0.13f) else C.mix(C.STRIP, SCRIBBLE_COLORS[c], if (C.light) 0.30f else 0.24f)
-}
 
 /** Texto en una sola línea que se achica (hasta minSp) en vez de partirse cuando la tira es angosta. */
 fun android.widget.TextView.fitOneLine(minSp: Int) {
@@ -995,7 +990,7 @@ fun Context.stripSendsPanel(s: Strip, onStep: ((Int) -> Unit)? = null): View {
     for (t in list) {
         val addr = s.sendAddr(t) ?: continue
         val c = col()
-        c.background = rounded(C.STRIP, 10)
+        c.background = stripBg(if (C.skin == Skin.GRAFITO) 0 else C.LINE)
         c.setPadding(dp(3), dp(4), dp(3), dp(4))
         val color = if (t.fx > 0) Sector.FXSEND else C.SENDS
         val name = label(t.label, sz(13f, 11f), color)

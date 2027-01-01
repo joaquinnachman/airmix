@@ -29,13 +29,6 @@ Todo va en Android e iOS a la vez. Lo de "Próxima versión" se implementa en la
 
 ## Próxima versión
 
-- **Publicar la 0.7.0: juntar la rama `v070-skins` a `main`** (Joaquín, 01/01/2027: "Oka hace las 4 pero mejorá el aspecto y skins, que sean más distintas entre sí, fuerte"). Ya está programada y compilada en Android e iOS, con LEEME, FEATURES, novedades, traducciones y versión 0.7.0. Trae:
-  - 5 skins (GRAFITO, CLARO, VINTAGE, BRINDIS, NEÓN) en ⚙ AJUSTES → SKIN: cambian colores y formas. Paletas en `tools/skins/gen.py`.
-  - Cambios confirmados: si se pierde un fader, envío, paneo, MUTE, SOLO o 48V, se reenvía (con pruebas en StoreTest.kt).
-  - Al reconectar se vuelve a leer todo, no solo lo que está en pantalla. En Android, el socket se ata al wifi aunque aparezca después.
-  - EQ de fábrica para canales (COPIAR → "EQ de fábrica…").
-  - Arreglo: en iPhone la flechita ▼ tapaba FAVS (desde 0.6.6).
-  - Para probar en la XR12: MUTE y faders con el wifi flojo; cortar el wifi, mover otra capa desde X-Air Edit, volver y ver que se actualice; cada EQ de fábrica a oído; cada skin con las luces del show y al sol.
 - **Preparar la app para todos: lo que quedó de 0.6.6** (Joaquín, 27/12/2026). Todo en Android e iOS:
   - **Accesibilidad, lo que falta:** textos chicos más grandes donde entren (escalas, rótulos de CH, "Tocá afuera para cerrar"); zonas de toque de 44-48 dp en los botones chicos que todavía no llegan (S de cada tira, ✎ de TEMAS, flechas del detalle en celular, pestañas de celular). Nada de asignaciones en onDraw ni en los medidores.
   - **Íconos, lo que falta:** los ★ / 📋 / ✎ que quedan dentro de textos de menús y avisos (presets, pegar, editar tema).
@@ -67,6 +60,14 @@ Todo va en Android e iOS a la vez. Lo de "Próxima versión" se implementa en la
   - subir a mano ese canal al MAIN, y bajarlo y desenchufar al terminar;
   - en SALA, destildar ese canal de la lista de micrófonos (se tilda solo si tiene señal);
   - tablet en no molestar: cualquier sonido suyo sale por las cajas.
+
+## Para probar en la XR12 (0.7.0)
+- **Cambios confirmados:** con el wifi flojo (lejos o con la red cargada), mover faders y tocar MUTE / SOLO: un segundo después la app y X-Air Edit tienen que decir lo mismo. Mover el mismo fader desde las dos a la vez: no se tienen que pelear.
+- **Recarga después de un corte:** cortar el wifi, mover desde X-Air Edit algo de otra capa, volver a conectar y mirar esa capa: tiene que mostrar el valor nuevo.
+- **Android con los datos prendidos:** abrir la app sin wifi y después conectarse al de la consola: tiene que aparecer sola.
+- **Pares linkeados y cargar escena:** que no quede nada yendo y viniendo.
+- **EQ de fábrica** (detalle del canal → COPIAR → "EQ de fábrica…"): cargar cada uno a volumen bajo y escucharlo; anotar cuál ajustar.
+- **Skins:** los cinco con las luces del show; CLARO y VINTAGE al sol. En la Tab A8, que NEÓN y VINTAGE muevan los medidores igual de fluido que GRAFITO.
 
 ## Para probar en la XR12 (0.6.6)
 - **⚙ AJUSTES:** el engranaje arriba a la derecha (al lado del candado) abre el panel: IDIOMA, TEMA, RUTEO, VER TUTORIAL, VER NOVEDADES, BUSCAR ACTUALIZACIÓN y ACERCA DE. Tocar afuera lo cierra. Con el candado puesto no abre. En MÚSICO no aparece RUTEO. ESCENAS quedó solo con guardar, cargar y ABRIR .scn.
@@ -130,6 +131,15 @@ Todo va en Android e iOS a la vez. Lo de "Próxima versión" se implementa en la
 - **GR:** con un compresor trabajando, la barrita amarilla al lado del gráfico tiene que bajar; con el gate, la verde. Dirección usada: X Air `/meters/6` (39 valores: 16 gate, 16 comp, 6 bus, main).
 - **AUX OUT:** en CONFIG de BUS 1 y 2, que "SALE" y "DESDE" muestren lo mismo que X-Air Edit (Routing → Aux Out). Direcciones: `/routing/aux/01..02/src` y `/pos` (Parameters.txt fw 1.14).
 - **Presets:** guardar el EQ/comp de la voz como preset y cargarlo en otro canal; guardar una reverb ajustada y cargarla en otro FX.
+
+## Hecho en 0.7.0 (01/01/2027, "Compilá y publicá" de Joaquín)
+- **Cinco skins** (Skin / FaderArt / SkinPreview; ⚙ AJUSTES → SKIN): GRAFITO, CLARO, VINTAGE, BRINDIS, NEÓN. Cambian colores y formas: redondeo, botones, tiras, tapa y riel del fader, medidores en segmentos. Paletas generadas con `tools/skins/gen.py` para las dos apps. Tutorial y rack de EFECTOS quedan oscuros a propósito.
+- **Cambios confirmados** (Store.confirmTick): a los 0,6 s se le pregunta a la consola; si tiene el valor de antes o uno intermedio, se reenvía (hasta 3 veces); si tiene otro, lo movió alguien y manda la consola. Fader, envío, paneo, MUTE, SOLO y 48V. No corre mientras se carga una escena ni reenvía cambios viejos después de un corte. Pruebas en StoreTest.kt (corren en CI; si fallan, no se publica).
+- **Recarga completa al reconectar** (requeryObserved / requeryWanted), con reintentos.
+- **Android:** el socket se vuelve a atar al wifi si aparece o cambia después de abrir la app.
+- **EQ de fábrica** para canales (Presets.factory): 8, solo EQ y filtro de graves.
+- **Arreglo:** en iPhone la flechita ▼ del riel tapaba FAVS (desde 0.6.6).
+- Ideas tomadas de MX-MIX 3.0 (temas) y 3.1 (reenvío, recarga, wifi sin internet).
 
 ## Hecho en 0.6.6 (28/12/2026, compilación de los lunes)
 - **Flechitas ‹ › en el panel de ENVÍOS** (StripSends.neighbor en Panels.kt / Panels.swift): arriba a la derecha, zona de toque de 44 dp; pasan al canal anterior / siguiente sin cerrar ni mover el panel; un par linkeado cuenta como una sola tira; al cambiar se rearma el panel y se sueltan las suscripciones del anterior. El nombre largo se achica / corta antes de las flechas.

@@ -489,7 +489,7 @@ struct RoomView: View {
             }
             .padding(.horizontal, small ? 8 : 14)
             .padding(.vertical, small ? 6 : 10)
-            .background(RoundedRectangle(cornerRadius: 14).fill(C.surface))
+            .background(RoundedRectangle(cornerRadius: Skin.r(14)).fill(C.surface))
             .tourAnchor("room.right")
         }
         .padding(.horizontal, small ? 8 : 14)
@@ -533,7 +533,7 @@ struct RoomView: View {
         .overlay(alignment: .bottom) {
             if let m = cutMsg {
                 Text(m).font(bf(13)).foregroundColor(C.text).padding(10)
-                    .background(RoundedRectangle(cornerRadius: 10).fill(C.surface2))
+                    .background(RoundedRectangle(cornerRadius: Skin.r(10)).fill(C.surface2))
                     .padding(.bottom, 20)
                     .onAppear { DispatchQueue.main.asyncAfter(deadline: .now() + 3) { cutMsg = nil } }
             }
@@ -552,7 +552,7 @@ struct RoomView: View {
         }
         .padding(small ? 10 : 14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 14).fill(C.surface))
+        .background(RoundedRectangle(cornerRadius: Skin.r(14)).fill(C.surface))
     }
 }
 
@@ -710,7 +710,7 @@ private struct SavedRoomsView: View {
                         }
                         .padding(.horizontal, 12)
                         .frame(height: 56)
-                        .background(RoundedRectangle(cornerRadius: 10).fill(C.surface2))
+                        .background(RoundedRectangle(cornerRadius: Skin.r(10)).fill(C.surface2))
                     }
                 }
             }
