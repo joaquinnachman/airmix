@@ -29,11 +29,12 @@ Todo va en Android e iOS a la vez. Lo de "Próxima versión" se implementa en la
 
 ## Próxima versión
 
-- **Preparar la app para todos: lo que quedó de 0.6.6** (Joaquín, 27/12/2026). Todo en Android e iOS:
-  - **Accesibilidad, lo que falta:** textos chicos más grandes donde entren (escalas, rótulos de CH, "Tocá afuera para cerrar"); zonas de toque de 44-48 dp en los botones chicos que todavía no llegan (S de cada tira, ✎ de TEMAS, flechas del detalle en celular, pestañas de celular). Nada de asignaciones en onDraw ni en los medidores.
-  - **Íconos, lo que falta:** los ★ / 📋 / ✎ que quedan dentro de textos de menús y avisos (presets, pegar, editar tema).
-  - **Privacidad y Términos en AJUSTES: solo si Joaquín ya aprobó el texto** (documento "AirMix: privacidad y términos").
-  - Si algo no llega a quedar bien y revisado, se publica lo terminado y lo demás queda acá.
+- **Publicar la 0.7.1: juntar la rama `v071-sends` a `main`.** Ya está programada y compilada en Android e iOS, con LEEME, FEATURES, novedades, tutorial y traducciones. Trae:
+  - **SENDS arriba, en celular y en tablet** (Joaquín, 01/01/2027: "los sends dejalos donde estaban con el main out que era clarísimo"; "en el celular y en la tablet, no quiero que esté abajo"). En celular va en la barra de arriba, encima del MAIN LR, y el ⚙ bajó al lado de TAP; en tablet, en la fila de arriba de MEZCLA, encima del MAIN LR. El botón dice siempre qué mezcla mueven los faders. **No volver a moverlo abajo.**
+  - El menú es un panel grande con MAIN OUT, monitores / buses y efectos: entran todos en el celular, también los 16 buses de una X32.
+  - Accesibilidad e íconos que quedaban de 0.6.6: textos chicos más grandes, zonas de toque de unos 44 (S, pestañas, candado, flechas, copiar, botones de TEMAS) y menús sin emojis.
+  - Para probar: S en el celular (que no se toque sin querer al agarrar el fader o el paneo), pestañas y flechas; elegir MON 1 / MON 2 desde el botón y volver a MAIN OUT.
+- **Privacidad y Términos en AJUSTES: solo si Joaquín ya aprobó el texto** (documento "AirMix: privacidad y términos").
 
 ## Futuro
 - **Clave de firma fuera del repo público: antes de publicar en Play Store** o de repartir la app a mucha más gente (Joaquín, 21/12/2026).
