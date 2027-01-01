@@ -156,8 +156,9 @@ struct ContentView: View {
         }
         .sheet(isPresented: $editFavs) { FavoritesEditor(favs: $favs) }
         .sheet(isPresented: $settings.about) { AboutView() }
+        .background(Color.clear.sheet(isPresented: $settings.legal) { LegalView() })
         .alert(item: Binding(get: { updater.available.map { UpdateItem(r: $0) } }, set: { if $0 == nil { updater.available = nil } })) { it in
-            Alert(title: Text(L("Hay una versión nueva de AirMix (\(it.r.version))")),
+            Alert(title: Text(L("Hay una versión nueva de OnMix (\(it.r.version))")),
                   message: Text((it.r.notes.isEmpty ? "" : it.r.notes + "\n\n") + "En iPhone/iPad se baja desde la página del Release."),
                   primaryButton: .default(Text(L("VER"))) { UIApplication.shared.open(it.r.page) },
                   secondaryButton: .cancel(Text(L("Más tarde"))))
@@ -232,12 +233,12 @@ struct ContentView: View {
 
     private var topBar: some View {
         HStack(spacing: small ? 4 : 10) {
-            // Logo 8C (curva EQ + "airmix"), mismo vector que el ícono. Generado por tools/logo/gen.py.
+            // Logo D1 (perilla y faders + "mix"), mismo vector que el ícono. Generado por tools/logo/gen.py.
             Image(C.isLight ? "LogoLight" : "Logo")
                 .resizable()
                 .scaledToFit()
                 .frame(height: small ? 20 : 28)
-                .accessibilityLabel("AirMix")
+                .accessibilityLabel("OnMix")
             // Versión instalada (sale de CFBundleShortVersionString, así siempre coincide).
             Text(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "")
                 .font(bf(small ? 9 : 11)).foregroundColor(C.dim).padding(.top, small ? 6 : 8)
@@ -600,7 +601,7 @@ struct ContentView: View {
             core.startPage = 1
         case "escenas": tab = .scenes
         // 0.6.6: ⚙ AJUSTES abierto (SettingsPanel lo abre solo con este debugScreen).
-        case "ajustes": tab = .mix
+        case "ajustes", "legal": tab = .mix
         // 0.7.0: RUTEO (XR12 y XR18 de demo), demo de X32, capa DCA y CONFIG del MAIN.
         case "ruteo": tab = .scenes
         case "ruteo-xr18":
@@ -1174,7 +1175,7 @@ struct ScenesView: View {
                         .background(RoundedRectangle(cornerRadius: Skin.r(10)).fill(C.bg))
                     Pill(text: "LEER CONSOLA Y GUARDAR", active: true, size: 16) { scenes.save(name: name, notes: notes) }
                         .frame(height: 52)
-                    Text(L("Se guarda en el dispositivo, sin internet: app Archivos → En mi iPad/iPhone → AirMix → Escenas. EXPORTAR la copia a otra carpeta. Se abre en X-Air Edit / X32-Edit."))
+                    Text(L("Se guarda en el dispositivo, sin internet: app Archivos → En mi iPad/iPhone → OnMix → Escenas. EXPORTAR la copia a otra carpeta. Se abre en X-Air Edit / X32-Edit."))
                         .font(bf(12)).foregroundColor(C.dim)
                 }
                 .tourAnchor("scenes.save")
@@ -1273,6 +1274,50 @@ struct UpdateItem: Identifiable {
     var id: Int { r.build }
 }
 
+/// ⚙ AJUSTES → PRIVACIDAD Y TÉRMINOS (texto aprobado por Joaquín el 01/01/2027; tabla en Legal.swift = Legal.kt).
+struct LegalView: View {
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.openURL) private var openURL
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack {
+                Text(L("PRIVACIDAD Y TÉRMINOS")).font(bf(18)).foregroundColor(C.text).lineLimit(1).minimumScaleFactor(0.7)
+                Spacer()
+                Pill(text: "Cerrar", style: .outline, size: 15) { dismiss() }.frame(width: 110, height: 44)
+            }
+            .padding(.horizontal, 24).padding(.vertical, 10)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 8) {
+                    ForEach(0..<Legal.text.count, id: \.self) { i in row(Legal.text[i]) }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 24).padding(.bottom, 24)
+            }
+        }
+        .background(C.panel.ignoresSafeArea())
+        .preferredColorScheme(C.scheme)
+    }
+
+    @ViewBuilder
+    private func row(_ it: Legal.Item) -> some View {
+        switch it.kind {
+        case "H": Text(L(it.text)).font(.system(size: 22, weight: .bold)).foregroundColor(C.text).padding(.top, 14)
+        case "h": Text(L(it.text)).font(.system(size: 17, weight: .bold)).foregroundColor(C.text).padding(.top, 8)
+        case "b":
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Text("•")
+                Text(L(it.text)).fixedSize(horizontal: false, vertical: true)
+            }
+            .font(.system(size: 15)).foregroundColor(C.dim)
+        case "u":
+            Button { if let u = URL(string: it.text) { openURL(u) } } label: {
+                Text(it.text).font(.system(size: 14)).foregroundColor(C.accent).multilineTextAlignment(.leading).frame(minHeight: 44)
+            }
+        default: Text(L(it.text)).font(.system(size: 15)).foregroundColor(C.dim).fixedSize(horizontal: false, vertical: true)
+        }
+    }
+}
+
 /// ACERCA DE: autoría, contacto y créditos.
 struct AboutView: View {
     @Environment(\.dismiss) private var dismiss
@@ -1283,17 +1328,17 @@ struct AboutView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 Image(C.isLight ? "LogoLight" : "Logo").resizable().scaledToFit().frame(height: 34)
-                Text(L("AirMix \(ver)")).font(bf(18)).foregroundColor(C.text)
+                Text(L("OnMix \(ver)")).font(bf(18)).foregroundColor(C.text)
                 Text(L("Creada por Joaquín Nachman · 2026")).font(bf(16)).foregroundColor(C.text)
                 Button { openURL(URL(string: "https://instagram.com/joaquinnachman")!) } label: {
                     Text(L("Instagram: @joaquinnachman")).font(bf(15)).foregroundColor(C.accent)
                 }
-                Button { openURL(URL(string: "mailto:joaquinnachman@gmail.com?subject=AirMix%20\(ver)")!) } label: {
+                Button { openURL(URL(string: "mailto:joaquinnachman@gmail.com?subject=OnMix%20\(ver)")!) } label: {
                     Text(L("Errores y sugerencias: joaquinnachman@gmail.com")).font(bf(15)).foregroundColor(C.accent)
                 }
                 Text(L("App independiente, compatible con consolas Behringer X Air y X32. No está afiliada a Behringer ni a Music Tribe."))
                     .font(bf(13)).foregroundColor(C.dim)
-                Text(L("Tablas de efectos y formato de escenas basados en el trabajo de Patrick-Gilles Maillot. Tipografía del logo: Unbounded (SIL OFL)."))
+                Text(L("Tablas de efectos y formato de escenas basados en el trabajo de Patrick-Gilles Maillot. Tipografía del logo: Sora (SIL OFL)."))
                     .font(bf(13)).foregroundColor(C.dim)
                 // Tutorial, novedades y buscar actualización también están en ⚙ AJUSTES.
                 HStack(spacing: 12) {
@@ -1644,6 +1689,7 @@ final class SettingsPanel: ObservableObject {
     /// ⇄ RUTEO abierto (las capturas de CI lo abren con debugScreen "ruteo…").
     @Published var routing = UserDefaults.standard.string(forKey: "debugScreen")?.contains("ruteo") == true
     @Published var about = false
+    @Published var legal = UserDefaults.standard.string(forKey: "debugScreen") == "legal"
     /// Selector de skins abierto.
     @Published var skins = UserDefaults.standard.string(forKey: "debugScreen")?.hasSuffix("skins") == true
 }
@@ -1686,6 +1732,7 @@ struct SettingsOverlay: View {
         })
         l.append(Item(id: "news", icon: .star, text: "VER NOVEDADES") { close(); DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { Guide.shared.showNews() } })
         l.append(Item(id: "update", icon: nil, text: "BUSCAR ACTUALIZACIÓN") { updater.check(manual: true) { true } })
+        l.append(Item(id: "legal", icon: nil, text: "PRIVACIDAD Y TÉRMINOS") { close(); panel.legal = true })
         l.append(Item(id: "about", icon: nil, text: "ACERCA DE") { close(); panel.about = true })
         return l
     }

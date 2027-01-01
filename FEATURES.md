@@ -62,7 +62,7 @@
 | EFECTOS: cambiar tipo, todos los parámetros con unidades reales (tabla FX_TABLE idéntica), retorno, send master, mute | ✅ | ✅ |
 | MEDIDORES (todos) | ✅ | ✅ |
 | ESCENAS .scn: guardar (/node), cargar con verificación, lista local, exportar/importar | ✅ | ✅ |
-| ESCENAS: guardado local sin internet (Android: Descargas/AirMix; iOS: Archivos → AirMix → Escenas) | ✅ | ✅ |
+| ESCENAS: guardado local sin internet (Android: Descargas/OnMix; iOS: Archivos → OnMix → Escenas) | ✅ | ✅ |
 | Cronómetro de show persistente | ✅ | ✅ |
 | Notas con marcas de tiempo | ✅ | ✅ |
 | TEMAS: lista editable (orden, notas, tema que suena), carga desde .txt / .docx / .doc / .rtf | ✅ | ✅ |
@@ -75,10 +75,11 @@
 | MUTE del MAIN LR manteniendo 2 s (desmutear: un toque) | ✅ | ✅ |
 | LINK STEREO de canales (/config/chlink/N-M), par en una sola tira, capas dinámicas | ✅ | ✅ |
 | ACERCA DE (⚙ AJUSTES) | ✅ | ✅ |
+| PRIVACIDAD Y TÉRMINOS (⚙ AJUSTES), en los cinco idiomas; textos en tools/legal/textos.tsv — Legal.kt / Legal.swift | ✅ | ✅ |
 | Capturas automáticas en CI (Robolectric / simulador) adjuntas al Release | ✅ | ✅ |
 | Acentos de color por sector (Sector en Ui.kt / Theme.swift) | ✅ | ✅ |
 | Cargar escena: links (chlink/buslink) y 48V según la escena, lo que falta en OFF; aviso de 48V | ✅ | ✅ |
-| Copia de escenas importadas a Descargas/AirMix + RECUPERAR ESCENAS | ✅ | — (iOS: Archivos → AirMix ya sobrevive a los updates) |
+| Copia de escenas importadas a Descargas/OnMix + RECUPERAR ESCENAS | ✅ | — (iOS: Archivos → OnMix ya sobrevive a los updates) |
 | Reloj SHOW gigante (mantener apretado) | ✅ | ✅ |
 | Franja roja + vibración al perder la consola | ✅ | ✅ (vibra solo en iPhone) |
 | Candado de pantalla (mantener apretado) | ✅ | ✅ |

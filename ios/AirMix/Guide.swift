@@ -15,8 +15,9 @@ final class Guide: ObservableObject {
     struct News { let art: String; let title: String; let text: String }
 
     /// Versión de las novedades de abajo (= CFBundleShortVersionString). Se completa en cada update junto con LEEME.md.
-    static let newsVersion = "0.7.1"
+    static let newsVersion = "0.8.0"
     static let news: [News] = [
+        News(art: "nombre", title: "AIRMIX AHORA ES ONMIX", text: "Cambian el nombre, el ícono y el logo. Tus escenas, presets, notas y ajustes siguen igual."),
         News(art: "herramientas", title: "SENDS, ARRIBA Y CLARO", text: "El botón SENDS dice qué mezcla mueven los faders (MAIN OUT, un monitor o un efecto). En el celular volvió arriba a la derecha, sobre el MAIN."),
         News(art: "musico", title: "TODOS LOS MONITORES A LA VISTA", text: "Al tocar SENDS se abre un panel grande con MAIN OUT, los monitores y los efectos. Entran todos, también en el celular."),
         News(art: "derecha", title: "⚙ EN EL CELULAR, ABAJO", text: "En el celular, AJUSTES está abajo a la izquierda, al lado de TAP. Además, los botones chicos responden mejor y los textos son más grandes."),
@@ -513,8 +514,8 @@ struct GuideOverlay: View {
 
     private var welcome: some View {
         VStack(spacing: small ? 6 : 12) {
-            GuideLogo().frame(width: small ? 64 : 96, height: small ? 32 : 50)
-            Text(L("BIENVENIDO A AIRMIX")).font(bf(small ? 26 : 40)).kerning(2).foregroundColor(GC.text).lineLimit(1).minimumScaleFactor(0.7)
+            Image("LogoMark").resizable().scaledToFit().accessibilityHidden(true).frame(width: small ? 64 : 96, height: small ? 32 : 50)
+            Text(L("BIENVENIDO A ONMIX")).font(bf(small ? 26 : 40)).kerning(2).foregroundColor(GC.text).lineLimit(1).minimumScaleFactor(0.7)
             Text(L("Te mostramos en un minuto todo lo que hay en pantalla.\nLo podés saltear y volver a verlo cuando quieras desde ⚙ AJUSTES → VER TUTORIAL."))
                 .font(.system(size: small ? 12 : 16, weight: .medium)).foregroundColor(GC.body).multilineTextAlignment(.center)
                 .lineSpacing(small ? 2 : 4).fixedSize(horizontal: false, vertical: true)
@@ -574,7 +575,7 @@ struct GuideOverlay: View {
                     Text(L("NOVEDADES")).font(bf(small ? 13 : 16)).kerning(2).foregroundColor(GC.cyanInk)
                         .padding(.horizontal, 12).padding(.vertical, 4)
                         .background(RoundedRectangle(cornerRadius: 8).fill(GC.cyan))
-                    Text(L("AIRMIX \(Guide.newsVersion)")).font(bf(small ? 14 : 18)).kerning(1).foregroundColor(GC.muted)
+                    Text(L("ONMIX \(Guide.newsVersion)")).font(bf(small ? 14 : 18)).kerning(1).foregroundColor(GC.muted)
                     Spacer()
                     Text(L("\(g.newsIdx + 1) DE \(n)")).font(bf(small ? 12 : 15)).kerning(1.5).foregroundColor(GC.muted)
                 }
@@ -595,22 +596,6 @@ struct GuideOverlay: View {
             .padding(.horizontal, small ? 18 : 30).padding(.top, small ? 14 : 26).padding(.bottom, small ? 10 : 20)
             .background(RoundedRectangle(cornerRadius: 22).fill(GC.card))
             .overlay(RoundedRectangle(cornerRadius: 22).stroke(GC.cyan, lineWidth: 2))
-        }
-    }
-}
-
-/// Curva del logo para la bienvenida (mismo trazo que el diseño).
-struct GuideLogo: View {
-    var body: some View {
-        Canvas { ctx, size in
-            let s = min(size.width / 46, size.height / 24)
-            let ox = (size.width - 46 * s) / 2, oy = (size.height - 24 * s) / 2
-            func pt(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: ox + x * s, y: oy + y * s) }
-            var p = Path()
-            p.move(to: pt(2, 20)); p.addLine(to: pt(12, 4)); p.addLine(to: pt(23, 17)); p.addLine(to: pt(32, 11)); p.addLine(to: pt(44, 20))
-            ctx.stroke(p, with: .color(GC.coral), style: StrokeStyle(lineWidth: 3 * s, lineCap: .round, lineJoin: .round))
-            ctx.fill(Path(ellipseIn: CGRect(x: ox + 9 * s, y: oy + 1 * s, width: 6 * s, height: 6 * s)), with: .color(.white))
-            ctx.fill(Path(ellipseIn: CGRect(x: ox + 41.5 * s, y: oy + 17.5 * s, width: 5 * s, height: 5 * s)), with: .color(.white))
         }
     }
 }

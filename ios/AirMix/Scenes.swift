@@ -149,7 +149,7 @@ final class Scenes: ObservableObject {
             collecting = false
             busy = false
             let ver = Core.shared.console.isX32 ? "#4.0#" : "#2.1#"
-            var text = "\(ver) \"\(Scenes.clean(name))\" \"\(Scenes.clean(notes))\" %000000000 1 AirMix\n"
+            var text = "\(ver) \"\(Scenes.clean(name))\" \"\(Scenes.clean(notes))\" %000000000 1 OnMix\n"
             var count = 0
             for p in nodes {
                 guard let l = saveReplies[p] else { continue }
@@ -161,7 +161,7 @@ final class Scenes: ObservableObject {
             try? text.data(using: .isoLatin1, allowLossyConversion: true)?.write(to: file)
             libraryVersion += 1
             // Queda guardada local, sin internet (el dispositivo suele estar en el WiFi de la consola).
-            status = "✓ Escena leída (\(count) bloques) y guardada en el dispositivo: Archivos → En mi iPad/iPhone → AirMix → Escenas → \"\(file.lastPathComponent)\"."
+            status = "✓ Escena leída (\(count) bloques) y guardada en el dispositivo: Archivos → En mi iPad/iPhone → OnMix → Escenas → \"\(file.lastPathComponent)\"."
         }
         step()
     }

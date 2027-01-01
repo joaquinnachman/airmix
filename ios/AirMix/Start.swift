@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Pantallas de inicio (diseño aprobado por Joaquín el 26/11/2026). Igual que StartScreen.kt (Android):
 ///  1) CONEXIÓN: radar buscando consolas, las encontradas en una lista, conectar a mano por IP y DEMO.
-///  2) ¿CÓMO VAS A USAR AIRMIX HOY?: CONTROL TOTAL o MÚSICO (con la lista de monitores de la consola conectada).
+///  2) ¿CÓMO VAS A USAR ONMIX HOY?: CONTROL TOTAL o MÚSICO (con la lista de monitores de la consola conectada).
 struct StartView: View {
     /// Lo que trae CONTROL TOTAL (tarjeta de elegir modo). Igual que StartScreen.FULL_FEATURES en Android.
     static let fullFeatures = ["MEZCLA, EFECTOS y MEDIDORES", "SALA: dónde puede acoplar", "Envíos a los monitores", "ESCENAS de X-Air Edit y X32-Edit"]
@@ -24,7 +24,7 @@ struct StartView: View {
 
     private func topBar<R: View>(@ViewBuilder right: () -> R) -> some View {
         HStack(spacing: 8) {
-            Image(C.isLight ? "LogoLight" : "Logo").resizable().scaledToFit().frame(height: small ? 22 : 32).accessibilityLabel("AirMix")
+            Image(C.isLight ? "LogoLight" : "Logo").resizable().scaledToFit().frame(height: small ? 22 : 32).accessibilityLabel("OnMix")
             Text(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "")
                 .font(bf(small ? 10 : 13)).foregroundColor(C.dim).padding(.top, small ? 6 : 10)
             Spacer()
@@ -179,7 +179,7 @@ struct StartView: View {
                 }
                 .frame(width: small ? 130 : 190, height: small ? 30 : 44)
             }
-            Text(L("¿CÓMO VAS A USAR AIRMIX HOY?")).font(bf(small ? 18 : 32)).foregroundColor(C.text)
+            Text(L("¿CÓMO VAS A USAR ONMIX HOY?")).font(bf(small ? 18 : 32)).foregroundColor(C.text)
             HStack(spacing: small ? 12 : 24) {
                 // CONTROL TOTAL
                 VStack(spacing: small ? 2 : 8) {

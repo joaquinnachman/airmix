@@ -47,7 +47,7 @@ object Skin {
 }
 
 /**
- * Paleta AirMix según el SKIN (por defecto, grafito azulado + coral). Mismos valores que C en Theme.swift. Sin asignaciones: son enteros fijos.
+ * Paleta OnMix según el SKIN (por defecto, grafito azulado + coral). Mismos valores que C en Theme.swift. Sin asignaciones: son enteros fijos.
  */
 object C {
     /** SKIN elegido (⚙ AJUSTES → SKIN): índice de Skin.NAMES. Queda guardado y se rearma la pantalla sin cortar la conexión. */

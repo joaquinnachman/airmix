@@ -82,7 +82,7 @@ object Updater {
         c.connectTimeout = 5000
         c.readTimeout = 8000
         c.setRequestProperty("Accept", "application/vnd.github+json")
-        c.setRequestProperty("User-Agent", "AirMix")
+        c.setRequestProperty("User-Agent", "OnMix")
         try {
             if (c.responseCode != 200) return null
             val j = org.json.JSONObject(c.inputStream.bufferedReader().readText())
@@ -91,7 +91,9 @@ object Updater {
             val assets = j.optJSONArray("assets")
             if (assets != null) for (i in 0 until assets.length()) {
                 val a = assets.getJSONObject(i)
-                if (a.optString("name") == "AirMix.apk") apk = a.optString("browser_download_url")
+                // OnMix.apk; AirMix.apk es el mismo archivo con el nombre de antes (para quien actualiza desde la 0.7.x).
+                val an = a.optString("name")
+                if (an == "OnMix.apk" || (an == "AirMix.apk" && apk == null)) apk = a.optString("browser_download_url")
             }
             if (apk != null && !apk.startsWith(ALLOWED)) apk = null
             return Release(build, j.optString("name"), j.optString("body"), apk, j.optString("html_url"))
@@ -101,10 +103,10 @@ object Updater {
     }
 
     private fun offer(act: Activity, r: Release) {
-        val ver = Regex("""AirMix\s+([0-9.]+)""").find(r.title)?.groupValues?.get(1) ?: "build ${r.build}"
+        val ver = Regex("""(?:On|Air)Mix\s+([0-9.]+)""").find(r.title)?.groupValues?.get(1) ?: "build ${r.build}"
         val notes = r.notes.lines().firstOrNull { it.isNotBlank() }?.take(300).orEmpty()
         AlertDialog.Builder(act, C.DIALOG)
-            .setTitle(T("Hay una versión nueva de AirMix ($ver)"))
+            .setTitle(T("Hay una versión nueva de OnMix ($ver)"))
             .setMessage((if (notes.isNotEmpty()) T("$notes\n\n") else "") + T("Se baja de GitHub y se instala encima: no se pierde nada."))
             .setPositiveButton(T("ACTUALIZAR")) { _, _ -> if (r.apkUrl != null) download(act, r) else openPage(act, r.page) }
             .setNegativeButton(T("Más tarde"), null)
@@ -115,11 +117,11 @@ object Updater {
         try { act.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) } catch (_: Exception) {}
     }
 
-    fun apkFile(ctx: Context): File = File(File(ctx.cacheDir, "updates").also { it.mkdirs() }, "AirMix.apk")
+    fun apkFile(ctx: Context): File = File(File(ctx.cacheDir, "updates").also { it.mkdirs() }, "OnMix.apk")
 
     private fun download(act: Activity, r: Release) {
         val dlg = AlertDialog.Builder(act, C.DIALOG)
-            .setTitle(T("Bajando AirMix…"))
+            .setTitle(T("Bajando OnMix…"))
             .setMessage("0 %")
             .setCancelable(false)
             .show()
@@ -129,7 +131,7 @@ object Updater {
             try {
                 var url = URL(r.apkUrl)
                 var c = url.openConnection() as HttpURLConnection
-                c.setRequestProperty("User-Agent", "AirMix")
+                c.setRequestProperty("User-Agent", "OnMix")
                 c.connectTimeout = 8000
                 c.readTimeout = 15000
                 c.instanceFollowRedirects = true
@@ -168,14 +170,14 @@ object Updater {
     private fun install(act: Activity) {
         if (Build.VERSION.SDK_INT >= 26 && !act.packageManager.canRequestPackageInstalls()) {
             // Primera vez: Android pide permitir "instalar apps de esta fuente".
-            Toast.makeText(act, T("Habilitá \"Permitir de esta fuente\" para AirMix y tocá ACTUALIZAR de nuevo."), Toast.LENGTH_LONG).show()
+            Toast.makeText(act, T("Habilitá \"Permitir de esta fuente\" para OnMix y tocá ACTUALIZAR de nuevo."), Toast.LENGTH_LONG).show()
             offered = -1
             try {
                 act.startActivity(Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + act.packageName)))
             } catch (_: Exception) {}
             return
         }
-        val uri = Uri.parse("content://${act.packageName}.updates/AirMix.apk")
+        val uri = Uri.parse("content://${act.packageName}.updates/OnMix.apk")
         val i = Intent(Intent.ACTION_VIEW)
             .setDataAndType(uri, "application/vnd.android.package-archive")
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -193,7 +195,7 @@ class UpdateProvider : ContentProvider() {
 
     override fun openFile(uri: Uri, mode: String): ParcelFileDescriptor? {
         val f = file() ?: return null
-        if (uri.lastPathSegment != "AirMix.apk" || !f.exists()) return null
+        if (uri.lastPathSegment != "OnMix.apk" || !f.exists()) return null
         return ParcelFileDescriptor.open(f, ParcelFileDescriptor.MODE_READ_ONLY)
     }
 
@@ -201,7 +203,7 @@ class UpdateProvider : ContentProvider() {
 
     override fun query(uri: Uri, projection: Array<out String>?, selection: String?, selectionArgs: Array<out String>?, sortOrder: String?): Cursor {
         val c = MatrixCursor(arrayOf(OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE))
-        c.addRow(arrayOf<Any>("AirMix.apk", file()?.length() ?: 0L))
+        c.addRow(arrayOf<Any>("OnMix.apk", file()?.length() ?: 0L))
         return c
     }
 

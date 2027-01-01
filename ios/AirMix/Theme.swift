@@ -374,7 +374,7 @@ final class Theme: ObservableObject {
     }
 }
 
-/// Paleta AirMix según el tema (mismos valores que C en Ui.kt).
+/// Paleta OnMix según el tema (mismos valores que C en Ui.kt).
 enum C {
     static var p = Palette.graphite
     private(set) static var skin = 0

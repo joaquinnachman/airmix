@@ -1,116 +1,86 @@
-import sys, os
+"""Logo OnMix (D1): la o es una perilla y las patas de la n son dos faders. Ver LEEME.md.
+Uso: python3 gen.py sora-latin-800-normal.woff2 salida/"""
+import sys
 from fontTools.ttLib import TTFont
-from fontTools.varLib.instancer import instantiateVariableFont
 from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.pens.transformPen import TransformPen
 from fontTools.pens.boundsPen import BoundsPen
 
 FONT, OUT = sys.argv[1], sys.argv[2]
-f = instantiateVariableFont(TTFont(FONT), {"wght": 500})
-gs = f.getGlyphSet(); cmap = f.getBestCmap(); upm = f["head"].unitsPerEm
+ORANGE, DARK, WHITE, CAP = "#FF7A45", "#12161B", "#E8EDF2", "#FFFFFF"
+f = TTFont(FONT); gs = f.getGlyphSet(); cmap = f.getBestCmap(); upm = f["head"].unitsPerEm
+n2 = lambda v: ("%.2f" % v).rstrip("0").rstrip(".")
 
-def text_path(s, size, x, baseline, tracking=0.0):
-    """Return SVG path d for string s, left at x, baseline y (y down)."""
-    sc = size / upm
-    pen = SVGPathPen(gs, ntos=lambda v: ("%.2f" % v).rstrip("0").rstrip("."))
-    bp = BoundsPen(gs)
-    cx = 0
-    for ch in s:
-        g = cmap[ord(ch)]
-        t = (sc, 0, 0, -sc, x + cx * sc, baseline)
-        gs[g].draw(TransformPen(pen, t)); gs[g].draw(TransformPen(bp, t))
-        cx += gs[g].width + tracking * upm
-    return pen.getCommands(), bp.bounds
+def word(s, size, x, tracking=0.0):
+    """Texto a trazos: borde izquierdo en x, línea de base en y=0."""
+    def run(x0):
+        sc = size / upm; p = SVGPathPen(gs, ntos=n2); b = BoundsPen(gs); cx = 0
+        for ch in s:
+            g = cmap[ord(ch)]; t = (sc, 0, 0, -sc, x0 + cx * sc, 0)
+            gs[g].draw(TransformPen(p, t)); gs[g].draw(TransformPen(b, t)); cx += gs[g].width + tracking * upm
+        return p.getCommands(), b.bounds
+    return run(x - run(0)[1][0])
 
-# icon: 240 space; wordmark size 30 (0.4.6: bien grande), centrado, baseline 208; el dibujo sube 18.
-WS, WB, ART_DY = 30, 208, -18
-d0, b0 = text_path("airmix", WS, 0, WB, tracking=1.5/13)
-w = b0[2] - b0[0]
-# Zona segura del ícono adaptativo de Android: círculo de radio 110 (escala 240) alrededor del centro.
-import math
-for (x, y) in [(120 - w/2, b0[1]), (120 + w/2, b0[1]), (120 - w/2, b0[3]), (120 + w/2, b0[3])]:
-    assert math.hypot(x - 120, y - 120) < 110, ("wordmark fuera de la zona segura", w, b0)
-print("wordmark", round(w, 1), "x", round(b0[3] - b0[1], 1))
-word_icon, _ = text_path("airmix", WS, 120 - w/2 - b0[0], WB, tracking=1.5/13)
+def circle(cx, cy, r): return f"M{n2(cx-r)} {n2(cy)} a{r} {r} 0 1 0 {2*r} 0 a{r} {r} 0 1 0 {-2*r} 0 Z"
+def rect(cx, cy, w, h, r):
+    x, y = cx - w / 2, cy - h / 2
+    return (f"M{n2(x+r)} {n2(y)} h{n2(w-2*r)} a{r} {r} 0 0 1 {r} {r} v{n2(h-2*r)} a{r} {r} 0 0 1 {-r} {r} "
+            f"h{n2(2*r-w)} a{r} {r} 0 0 1 {-r} {-r} v{n2(2*r-h)} a{r} {r} 0 0 1 {r} {-r} Z")
+N = ("M132 -6 V-54 a63 63 0 0 1 126 0 V-6 a6 6 0 0 1 -6 6 H222 a6 6 0 0 1 -6 -6 V-54 a21 21 0 0 0 -42 0 "
+     "V-6 a6 6 0 0 1 -6 6 H138 a6 6 0 0 1 -6 -6 Z")
+LEGS = ((153, -34), (237, -58))
 
-CURVE = "M36 116 C 64 116, 72 66, 100 66 C 128 66, 132 146, 156 146 C 176 146, 184 116, 204 116"
-ORANGE, DARK, WHITE, LINE, DIM = "#FF7A45", "#12161B", "#E8EDF2", "#2E3743", "#B9C2CC"
+# Primitivas: ("f", color, path) relleno, ("s", color, ancho, path) trazo. Caja de "on": x 0..258, y -117..0.
+def on(caplines=True):
+    p = [("f", ORANGE, circle(59, -58, 59)), ("s", DARK, 17, "M59 -58 L86 -85"), ("f", ORANGE, N)]
+    for x, y in LEGS:
+        p += [("s", DARK, 9, f"M{x} -16 V-72"), ("f", CAP, rect(x, y, 34, 22, 6))]
+        if caplines: p.append(("s", DARK, 5, f"M{x-9} {y} H{x+9}"))
+    return p
 
-def art(tx="", word=True):
-    s = f'<g{tx}><g transform="translate(0,{ART_DY})">'
-    s += f'<path d="{CURVE} Z" fill="{ORANGE}" fill-opacity="0.28"/>'
-    s += f'<path d="M40 116 L200 116" stroke="{LINE}" stroke-width="3"/>'
-    s += f'<path d="{CURVE}" fill="none" stroke="{ORANGE}" stroke-width="7" stroke-linecap="round"/>'
-    s += f'<circle cx="100" cy="66" r="11" fill="{WHITE}"/><circle cx="156" cy="146" r="11" fill="{WHITE}"/></g>'
-    if word: s += f'<path d="{word_icon}" fill="{DIM}"/>'
-    return s + '</g>'
+# Un solo color (íconos temáticos de Android): los controles van calados.
+MONO = [("f", "#000000", circle(59, -58, 59) + " M53 -64 L80 -91 a8.5 8.5 0 0 1 12 12 L65 -52 a8.5 8.5 0 0 1 -12 -12 Z"),
+        ("f", "#000000", N + " " + " ".join(rect(x, y, 30, 18, 5) for x, y in LEGS))]
 
-# iOS 1024 opaque square (iOS rounds corners itself)
-open(f"{OUT}/icon-1024.svg","w").write(
-  f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="1024" height="1024"><rect width="240" height="240" fill="{DARK}"/>{art()}</svg>')
-
-# preview with rounded tile (for the user)
-open(f"{OUT}/icon-preview.svg","w").write(
-  f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="512" height="512"><rect width="240" height="240" rx="54" fill="{DARK}"/>{art()}</svg>')
-
-# Android adaptive foreground: 240-space mapped to the 72dp visible area of a 108dp canvas
-def circle_path(cx, cy, r):
-    return f"M{cx-r},{cy} a{r},{r} 0 1,0 {2*r},0 a{r},{r} 0 1,0 {-2*r},0 Z"
-def avd_paths(word=True, mono=False):
-    o = ORANGE if not mono else "#000000"
-    w_ = WHITE if not mono else "#000000"
-    p = [f'<group android:translateY="{ART_DY}">']
-    p.append(f'<path android:fillColor="{o}" android:fillAlpha="{0.28 if not mono else 0.4}" android:pathData="{CURVE} Z"/>')
-    if not mono: p.append(f'<path android:strokeColor="{LINE}" android:strokeWidth="3" android:pathData="M40,116 L200,116"/>')
-    p.append(f'<path android:strokeColor="{o}" android:strokeWidth="7" android:strokeLineCap="round" android:pathData="{CURVE}"/>')
-    p.append(f'<path android:fillColor="{w_}" android:pathData="{circle_path(100,66,11)} {circle_path(156,146,11)}"/>')
-    p.append('</group>')
-    if word and not mono: p.append(f'<path android:fillColor="{DIM}" android:pathData="{word_icon}"/>')
-    return "\n        ".join(p)
-
-def fg(mono=False):
+def svg(p):
+    return "".join(f'<path d="{q[2]}" fill="{q[1]}"/>' if q[0] == "f" else
+                   f'<path d="{q[3]}" fill="none" stroke="{q[1]}" stroke-width="{q[2]}" stroke-linecap="round"/>' for q in p)
+def avd(p, even=False):
+    e = ' android:fillType="evenOdd"' if even else ""
+    return "\n        ".join(f'<path android:fillColor="{q[1]}"{e} android:pathData="{q[2]}"/>' if q[0] == "f" else
+        f'<path android:strokeColor="{q[1]}" android:strokeWidth="{q[2]}" android:strokeLineCap="round" android:pathData="{q[3]}"/>' for q in p)
+def write(name, s): open(f"{OUT}/{name}", "w").write(s)
+def vector(w, h, vw, vh, tx, ty, sc, body, what):
     return f'''<?xml version="1.0" encoding="utf-8"?>
-<!-- Generado por tools/logo/gen.py: logo 8C (curva EQ con banda llena). -->
+<!-- Generado por tools/logo/gen.py: {what}. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="108dp" android:height="108dp"
-    android:viewportWidth="108" android:viewportHeight="108">
-    <group android:translateX="18" android:translateY="18" android:scaleX="0.3" android:scaleY="0.3">
-        {avd_paths(word=not mono, mono=mono)}
+    android:width="{n2(w)}dp" android:height="{n2(h)}dp"
+    android:viewportWidth="{n2(vw)}" android:viewportHeight="{n2(vh)}">
+    <group android:translateX="{n2(tx)}" android:translateY="{n2(ty)}" android:scaleX="{sc}" android:scaleY="{sc}">
+        {body}
     </group>
 </vector>
 '''
-open(f"{OUT}/ic_launcher_foreground.xml","w").write(fg())
-open(f"{OUT}/ic_launcher_monochrome.xml","w").write(fg(mono=True))
 
-# In-app lockup: mark (no baseline, no word) + "airmix" wordmark
-# mark bounds in 240-space: x 29..211? curve ends round-capped at 36-3.5 .. 204+3.5; y 55..157
-mx0, my0, mx1, my1 = 32.5, 55, 207.5, 157
-size = 58
-_, bb = text_path("airmix", size, 0, 0, tracking=0.04)
-tw, th = bb[2]-bb[0], bb[3]-bb[1]
-gap = 26
-tx = mx1 + gap - bb[0]
-base = (my0+my1)/2 - (bb[1]+bb[3])/2
-word_lock, wb = text_path("airmix", size, tx, base, tracking=0.04)
-vx0, vy0, vx1, vy1 = mx0, my0, wb[2], my1
-VW, VH = vx1-vx0, vy1-vy0
-mark = (f'<path d="{CURVE} Z" fill="{ORANGE}" fill-opacity="0.28"/>'
-        f'<path d="{CURVE}" fill="none" stroke="{ORANGE}" stroke-width="7" stroke-linecap="round"/>'
-        f'<circle cx="100" cy="66" r="11" fill="{WHITE}"/><circle cx="156" cy="146" r="11" fill="{WHITE}"/>')
-open(f"{OUT}/logo.svg","w").write(
-  f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{vx0:.2f} {vy0:.2f} {VW:.2f} {VH:.2f}" width="{VW:.0f}" height="{VH:.0f}">{mark}<path d="{word_lock}" fill="{WHITE}"/></svg>')
-H = 26.0; W = H * VW / VH
-open(f"{OUT}/logo_lockup.xml","w").write(f'''<?xml version="1.0" encoding="utf-8"?>
-<!-- Generado por tools/logo/gen.py: logo de la barra superior (marca + "airmix"). -->
-<vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="{W:.1f}dp" android:height="{H:.0f}dp"
-    android:viewportWidth="{VW:.2f}" android:viewportHeight="{VH:.2f}">
-    <group android:translateX="{-vx0:.2f}" android:translateY="{-vy0:.2f}">
-        <path android:fillColor="{ORANGE}" android:fillAlpha="0.28" android:pathData="{CURVE} Z"/>
-        <path android:strokeColor="{ORANGE}" android:strokeWidth="7" android:strokeLineCap="round" android:pathData="{CURVE}"/>
-        <path android:fillColor="{WHITE}" android:pathData="{circle_path(100,66,11)} {circle_path(156,146,11)}"/>
-        <path android:fillColor="{WHITE}" android:pathData="{word_lock}"/>
-    </group>
-</vector>
-''')
-print("lockup", VW, VH, W)
+# Ícono de iOS (1024, cuadrado opaco: iOS redondea solo) y vista previa.
+z = 196 / 258
+art = f'<g transform="translate({n2(120-129*z)},{n2(120+58.5*z)}) scale({z:.4f})">{svg(on())}</g>'
+for name, rx in (("icon-1024.svg", 0), ("icon-preview.svg", 54)):
+    write(name, f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240"><rect width="240" height="240" rx="{rx}" fill="{DARK}"/>{art}</svg>')
+# Ícono adaptativo de Android: dentro del círculo seguro de 66 dp.
+a = 0.228
+assert (129**2 + 58.5**2) ** .5 * a < 33
+for name, p, e in (("ic_launcher_foreground.xml", on(), False), ("ic_launcher_monochrome.xml", MONO, True)):
+    write(name, vector(108, 108, 108, 108, 54 - 129 * a, 54 + 58.5 * a, a, avd(p, e), "ícono OnMix"))
+# Marca "on" sola (bienvenida del tutorial).
+write("logo_mark.xml", vector(96, 43.5, 258, 117, 0, 117, 1, avd(on()), 'marca "on"'))
+write("mark.svg", f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -117 258 117" width="258" height="117">{svg(on())}</svg>')
+# Logo de la barra: "on" + "mix". Sin la rayita de las tapas, que a ese tamaño ensucia.
+xb = word("x", 100, 0)[1]; size = 11400 / (xb[3] - xb[1])
+mix, mb = word("mix", size, 272, -.01)
+top, W = -mb[1] + 1, mb[2] + 1
+for suf, ink in (("", WHITE), ("_light", DARK)):
+    p = on(False) + [("f", ink, mix)]
+    write(f"logo_lockup{suf}.xml", vector(26 * W / top, 26, W, top, 0, top, 1, avd(p), 'logo de la barra ("onmix")'))
+    write(f"logo{suf}.svg", f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 {n2(-top)} {n2(W)} {n2(top)}" width="{n2(W)}" height="{n2(top)}">{svg(p)}</svg>')
+print("lockup", round(W), "x", round(top))

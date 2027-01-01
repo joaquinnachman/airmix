@@ -398,11 +398,11 @@ class MainActivity : Activity() {
         val k = Layout.compact
         top.setBackgroundColor(C.TOP)
         top.setPadding(dp(sz(16, 10)), 0, dp(sz(12, 8)), 0)
-        // Logo 8C (curva EQ + "airmix"), mismo vector que el ícono. Generado por tools/logo/gen.py.
+        // Logo D1 (perilla y faders + "mix"), mismo vector que el ícono. Generado por tools/logo/gen.py.
         val logo = ImageView(this)
         logo.setImageResource(if (C.light) R.drawable.logo_lockup_light else R.drawable.logo_lockup)
         logo.scaleType = ImageView.ScaleType.FIT_START
-        logo.contentDescription = T("AirMix")
+        logo.contentDescription = T("OnMix")
         top.addView(logo, lp(dp(sz(118, 88)), dp(sz(28, 21))))
         // Versión instalada (sale del versionName, así siempre coincide).
         val ver = try { packageManager.getPackageInfo(packageName, 0).versionName ?: "" } catch (_: Exception) { "" }
@@ -826,6 +826,14 @@ class MainActivity : Activity() {
                 detail = null
                 render()
                 showSettings()
+            }
+            // 0.8.0: PRIVACIDAD Y TÉRMINOS.
+            "legal" -> {
+                start.hide()
+                bigTimer.visibility = View.GONE
+                guide.cancel()
+                hideSends()
+                showLegal()
             }
             "escenas" -> {
                 start.hide()
@@ -2253,7 +2261,7 @@ class MainActivity : Activity() {
         save.setOnClickListener { Scenes.save(name.text.toString(), notes.text.toString()) }
         saveCard.addView(save, lp(MATCH, dp(54)).m(t = dp(12)))
         saveCard.addView(
-            label("Se guarda en la tablet, sin internet: en la app y en Descargas/AirMix (se ve en Mis archivos). Se abre en X-Air Edit / X32-Edit.", 13f, C.TEXT_DIM, Gravity.START).also { it.maxLines = 3 },
+            label("Se guarda en la tablet, sin internet: en la app y en Descargas/OnMix (se ve en Mis archivos). Se abre en X-Air Edit / X32-Edit.", 13f, C.TEXT_DIM, Gravity.START).also { it.maxLines = 3 },
             lp(MATCH, WRAP).m(t = dp(10))
         )
         saveCard.tag = "tour:scenes.save"
@@ -2284,14 +2292,14 @@ class MainActivity : Activity() {
         val files = scenesDir().listFiles()?.filter { it.name.endsWith(".scn") }?.sortedByDescending { it.lastModified() } ?: emptyList()
         if (files.isEmpty()) {
             list.addView(label("Todavía no hay escenas guardadas.", 15f, C.TEXT_DIM, Gravity.START), lp(MATCH, dp(40)))
-            // Si se reinstaló la app, las copias siguen en Descargas/AirMix: se recuperan de una.
-            val rec = Btn(this, "RECUPERAR ESCENAS DE DESCARGAS/AIRMIX", BtnStyle.LIGHT, 14f)
+            // Si se reinstaló la app, las copias siguen en Descargas/OnMix: se recuperan de una.
+            val rec = Btn(this, "RECUPERAR ESCENAS DE DESCARGAS/ONMIX", BtnStyle.LIGHT, 14f)
             rec.activeColor = C.SENDS
             rec.active = true
             rec.setOnClickListener { recoverScenes() }
             list.addView(rec, lp(MATCH, dp(50)).m(t = dp(8)))
             list.addView(
-                label("Abre Descargas/AirMix: seleccioná todas las escenas (mantené apretada una y tocá las demás) y quedan otra vez en la app.", 13f, C.TEXT_DIM, Gravity.START).also { it.maxLines = 3 },
+                label("Abre Descargas/OnMix: seleccioná todas las escenas (mantené apretada una y tocá las demás) y quedan otra vez en la app. Las de antes de la 0.8.0 están en Descargas/AirMix.", 13f, C.TEXT_DIM, Gravity.START).also { it.maxLines = 3 },
                 lp(MATCH, WRAP).m(t = dp(6))
             )
         }
@@ -2377,6 +2385,7 @@ class MainActivity : Activity() {
         add(T("?  VER TUTORIAL")) { if (mus) startMusicianTour() else startMixTour() }
         add(Icons.text(Icons.Kind.STAR, "VER NOVEDADES")) { showNews() }
         add(T("BUSCAR ACTUALIZACIÓN")) { Updater.check(this, manual = true) { true } }
+        add(T("PRIVACIDAD Y TÉRMINOS")) { showLegal() }
         add(T("ACERCA DE")) { showAbout() }
 
         // Panel arriba a la derecha, abajo del engranaje (mismo fondo oscuro que ENVÍOS: tocar afuera cierra).
@@ -2565,15 +2574,58 @@ class MainActivity : Activity() {
         openStart(connection = true)
     }
 
+    /** ⚙ AJUSTES → PRIVACIDAD Y TÉRMINOS (texto aprobado por Joaquín el 01/01/2027; tabla en Legal.kt = Legal.swift). */
+    private fun showLegal() {
+        if (locked) return
+        hideSends()
+        val c = col()
+        c.setPadding(dp(sz(28, 18)), dp(sz(16, 8)), dp(sz(28, 18)), dp(12))
+        for (it in Legal.TEXT) {
+            val t = TextView(this)
+            t.setTextColor(if (it.kind == 'p' || it.kind == 'b') C.TEXT_DIM else C.TEXT)
+            t.textSize = when (it.kind) { 'H' -> sz(22f, 19f); 'h' -> sz(17f, 15f); else -> sz(15f, 14f) }
+            if (it.kind == 'H' || it.kind == 'h') t.typeface = android.graphics.Typeface.DEFAULT_BOLD
+            t.setLineSpacing(0f, 1.2f)
+            if (it.kind == 'u') {
+                t.text = it.text
+                t.setTextColor(C.ACCENT)
+                t.minHeight = dp(44)
+                t.gravity = Gravity.CENTER_VERTICAL
+                t.setOnClickListener { _ -> try { startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(it.text))) } catch (_: Exception) {} }
+            } else t.text = (if (it.kind == 'b') "•  " else "") + T(it.text)
+            c.addView(t, lp(MATCH, WRAP).m(t = dp(when (it.kind) { 'H' -> 20; 'h' -> 14; 'b' -> 5; else -> 7 })))
+        }
+        val box = col()
+        box.background = rounded(C.SURFACE, 14, C.LINE)
+        box.setPadding(0, dp(sz(10, 6)), 0, dp(sz(10, 6)))
+        box.isClickable = true
+        val head = row()
+        head.gravity = Gravity.CENTER_VERTICAL
+        head.setPadding(dp(sz(28, 18)), 0, dp(sz(20, 12)), 0)
+        head.addView(label("PRIVACIDAD Y TÉRMINOS", sz(18f, 15f), C.TEXT, Gravity.START or Gravity.CENTER_VERTICAL), lp(0, WRAP, 1f))
+        val x = Btn(this, "Cerrar", BtnStyle.OUTLINE, sz(15f, 13f))
+        x.setOnClickListener { hideSends() }
+        head.addView(x, lp(dp(sz(120, 96)), dp(44)))
+        box.addView(head, lp(MATCH, dp(sz(50, 46))))
+        val sv = android.widget.ScrollView(this)
+        sv.addView(c)
+        box.addView(sv, lp(MATCH, 0, 1f))
+        overlay.removeAllViews()
+        val m = resources.displayMetrics
+        overlay.addView(box, FrameLayout.LayoutParams(minOf(dp(sz(760, 680)), m.widthPixels - dp(24)), m.heightPixels - dp(sz(80, 24)), Gravity.CENTER))
+        overlay.visibility = View.VISIBLE
+    }
+
     /** ACERCA DE: autoría, contacto y créditos. */
     private fun showAbout() {
         val ver = try { packageManager.getPackageInfo(packageName, 0).versionName ?: "" } catch (_: Exception) { "" }
-        val msg = "AirMix $ver\n\n" +
-            "Creada por Joaquín Nachman · 2026\n" +
-            "Instagram: @joaquinnachman\n\n" +
-            "Errores y sugerencias: joaquinnachman@gmail.com\n\n" +
-            "App independiente, compatible con consolas Behringer X Air y X32. No está afiliada a Behringer ni a Music Tribe.\n\n" +
-            "Tablas de efectos y formato de escenas basados en el trabajo de Patrick-Gilles Maillot. Tipografía del logo: Unbounded (SIL OFL)."
+        val msg = listOf(
+            "OnMix $ver",
+            T("Creada por Joaquín Nachman · 2026") + "\n" + T("Instagram: @joaquinnachman"),
+            T("Errores y sugerencias: joaquinnachman@gmail.com"),
+            T("App independiente, compatible con consolas Behringer X Air y X32. No está afiliada a Behringer ni a Music Tribe."),
+            T("Tablas de efectos y formato de escenas basados en el trabajo de Patrick-Gilles Maillot. Tipografía del logo: Sora (SIL OFL).")
+        ).joinToString("\n\n")
         // Tutorial, novedades y buscar actualización están en ⚙ AJUSTES, al lado de ACERCA DE.
         AlertDialog.Builder(this, C.DIALOG)
             .setTitle(T("Acerca de"))
@@ -2582,7 +2634,7 @@ class MainActivity : Activity() {
             .setPositiveButton(T("Cerrar"), null)
             .setNeutralButton(T("Reportar error")) { _, _ ->
                 val i = Intent(Intent.ACTION_SENDTO, android.net.Uri.parse("mailto:joaquinnachman@gmail.com"))
-                    .putExtra(Intent.EXTRA_SUBJECT, "AirMix $ver: error / sugerencia")
+                    .putExtra(Intent.EXTRA_SUBJECT, "OnMix $ver: error / sugerencia")
                 try { startActivity(i) } catch (_: Exception) {
                     Toast.makeText(this, T("joaquinnachman@gmail.com"), Toast.LENGTH_LONG).show()
                 }
@@ -2598,7 +2650,7 @@ class MainActivity : Activity() {
         val f = java.io.File(scenesDir(), safeName(name) + ".scn")
         f.writeText(text, Charsets.ISO_8859_1)
         if (tab == Tab.SCENES) render()
-        // Copia local en Descargas/AirMix: no necesita internet (la tablet suele estar en el WiFi de la consola).
+        // Copia local en Descargas/OnMix: no necesita internet (la tablet suele estar en el WiFi de la consola).
         val where = saveToDownloads(name, text)
         Scenes.onStatus?.invoke(
             if (where != null) "✓ Guardada en la tablet: \"${f.name}\" (en la app y en $where)."
@@ -2609,7 +2661,7 @@ class MainActivity : Activity() {
     /** EXPORTAR: a Descargas de la tablet (local) o a otra carpeta / app con el selector del sistema. */
     private fun exportMenu(anchor: View, name: String, text: String) {
         val pm = android.widget.PopupMenu(this, anchor)
-        pm.menu.add(0, 1, 0, T("Guardar en Descargas/AirMix (tablet)"))
+        pm.menu.add(0, 1, 0, T("Guardar en Descargas/OnMix (tablet)"))
         pm.menu.add(0, 2, 1, T("Elegir carpeta o app…"))
         pm.setOnMenuItemClickListener { item ->
             if (item.itemId == 1) {
@@ -2624,7 +2676,7 @@ class MainActivity : Activity() {
     }
 
     /**
-     * Guarda el .scn en Descargas/AirMix de la tablet (MediaStore, Android 10+, sin permisos).
+     * Guarda el .scn en Descargas/OnMix de la tablet (MediaStore, Android 10+, sin permisos).
      * Devuelve la ruta para mostrar, o null si no se pudo.
      */
     private fun saveToDownloads(name: String, text: String): String? {
@@ -2635,17 +2687,17 @@ class MainActivity : Activity() {
                 val cv = android.content.ContentValues().apply {
                     put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, file)
                     put(android.provider.MediaStore.MediaColumns.MIME_TYPE, "application/octet-stream")
-                    put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, android.os.Environment.DIRECTORY_DOWNLOADS + "/AirMix")
+                    put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, android.os.Environment.DIRECTORY_DOWNLOADS + "/OnMix")
                 }
                 val uri = contentResolver.insert(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv) ?: return null
                 contentResolver.openOutputStream(uri)?.use { it.write(bytes) } ?: return null
-                "Descargas/AirMix/$file"
+                "Descargas/OnMix/$file"
             } else {
                 @Suppress("DEPRECATION")
-                val dir = java.io.File(android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOWNLOADS), "AirMix")
+                val dir = java.io.File(android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOWNLOADS), "OnMix")
                 dir.mkdirs()
                 java.io.File(dir, file).writeBytes(bytes)
-                "Descargas/AirMix/$file"
+                "Descargas/OnMix/$file"
             }
         } catch (_: Exception) {
             null
@@ -2676,7 +2728,7 @@ class MainActivity : Activity() {
         try { startActivityForResult(i, REQ_SAVE) } catch (_: Exception) {}
     }
 
-    /** Selector del sistema abierto en Descargas/AirMix, con selección múltiple. */
+    /** Selector del sistema abierto en Descargas/OnMix, con selección múltiple. */
     @Suppress("DEPRECATION")
     private fun recoverScenes() {
         val i = Intent(Intent.ACTION_OPEN_DOCUMENT)
@@ -2686,25 +2738,26 @@ class MainActivity : Activity() {
         if (android.os.Build.VERSION.SDK_INT >= 26) {
             i.putExtra(
                 android.provider.DocumentsContract.EXTRA_INITIAL_URI,
-                android.net.Uri.parse("content://com.android.externalstorage.documents/document/primary%3ADownload%2FAirMix")
+                android.net.Uri.parse("content://com.android.externalstorage.documents/document/primary%3ADownload%2FOnMix")
             )
         }
         try { startActivityForResult(i, REQ_RECOVER) } catch (_: Exception) {}
     }
 
-    /** Ya hay una copia con ese nombre en Descargas/AirMix (para no duplicarla). */
+    /** Ya hay una copia con ese nombre en Descargas/OnMix, o en la carpeta de antes, Descargas/AirMix (para no duplicarla). */
     private fun inDownloads(name: String): Boolean {
         if (android.os.Build.VERSION.SDK_INT < 29) {
             @Suppress("DEPRECATION")
-            val dir = java.io.File(android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOWNLOADS), "AirMix")
-            return java.io.File(dir, safeName(name) + ".scn").exists()
+            val dir = java.io.File(android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOWNLOADS), "OnMix")
+            val old = java.io.File(dir.parentFile, "AirMix")
+            return java.io.File(dir, safeName(name) + ".scn").exists() || java.io.File(old, safeName(name) + ".scn").exists()
         }
         return try {
             contentResolver.query(
                 android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI,
                 arrayOf(android.provider.MediaStore.MediaColumns._ID),
                 "${android.provider.MediaStore.MediaColumns.DISPLAY_NAME}=? AND ${android.provider.MediaStore.MediaColumns.RELATIVE_PATH} LIKE ?",
-                arrayOf(safeName(name) + ".scn", "%AirMix%"), null
+                arrayOf(safeName(name) + ".scn", "%Mix%"), null
             )?.use { it.count > 0 } ?: false
         } catch (_: Exception) { false }
     }
@@ -2766,7 +2819,7 @@ class MainActivity : Activity() {
                     return
                 }
                 java.io.File(scenesDir(), safeName(scene.name) + ".scn").writeText(text, Charsets.ISO_8859_1)
-                // Copia de respaldo en Descargas/AirMix, que sobrevive aunque se desinstale la app.
+                // Copia de respaldo en Descargas/OnMix, que sobrevive aunque se desinstale la app.
                 if (!inDownloads(scene.name)) saveToDownloads(scene.name, text)
                 if (tab == Tab.SCENES) render()
                 confirmLoad(scene)

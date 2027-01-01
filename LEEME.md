@@ -1,4 +1,9 @@
-# AirMix — control liviano para Behringer XR12 / XR16 / XR18 / X32
+# OnMix (antes AirMix) — control liviano para Behringer XR12 / XR16 / XR18 / X32
+
+## Novedades 0.8.0
+- **AirMix ahora se llama OnMix:** nombre, ícono y logo nuevos (la o es una perilla y la n, dos faders). Se instala encima como cualquier actualización: escenas, presets, notas y ajustes siguen igual.
+- **Escenas en Descargas/OnMix (Android):** las nuevas copias van ahí; las de antes quedan en Descargas/AirMix. En iPhone y iPad, la carpeta de Archivos pasa a llamarse OnMix.
+- **⚙ AJUSTES → PRIVACIDAD Y TÉRMINOS:** qué guarda la app, qué se comunica por la red y las condiciones de uso, en los cinco idiomas. También está en `PRIVACIDAD.md`.
 
 ## Novedades 0.7.1
 - **SENDS vuelve arriba en el celular:** el botón está arriba a la derecha, encima del MAIN LR, y siempre dice qué mezcla mueven los faders (MAIN, el nombre y color del monitor, o el efecto). La ruedita de ⚙ AJUSTES pasó abajo a la izquierda, al lado de TAP. En tablet, todo sigue en su lugar.

@@ -12,8 +12,8 @@ targets:
     info:
       path: AirMix/Info.plist
       properties:
-        CFBundleDisplayName: AirMix
-        CFBundleShortVersionString: "0.7.1"
+        CFBundleDisplayName: OnMix
+        CFBundleShortVersionString: "0.8.0"
         CFBundleVersion: "15"
         UILaunchScreen: {}
         UIRequiresFullScreen: true
@@ -21,7 +21,7 @@ targets:
         UIViewControllerBasedStatusBarAppearance: false
         UISupportedInterfaceOrientations: [UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
         UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
-        NSLocalNetworkUsageDescription: "AirMix se conecta a tu consola por la red local."
+        NSLocalNetworkUsageDescription: "OnMix se conecta a tu consola por la red local."
         UIFileSharingEnabled: true
         LSSupportsOpeningDocumentsInPlace: true
     settings:
