@@ -475,7 +475,7 @@ struct ContentView: View {
                     if !small {
                         HStack(spacing: 10) {
                             TapButton(small: small).tourAnchor("mix.herramientas")
-                            sendsMenu(label: "SENDS ON FADER ▾", dark: false).tourAnchor("mix.sends")
+                            sendsMenu(label: "SENDS: MAIN OUT ▾", dark: false).tourAnchor("mix.sends")
                         }
                     }
                 }

@@ -48,7 +48,8 @@ fun Context.stripView(s: Strip, target: SendTarget, framed: Boolean = false, ope
     val mus = Mode.musician
 
     // Celular: el rótulo "CH 01" no ocupa una fila propia; va chiquito en la fila del S y los dB.
-    val title = label(s.title, sz(13f, 10f), if (open && !framed) C.TEXT else Sector.of(s.kind))
+    // Celular, par linkeado: "7-8" ("CH 07-08" no entra).
+    val title = label(if (k && s.pair) "${s.idx}-${s.idx + 1}" else s.title, sz(13f, 10f), if (open && !framed) C.TEXT else Sector.of(s.kind))
     if (!k) col.addView(title, lp(MATCH, dp(24)).m(t = dp(6)))
 
     val name = label(s.title, sz(15f, 12f))

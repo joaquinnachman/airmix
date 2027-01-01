@@ -63,7 +63,7 @@ struct StripView: View {
                         .accessibilityLabel("SOLO " + strip.title)
                 }
                 if k && strip.kind != .lr {
-                    Text(strip.title).font(bf(10)).foregroundColor(open && !framed ? C.text : Sector.of(strip.kind)).lineLimit(1).minimumScaleFactor(0.6)
+                    Text(strip.pair ? "\(strip.idx)-\(strip.idx + 1)" : strip.title).font(bf(10)).foregroundColor(open && !framed ? C.text : Sector.of(strip.kind)).lineLimit(1).minimumScaleFactor(0.6)
                         .frame(maxWidth: .infinity)
                 } else {
                     Spacer(minLength: 0)

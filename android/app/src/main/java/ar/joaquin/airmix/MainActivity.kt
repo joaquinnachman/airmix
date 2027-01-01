@@ -1400,13 +1400,16 @@ class MainActivity : Activity() {
                 edit.setOnClickListener { editFavorites() }
                 header.addView(edit, lp(dp(sz(150, 116)), dp(sz(40, 32))).m(r = dp(8)))
             }
-            val tap = tapButton()
-            header.addView(tap, lp(dp(sz(110, 84)), dp(sz(40, 32))).m(r = dp(8)))
-            val sel = Btn(this, "SENDS ON FADER ▾", BtnStyle.OUTLINE, sz(15f, 12f))
-            sel.setOnClickListener { showSendsPopup() }
-            sel.tag = "tour:mix.sends"
-            header.addView(sel, lp(dp(sz(190, 140)), dp(sz(40, 32))))
-            toolViews = listOf(tap)
+            // En celular ya están en otro lado (TAP abajo del riel, SENDS en la barra de arriba).
+            if (!Layout.compact) {
+                val tap = tapButton()
+                header.addView(tap, lp(dp(sz(110, 84)), dp(sz(40, 32))).m(r = dp(8)))
+                val sel = Btn(this, "SENDS: MAIN OUT ▾", BtnStyle.OUTLINE, sz(15f, 12f))
+                sel.setOnClickListener { showSendsPopup() }
+                sel.tag = "tour:mix.sends"
+                header.addView(sel, lp(dp(sz(190, 140)), dp(sz(40, 32))))
+                toolViews = listOf(tap)
+            }
         }
         // Celular: la fila de arriba solo aparece si dice algo que no está en otro lado
         // (SENDS ON FADER, MÚSICO o elegir FAVS). La capa ya está marcada en el riel; TAP y SENDS están abajo del riel.
