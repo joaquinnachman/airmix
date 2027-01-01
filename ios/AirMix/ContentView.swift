@@ -325,7 +325,7 @@ struct ContentView: View {
             .tourAnchor("mix.reloj")
 
             ScrollView(showsIndicators: false) {
-                VStack(spacing: small ? 3 : 6) {
+                VStack(spacing: small ? 2 : 6) {
                     ForEach(layers) { l in
                         // La estrella de emoji es amarilla: sobre el botón prendido (amarillo) no se veía.
                         // FAVS con la estrella dibujada: toma el color del texto (se ve también con el botón prendido).
@@ -334,7 +334,7 @@ struct ContentView: View {
                             tab = .mix
                             detail = nil
                         }
-                        .frame(height: small ? 26 : 48)
+                        .frame(height: small ? 24 : 48)
                     }
                 }
                 .tourAnchor("mix.capas")
@@ -350,7 +350,7 @@ struct ContentView: View {
             .background(GeometryReader { g in Color.clear.onAppear { railViewH = g.size.height }.onChange(of: g.size.height) { railViewH = $0 } })
             // Si las capas no entran (X32 en el celular), una flechita con degradé avisa que hay más arriba / abajo.
             .overlay(alignment: .top) { if railOffset < -1 { RailMore(up: true, small: small) } }
-            .overlay(alignment: .bottom) { if railContentH + railOffset > railViewH + 1 { RailMore(up: false, small: small) } }
+            .overlay(alignment: .bottom) { if railContentH + railOffset > railViewH + 8 { RailMore(up: false, small: small) } }
 
             if small && !mus {
                 // Celular: 2 × 2 chiquito (NOTAS · MUTE FX / TAP · SENDS): la fila de arriba de MEZCLA no hace falta.
