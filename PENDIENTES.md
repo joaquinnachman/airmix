@@ -29,12 +29,12 @@ Todo va en Android e iOS a la vez. Lo de "Próxima versión" se implementa en la
 
 ## Próxima versión
 
-- **Publicar la 0.7.1: juntar la rama `v071-sends` a `main`.** Ya está programada y compilada en Android e iOS, con LEEME, FEATURES, novedades, tutorial y traducciones. Trae:
+- **0.8.0 OnMix (rama `v080-onmix`, incluye la 0.7.1): publicarla solo con el OK de Joaquín.** Trae el cambio de nombre a OnMix, ícono y logo D1, Privacidad y Términos en AJUSTES (texto aprobado el 01/01/2027) y todo lo de la 0.7.1. Si el lunes no hay OK, se publica solo la 0.7.1, como dice abajo.
+- **Publicar la 0.7.1: juntar la rama `v071-sends` a `main`** (si ya salió la 0.8.0, este punto está hecho). Ya está programada y compilada en Android e iOS, con LEEME, FEATURES, novedades, tutorial y traducciones. Trae:
   - **SENDS arriba, en celular y en tablet** (Joaquín, 01/01/2027: "los sends dejalos donde estaban con el main out que era clarísimo"; "en el celular y en la tablet, no quiero que esté abajo"). En celular va en la barra de arriba, encima del MAIN LR, y el ⚙ bajó al lado de TAP; en tablet, en la fila de arriba de MEZCLA, encima del MAIN LR. El botón dice siempre qué mezcla mueven los faders. **No volver a moverlo abajo.**
   - El menú es un panel grande con MAIN OUT, monitores / buses y efectos: entran todos en el celular, también los 16 buses de una X32.
   - Accesibilidad e íconos que quedaban de 0.6.6: textos chicos más grandes, zonas de toque de unos 44 (S, pestañas, candado, flechas, copiar, botones de TEMAS) y menús sin emojis.
   - Para probar: S en el celular (que no se toque sin querer al agarrar el fader o el paneo), pestañas y flechas; elegir MON 1 / MON 2 desde el botón y volver a MAIN OUT.
-- **Privacidad y Términos en AJUSTES: solo si Joaquín ya aprobó el texto** (documento "AirMix: privacidad y términos").
 
 ## Futuro
 - **Clave de firma fuera del repo público: antes de publicar en Play Store** o de repartir la app a mucha más gente (Joaquín, 21/12/2026).
@@ -51,9 +51,10 @@ Todo va en Android e iOS a la vez. Lo de "Próxima versión" se implementa en la
 
 - **Publicar para todos: lo que falta decidir o hacer Joaquín** (27/12/2026):
   - **Nombre nuevo: OnMix** (lo eligió Joaquín el 01/01/2027, para publicar en breve; Teradek ya tiene "Airmix" en las tiendas). Descartados: Palmix, XR-Mix, RemoteMix, RMix.
-    - Falta que Joaquín elija el logo (opciones A a E en el lienzo "OnMix — opciones de logo"). No renombrar la app hasta tener el logo elegido.
+    - Logo elegido: D1 (lienzo "OnMix — opciones de logo"). Aplicado en la rama `v080-onmix`.
     - Falta buscar "OnMix" a mano en el App Store, Google Play e INPI (clases 9 y 42), y ver dominio e Instagram.
-  - Aprobar privacidad y términos.
+  - Privacidad y términos: aprobados el 01/01/2027 (van en la 0.8.0; link público: `PRIVACIDAD.md` del repo).
+  - Identificador para las tiendas: hoy es `ar.joaquin.airmix`. Después de publicar en una tienda no se puede cambiar; decidir antes si pasa a `ar.joaquin.onmix` (junto con la clave de firma nueva, porque los dos obligan a reinstalar).
   - Cuenta de Google Play y 12 personas probando 14 días. Para esa versión: AAB, sin el actualizador propio ni su permiso.
 
 ## Decidido: ruido rosa de SALA por cable (21/12/2026)
