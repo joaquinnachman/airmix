@@ -274,6 +274,12 @@ enum class BtnStyle { NAV, TAB, LIGHT, MUTE, SMALL, OUTLINE }
 
 open class Btn(ctx: Context, label: String, private val style: BtnStyle = BtnStyle.LIGHT, sp: Float = 16f) : TextView(ctx) {
     var activeColor = C.ACCENT
+    /** Con relleno siempre: para botones sobre un fondo de color (encabezado de SENDS ON FADER y de MÚSICO). */
+    var solid = false
+        set(v) {
+            field = v
+            refresh()
+        }
     /** Color del texto cuando no está activo (0 = el del estilo). */
     var idleText = 0
     var active = false
@@ -320,7 +326,7 @@ open class Btn(ctx: Context, label: String, private val style: BtnStyle = BtnSty
         // BRINDIS y NEÓN: los botones apagados van con contorno, sin relleno. VINTAGE: relleno y contorno, como teclas.
         var fill = b
         if (!active && (style == BtnStyle.LIGHT || style == BtnStyle.MUTE || style == BtnStyle.SMALL)) {
-            if (Skin.outline) fill = Color.TRANSPARENT
+            if (Skin.outline && !solid) fill = Color.TRANSPARENT
             if (Skin.outline || C.skin == Skin.VINTAGE) stroke = C.LINE
         }
         bg.setColor(fill)
@@ -442,7 +448,7 @@ fun applyScribble(v: TextView, color: Int) {
         // NEÓN: cartel de tubo, borde y letra del color de la consola sobre fondo oscuro.
         d.setColor(C.mix(C.BG, base, 0.24f))
         d.setStroke(v.dpf(2f).toInt(), base)
-        v.setTextColor(base)
+        v.setTextColor(C.mix(base, Color.WHITE, 0.4f))
     } else if (c < 8) {
         d.setColor(base)
         if (C.light && c == 7) d.setStroke(v.dpf(1f).toInt(), C.LINE) // blanco sobre blanco

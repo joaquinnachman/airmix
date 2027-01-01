@@ -1324,6 +1324,7 @@ class MainActivity : Activity() {
             }
             header.addView(title, lp(0, MATCH, 1f))
             val change = Btn(this, "CAMBIAR MONITOR", BtnStyle.LIGHT, sz(15f, 12f))
+            change.solid = true
             change.setOnClickListener { openStart(connection = false) }
             header.addView(change, lp(dp(sz(190, 140)), dp(sz(40, 30))))
         } else if (sendsMode) {
@@ -1343,9 +1344,11 @@ class MainActivity : Activity() {
             }
             header.addView(title, lp(0, MATCH, 1f))
             val change = Btn(this, "CAMBIAR ▾", BtnStyle.LIGHT, sz(15f, 12f))
+            change.solid = true
             change.setOnClickListener { showSendsPopup(change) }
             header.addView(change, lp(dp(sz(130, 100)), dp(sz(40, 32))).m(r = dp(8)))
             val exit = Btn(this, "SALIR ✕", BtnStyle.LIGHT, sz(15f, 12f))
+            exit.solid = true
             exit.setOnClickListener {
                 sends = SendTarget.MAIN
                 render()

@@ -460,6 +460,8 @@ enum C {
         Color(hex: 0x505B67), Color(hex: 0xC4212A), Color(hex: 0x0F7A47), Color(hex: 0x8A5A00),
         Color(hex: 0x1F5BC4), Color(hex: 0x8E2DB0), Color(hex: 0x0A6E94), Color(hex: 0x3A4450)
     ]
+    /// Los mismos, aclarados, para la letra de los nombres en NEÓN.
+    static let scribbleTube: [Color] = [Color(hex: 0x81878E), Color(hex: 0xEF9194), Color(hex: 0x8AE6BA), Color(hex: 0xF9DC8D), Color(hex: 0x93BAF9), Color(hex: 0xDDA2F1), Color(hex: 0x93DEF6), Color(hex: 0xF1F4F7)]
     /// Color de la consola legible sobre el fondo de la app (texto, borde, fader), según el tema.
     static func scribbleText(_ c: Int) -> Color { isLight ? scribbleOnLight[c % 8] : scribble[c % 8] }
     /// Relleno de un nombre con ese color ("Apagado" cambia con el tema).
@@ -696,7 +698,7 @@ struct NameChip: View {
             .padding(.horizontal, 4)
             .frame(maxWidth: .infinity, minHeight: height, maxHeight: height)
             // NEÓN: cartel de tubo, borde y letra del color de la consola sobre fondo oscuro.
-            .foregroundColor(tube ? base : filled ? C.scribbleInk(c) : (c == 8 ? C.text : base))
+            .foregroundColor(tube ? C.scribbleTube[c] : filled ? C.scribbleInk(c) : (c == 8 ? C.text : base))
             .background(RoundedRectangle(cornerRadius: Skin.r(8)).fill(tube ? base.opacity(0.24) : filled ? C.scribbleFill(c) : Color.clear))
             .overlay(RoundedRectangle(cornerRadius: Skin.r(8)).stroke(tube ? base : filled ? (C.isLight && c == 7 ? C.line : Color.clear) : (c == 8 ? C.dim : base), lineWidth: tube ? 2 : 1.5))
     }
