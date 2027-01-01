@@ -50,7 +50,9 @@ Todo va en Android e iOS a la vez. Lo de "Próxima versión" se implementa en la
   - (Mute groups ya se habían descartado el 31/10/2026.)
 
 - **Publicar para todos: lo que falta decidir o hacer Joaquín** (27/12/2026):
-  - Nombre nuevo: Teradek ya tiene "Airmix" en el App Store. Elegir y buscarlo en INPI. No renombrar hasta que él elija.
+  - **Nombre nuevo: OnMix** (lo eligió Joaquín el 01/01/2027, para publicar en breve; Teradek ya tiene "Airmix" en las tiendas). Descartados: Palmix, XR-Mix, RemoteMix, RMix.
+    - Falta que Joaquín elija el logo (opciones A a E en el lienzo "OnMix — opciones de logo"). No renombrar la app hasta tener el logo elegido.
+    - Falta buscar "OnMix" a mano en el App Store, Google Play e INPI (clases 9 y 42), y ver dominio e Instagram.
   - Aprobar privacidad y términos.
   - Cuenta de Google Play y 12 personas probando 14 días. Para esa versión: AAB, sin el actualizador propio ni su permiso.
 
